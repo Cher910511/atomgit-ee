@@ -166,7 +166,16 @@
     </div>
 
     <!-- Add / Edit Template Modal -->
-    <div v-if="showModal" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition ease-out duration-200"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition ease-in duration-150"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div v-if="showModal" class="fixed z-[9999] inset-0 overflow-y-auto" role="dialog" aria-modal="true">
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" @click="showModal = false"></div>
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
@@ -391,9 +400,20 @@
             </div>
           </div>
         </div>
+      </Transition>
+    </Teleport>
 
     <!-- Publish Precheck Modal -->
-    <div v-if="showPublishModal" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition ease-out duration-200"
+        enter-from-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+        enter-to-class="opacity-100 translate-y-0 sm:scale-100"
+        leave-active-class="transition ease-in duration-150"
+        leave-from-class="opacity-100 translate-y-0 sm:scale-100"
+        leave-to-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+      >
+        <div v-if="showPublishModal" class="fixed z-[9999] inset-0 overflow-y-auto" role="dialog" aria-modal="true">
       <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true" @click="showPublishModal = false"></div>
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
@@ -431,9 +451,20 @@
             </div>
           </div>
         </div>
+      </Transition>
+    </Teleport>
 
     <!-- Detail Drawer -->
-    <div v-if="detailTarget" class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true">
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition ease-out duration-200"
+        enter-from-class="opacity-0"
+        enter-to-class="opacity-100"
+        leave-active-class="transition ease-in duration-150"
+        leave-from-class="opacity-100"
+        leave-to-class="opacity-0"
+      >
+        <div v-if="detailTarget" class="fixed z-[9999] inset-0 overflow-y-auto" role="dialog" aria-modal="true">
       <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" @click="detailTarget = null"></div>
       <div class="absolute right-0 top-0 bottom-0 w-full max-w-xl bg-white dark:bg-surface-dark shadow-2xl flex flex-col">
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-start justify-between">
@@ -496,6 +527,8 @@
             </div>
           </div>
         </div>
+      </Transition>
+    </Teleport>
   </div>
 </template>
 
