@@ -1,0 +1,25 @@
+{
+  "cli_version": "0.7.7",
+  "checkpoint_id": "f70b9bdce595",
+  "strategy": "manual-commit",
+  "branch": "main",
+  "checkpoints_count": 3,
+  "files_touched": [
+    "vue-components/src/components/DevTemplateList.vue"
+  ],
+  "sessions": [
+    {
+      "metadata": "/f7/0b9bdce595/0/metadata.json",
+      "transcript": "/f7/0b9bdce595/0/full.jsonl",
+      "content_hash": "/f7/0b9bdce595/0/content_hash.txt",
+      "prompt": "/f7/0b9bdce595/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 277162,
+    "cache_creation_tokens": 0,
+    "cache_read_tokens": 11437696,
+    "output_tokens": 80632,
+    "api_call_count": 86
+  }
+}
