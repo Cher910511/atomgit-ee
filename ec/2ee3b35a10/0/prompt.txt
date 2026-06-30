@@ -3,3 +3,24 @@
 ---
 
 和部署也没有关系，本地 npm run 也是没有任何报错，但是点击新建模板、编辑模板就不会出现 modal 弹窗，我提到 pages 是为了和你说明，部署的也不行
+
+---
+
+content.js:2 Uncaught TypeError: p is not a function
+    at 3955 (content.js:2:57857)
+    at t (content.js:2:325739)
+    at content.js:2:326583
+    at content.js:2:326592
+vite.svg:1  Failed to load resource: the server responded with a status of 404 ()
+index-D1Ez8dIE.js:12 Nav changed to: resources
+
+请求网址
+https://xiongjiamu.github.io/atomgit-ee/assets/index-D1Ez8dIE.js
+请求方法
+GET
+状态代码
+200 OK
+远程地址
+
+
+Chrome  149.0.7827.200（正式版本） (arm64)
