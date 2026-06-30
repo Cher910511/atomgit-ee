@@ -38,7 +38,7 @@
     <div class="flex items-start gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 rounded-xl px-4 py-3">
       <span class="material-icons-round text-blue-500 text-lg mt-0.5">info</span>
       <p class="text-xs leading-relaxed text-blue-800 dark:text-blue-200">
-        用户名单用于模板上架前的灰度验证：仅名单内的试点 / 灰度用户可使用对应模板实例化开发环境。白名单以 GitCode 用户 ID 作为稳定主键，账号名称仅作展示；账号改名不会丢失权限。变更 1 分钟内对 Portal 可见性生效。
+        用户名单用于模板上架前的灰度验证：仅名单内的试点 / 灰度用户可使用对应模板实例化开发环境。白名单以 AtomGit 账号 ID 作为稳定主键，账号名称仅作展示；账号改名不会丢失权限。变更 1 分钟内对 Portal 可见性生效。
       </p>
     </div>
 
@@ -53,7 +53,7 @@
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="搜索账号名称 / GitCode 用户 ID..."
+            placeholder="搜索 AtomGit 账号 / 账号 ID..."
             class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-2 pl-10 pr-4 text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
           />
         </div>
@@ -88,8 +88,8 @@
           <thead>
             <tr class="bg-slate-50/50 dark:bg-slate-800/50 text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] border-b border-slate-100 dark:border-slate-800 whitespace-nowrap">
               <th class="px-4 py-4 text-center">序号</th>
-              <th class="px-4 py-4">GitCode 账号</th>
-              <th class="px-4 py-4">用户 ID</th>
+              <th class="px-4 py-4">AtomGit 账号</th>
+              <th class="px-4 py-4">账号 ID</th>
               <th class="px-4 py-4">适用范围</th>
               <th class="px-4 py-4">关联模板</th>
               <th class="px-4 py-4">状态</th>
@@ -107,7 +107,7 @@
                   <span class="font-bold text-slate-900 dark:text-white text-sm">{{ acc.name }}</span>
                 </div>
               </td>
-              <td class="px-4 py-4 text-xs font-mono text-slate-500 dark:text-slate-400">{{ acc.gitcodeId }}</td>
+              <td class="px-4 py-4 text-xs font-mono text-slate-500 dark:text-slate-400">{{ acc.atomgitId }}</td>
               <td class="px-4 py-4">
                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap" :class="scopeMeta(acc.scope).badge">{{ scopeMeta(acc.scope).label }}</span>
               </td>
@@ -192,14 +192,14 @@
               </div>
               <div class="px-6 py-5 space-y-5">
                 <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">GitCode 用户 ID <span class="text-rose-500">*</span></label>
+                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">AtomGit 账号 ID <span class="text-rose-500">*</span></label>
                   <input
-                    v-model="formData.gitcodeId"
+                    v-model="formData.atomgitId"
                     type="text"
-                    placeholder="如 u_503067ed456146e9"
+                    placeholder="如 at_503067ed456146e9"
                     class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors"
                   />
-                  <p class="mt-1.5 text-xs text-gray-400">以 GitCode 用户 ID 作为白名单主键；保存前会校验账号存在性与重复记录。</p>
+                  <p class="mt-1.5 text-xs text-gray-400">以 AtomGit 账号 ID 作为白名单主键；账号名称仅作为展示信息。</p>
                 </div>
                 <div>
                   <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">账号名称 <span class="text-rose-500">*</span></label>
@@ -266,7 +266,7 @@
               </div>
               <div class="px-6 py-5 space-y-4">
                 <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 rounded-lg px-4 py-2.5">
-                  <span class="text-xs text-slate-500 dark:text-slate-400">每行一个 GitCode 用户 ID，支持「ID,账号名称」格式</span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400">每行一个 AtomGit 账号 ID，支持「ID,账号名称」格式</span>
                   <button class="text-xs font-bold text-primary hover:underline flex items-center gap-1">
                     <span class="material-icons-round text-sm">download</span> 模板
                   </button>
@@ -274,7 +274,7 @@
                 <textarea
                   v-model="batchText"
                   rows="8"
-                  placeholder="u_503067ed456146e9,zhangsan_test&#10;u_a7de826e8be94906,lisi_gray&#10;u_8058045195e4a13"
+                  placeholder="at_503067ed456146e9,zhangsan_test&#10;at_a7de826e8be94906,lisi_gray&#10;at_8058045195e4a13"
                   class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors resize-none"
                 ></textarea>
                 <div v-if="batchResult" class="rounded-lg p-3 text-xs space-y-1" :class="batchResult.fail === 0 ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300'">
@@ -317,13 +317,13 @@ export default {
       showBatchModal: false,
       batchText: '',
       batchResult: null,
-      formData: { gitcodeId: '', name: '', scope: 'gray', template: '' },
+      formData: { atomgitId: '', name: '', scope: 'gray', template: '' },
       accounts: [
-        { id: 1, name: 'zhangsan_test', gitcodeId: 'u_503067ed456146e9', initial: '张', avatarClass: 'bg-blue-50 dark:bg-blue-900/30 text-primary', scope: 'gray', template: 'AI Agent 编程实战环境模板', status: 'active', addedBy: 'admin', addedAt: '2026-05-11 20:02:15' },
-        { id: 2, name: 'lisi_gray', gitcodeId: 'u_a7de826e8be94906', initial: '李', avatarClass: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600', scope: 'gray', template: 'AI Agent 编程实战环境模板', status: 'active', addedBy: 'admin', addedAt: '2026-05-10 15:30:48' },
-        { id: 3, name: 'pilot_user03', gitcodeId: 'u_8058045195e4a13', initial: 'P', avatarClass: 'bg-purple-50 dark:bg-purple-900/30 text-purple-600', scope: 'pilot', template: 'AI Agent 编程实战环境模板', status: 'active', addedBy: 'ops_wang', addedAt: '2026-05-09 11:18:22' },
-        { id: 4, name: 'wangwu_dev', gitcodeId: 'u_ad8dac0d6b4245d6', initial: 'W', avatarClass: 'bg-amber-50 dark:bg-amber-900/30 text-amber-600', scope: 'A5', template: 'AI Agent 编程实战环境模板', status: 'active', addedBy: 'admin', addedAt: '2026-05-08 14:05:39' },
-        { id: 5, name: 'zhaoliu_beta', gitcodeId: 'u_d9872dc179e04638', initial: 'Z', avatarClass: 'bg-cyan-50 dark:bg-cyan-900/30 text-cyan-600', scope: 'inner', template: 'AI Agent 编程实战环境模板', status: 'disabled', addedBy: 'ops_wang', addedAt: '2026-05-07 09:42:10' }
+        { id: 1, name: 'zhangsan_test', atomgitId: 'at_503067ed456146e9', initial: '张', avatarClass: 'bg-blue-50 dark:bg-blue-900/30 text-primary', scope: 'gray', template: 'AI Agent 编程实战环境模板', status: 'active', addedBy: 'admin', addedAt: '2026-05-11 20:02:15' },
+        { id: 2, name: 'lisi_gray', atomgitId: 'at_a7de826e8be94906', initial: '李', avatarClass: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600', scope: 'gray', template: 'AI Agent 编程实战环境模板', status: 'active', addedBy: 'admin', addedAt: '2026-05-10 15:30:48' },
+        { id: 3, name: 'pilot_user03', atomgitId: 'at_8058045195e4a13', initial: 'P', avatarClass: 'bg-purple-50 dark:bg-purple-900/30 text-purple-600', scope: 'pilot', template: 'AI Agent 编程实战环境模板', status: 'active', addedBy: 'ops_wang', addedAt: '2026-05-09 11:18:22' },
+        { id: 4, name: 'wangwu_dev', atomgitId: 'at_ad8dac0d6b4245d6', initial: 'W', avatarClass: 'bg-amber-50 dark:bg-amber-900/30 text-amber-600', scope: 'A5', template: 'AI Agent 编程实战环境模板', status: 'active', addedBy: 'admin', addedAt: '2026-05-08 14:05:39' },
+        { id: 5, name: 'zhaoliu_beta', atomgitId: 'at_d9872dc179e04638', initial: 'Z', avatarClass: 'bg-cyan-50 dark:bg-cyan-900/30 text-cyan-600', scope: 'inner', template: 'AI Agent 编程实战环境模板', status: 'disabled', addedBy: 'ops_wang', addedAt: '2026-05-07 09:42:10' }
       ]
     }
   },
@@ -331,7 +331,7 @@ export default {
     filteredAccounts() {
       const q = this.searchQuery.trim().toLowerCase()
       return this.accounts.filter(a => {
-        const matchesSearch = !q || a.name.toLowerCase().includes(q) || a.gitcodeId.toLowerCase().includes(q)
+        const matchesSearch = !q || a.name.toLowerCase().includes(q) || a.atomgitId.toLowerCase().includes(q)
         const matchesScope = this.scopeFilter === 'all' ? true : a.scope === this.scopeFilter
         const matchesStatus = this.statusFilter === 'all' ? true : a.status === this.statusFilter
         return matchesSearch && matchesScope && matchesStatus
@@ -349,22 +349,22 @@ export default {
       return map[scope] || map.gray
     },
     openModal() {
-      this.formData = { gitcodeId: '', name: '', scope: 'gray', template: '' }
+      this.formData = { atomgitId: '', name: '', scope: 'gray', template: '' }
       this.showModal = true
     },
     handleSubmit() {
-      if (!this.formData.gitcodeId || !this.formData.name) {
-        alert('请填写 GitCode 用户 ID 和账号名称')
+      if (!this.formData.atomgitId || !this.formData.name) {
+        alert('请填写 AtomGit 账号 ID 和账号名称')
         return
       }
-      if (this.accounts.some(a => a.gitcodeId === this.formData.gitcodeId)) {
-        alert('该 GitCode 用户 ID 已在名单中，请勿重复添加')
+      if (this.accounts.some(a => a.atomgitId === this.formData.atomgitId)) {
+        alert('该 AtomGit 账号 ID 已在名单中，请勿重复添加')
         return
       }
       this.accounts.push({
         id: Date.now(),
         name: this.formData.name,
-        gitcodeId: this.formData.gitcodeId,
+        atomgitId: this.formData.atomgitId,
         initial: this.formData.name.charAt(0).toUpperCase(),
         avatarClass: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
         scope: this.formData.scope,
@@ -387,13 +387,13 @@ export default {
       lines.forEach((line, i) => {
         const [id, name] = line.split(',').map(s => s && s.trim())
         if (!id) { fail++; errors.push(`第 ${i + 1} 行：用户 ID 为空`); return }
-        if (this.accounts.some(a => a.gitcodeId === id)) { duplicate++; return }
+        if (this.accounts.some(a => a.atomgitId === id)) { duplicate++; return }
         // 模拟：以 "notexist" 关键字触发不存在
         if (/notexist|invalid/i.test(id)) { notExist++; fail++; errors.push(`第 ${i + 1} 行：${id} 账号不存在`); return }
         this.accounts.push({
           id: Date.now() + i,
           name: name || id,
-          gitcodeId: id,
+          atomgitId: id,
           initial: (name || id).charAt(0).toUpperCase(),
           avatarClass: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
           scope: 'gray',

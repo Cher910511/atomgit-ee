@@ -34,7 +34,7 @@
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="搜索镜像名称 / 地址 / 标签..."
+            placeholder="搜索镜像 ID / 名称 / 别名 / 标签..."
             class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-2 pl-10 pr-4 text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
           />
         </div>
@@ -52,6 +52,11 @@
             <option value="blocked">高危阻断</option>
             <option value="pending">未扫描</option>
           </select>
+          <select v-model="typeFilter" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-2 px-3 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20">
+            <option value="all">全部镜像类型</option>
+            <option value="CANN">CANN</option>
+            <option value="NORMAL">NORMAL</option>
+          </select>
           <div class="flex bg-slate-100 dark:bg-slate-800/50 p-1 rounded-lg">
             <button
               v-for="f in filters"
@@ -66,17 +71,24 @@
 
       <!-- Table -->
       <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left border-collapse min-w-[1320px]">
+        <table class="w-full text-left border-collapse min-w-[1680px]">
           <thead>
             <tr class="bg-slate-50/50 dark:bg-slate-800/50 text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] border-b border-slate-100 dark:border-slate-800 whitespace-nowrap">
               <th class="px-3 py-4 text-center">序号</th>
-              <th class="px-3 py-4">镜像名称 / 地址</th>
+              <th class="px-3 py-4">镜像ID</th>
+              <th class="px-3 py-4">镜像名称</th>
+              <th class="px-3 py-4">镜像版本</th>
+              <th class="px-3 py-4">镜像别名</th>
+              <th class="px-3 py-4">操作系统</th>
+              <th class="px-3 py-4">镜像类型</th>
+              <th class="px-3 py-4">镜像所属组织</th>
               <th class="px-3 py-4">CANN 版本</th>
               <th class="px-3 py-4">架构</th>
               <th class="px-3 py-4">扫描状态</th>
               <th class="px-3 py-4">上架状态</th>
               <th class="px-3 py-4">引用模板</th>
               <th class="px-3 py-4">更新时间</th>
+              <th class="px-3 py-4">排列序号</th>
               <th class="px-3 py-4 text-right">操作</th>
             </tr>
           </thead>
@@ -84,9 +96,21 @@
             <tr v-for="(img, index) in filteredImages" :key="img.id" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
               <td class="px-3 py-4 text-center text-sm text-slate-500 dark:text-slate-400">{{ index + 1 }}</td>
               <td class="px-3 py-4">
+                <span class="text-xs font-mono font-bold text-primary">{{ img.imageId }}</span>
+              </td>
+              <td class="px-3 py-4">
                 <div class="font-bold text-slate-900 dark:text-white text-sm whitespace-nowrap">{{ img.name }}</div>
                 <div class="text-xs font-mono text-slate-400 truncate max-w-[220px]" :title="img.address">{{ img.address }}</div>
               </td>
+              <td class="px-3 py-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ img.version }}</td>
+              <td class="px-3 py-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                <span class="block max-w-[160px] truncate" :title="img.alias">{{ img.alias }}</span>
+              </td>
+              <td class="px-3 py-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ img.os }}</td>
+              <td class="px-3 py-4">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold" :class="imageTypeClass(img.imageType)">{{ img.imageType }}</span>
+              </td>
+              <td class="px-3 py-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ img.org }}</td>
               <td class="px-3 py-4 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ img.cannVersion }}</td>
               <td class="px-3 py-4">
                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold" :class="img.arch === 'arm' ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300' : 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300'">{{ img.arch === 'arm' ? 'ARM' : 'x86' }}</span>
@@ -110,6 +134,7 @@
                 </button>
               </td>
               <td class="px-3 py-4 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">{{ img.updatedAt }}</td>
+              <td class="px-3 py-4 text-xs font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ img.sortOrder }}</td>
               <td class="px-3 py-4 text-right whitespace-nowrap">
                 <div class="flex items-center justify-end gap-3">
                   <button class="text-xs font-bold text-primary hover:underline" @click="handleEdit(img)">编辑</button>
@@ -135,7 +160,7 @@
             </tr>
             <!-- Empty -->
             <tr v-if="filteredImages.length === 0">
-              <td colspan="9" class="px-6 py-12 text-center text-slate-400 dark:text-slate-600">
+              <td colspan="16" class="px-6 py-12 text-center text-slate-400 dark:text-slate-600">
                 <div class="flex flex-col items-center gap-2">
                   <span class="material-icons-round text-3xl opacity-50">search_off</span>
                   <span class="text-xs font-bold uppercase tracking-widest">没有找到匹配的镜像</span>
@@ -191,12 +216,26 @@
                   <p class="text-xs text-amber-800 dark:text-amber-200">镜像已上架，关键信息（地址 / 架构 / CANN 版本）置灰不可修改；如需调整请先下架或创建新版本。</p>
                 </div>
                 <div>
+                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像 ID</label>
+                  <input v-model="form.imageId" type="text" :disabled="editingId" placeholder="自动生成或由流水线同步" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
+                </div>
+                <div>
                   <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像名称 <span class="text-rose-500">*</span></label>
                   <input v-model="form.name" type="text" placeholder="如 cann_9.0.0-beta.3-py3.12-a5-arm" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary" />
                 </div>
                 <div>
                   <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像地址 <span class="text-rose-500">*</span></label>
                   <input v-model="form.address" type="text" :disabled="isPublishedEditing" placeholder="registry/cann/base:tag" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像版本</label>
+                    <input v-model="form.version" type="text" :disabled="isPublishedEditing" placeholder="如 1.0.0" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像别名</label>
+                    <input v-model="form.alias" type="text" placeholder="展示在模板配置中的别名" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary" />
+                  </div>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                   <div>
@@ -213,6 +252,29 @@
                       <option value="arm">ARM（鲲鹏）</option>
                       <option value="x86">x86</option>
                     </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">操作系统</label>
+                    <input v-model="form.os" type="text" :disabled="isPublishedEditing" placeholder="如 hce" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像类型</label>
+                    <select v-model="form.imageType" :disabled="isPublishedEditing" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50">
+                      <option value="CANN">CANN</option>
+                      <option value="NORMAL">NORMAL</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像所属组织</label>
+                    <input v-model="form.org" type="text" placeholder="如 cloud_devstage" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">排列序号</label>
+                    <input v-model.number="form.sortOrder" type="number" min="1" max="1000" placeholder="1-1000 整数" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary" />
                   </div>
                 </div>
                 <div>
@@ -288,6 +350,7 @@ export default {
       currentFilter: 'all',
       archFilter: 'all',
       scanFilter: 'all',
+      typeFilter: 'all',
       filters: [
         { label: '全部', value: 'all' },
         { label: '已上架', value: 'published' },
@@ -297,14 +360,14 @@ export default {
       editingId: null,
       isPublishedEditing: false,
       refsTarget: null,
-      form: { name: "", address: "", cannVersion: "CANN 9.0.0", arch: "arm", scene: "", tags: "" },
+      form: { imageId: "", name: "", address: "", version: "1.0.0", alias: "", cannVersion: "CANN 9.0.0", arch: "arm", os: "hce", imageType: "CANN", org: "cloud_devstage", sortOrder: 1000, scene: "", tags: "" },
       images: [
-        { id: 1, name: 'cann_9.0.0-beta.3-py3.12-a5-arm', address: 'swr.cn-east-3/cann/base:9.0.0-a5', cannVersion: 'CANN 9.0.0', arch: 'arm', scan: 'passed', published: true, refs: 2, updatedAt: '2026-06-17 19:50:44' },
-        { id: 2, name: 'mindspore_base-910b', address: 'swr.cn-east-3/cann/mindspore:910b', cannVersion: 'CANN 8.0.0', arch: 'arm', scan: 'passed', published: true, refs: 1, updatedAt: '2026-06-15 10:22:36' },
-        { id: 3, name: 'cann_kunpeng-arm', address: 'swr.cn-east-3/cann/kunpeng:arm', cannVersion: 'CANN 8.0.0', arch: 'arm', scan: 'failed', published: false, refs: 0, updatedAt: '2026-06-12 15:37:02' },
-        { id: 4, name: 'pytorch_npu-a3', address: 'swr.cn-east-3/cann/pytorch:a3', cannVersion: 'CANN 9.0.0', arch: 'arm', scan: 'scanning', published: false, refs: 0, updatedAt: '2026-06-10 10:04:13' },
-        { id: 5, name: 'cann_agent-a5', address: 'swr.cn-east-3/cann/agent:a5', cannVersion: 'CANN 9.0.0', arch: 'arm', scan: 'blocked', published: false, refs: 0, updatedAt: '2026-06-08 10:06:59' },
-        { id: 6, name: 'cann_x86-base', address: 'swr.cn-east-3/cann/base:x86', cannVersion: 'CANN 7.0.0', arch: 'x86', scan: 'pending', published: false, refs: 0, updatedAt: '2026-06-05 18:44:38' }
+        { id: 1, imageId: 'img-4877j8', name: 'cann_arm_container', address: 'swr.cn-east-3/cann/base:9.0.0-a5', version: '1.0.0', alias: 'Ascend-Container-A5', os: 'hce', imageType: 'CANN', org: 'cloud_devstage', sortOrder: 100, cannVersion: 'CANN 9.0.0', arch: 'arm', scan: 'passed', published: true, refs: 2, updatedAt: '2026-05-20 17:09:17' },
+        { id: 2, imageId: 'img-7eefa6', name: 'cann_master', address: 'swr.cn-east-3/cann/master:py3.12', version: 'py3.12-arm-20260317', alias: 'cann_master_py312', os: 'hce', imageType: 'NORMAL', org: 'ci_cann', sortOrder: 200, cannVersion: 'CANN 8.0.0', arch: 'arm', scan: 'passed', published: true, refs: 1, updatedAt: '2026-03-17 19:59:44' },
+        { id: 3, imageId: 'img-b7b8fd', name: 'cann_master', address: 'swr.cn-east-3/cann/master:20260319', version: '20260319', alias: 'cann_master-20260319', os: 'hce', imageType: 'NORMAL', org: 'cloud_devstage', sortOrder: 300, cannVersion: 'CANN 8.0.0', arch: 'arm', scan: 'failed', published: false, refs: 0, updatedAt: '2026-03-20 10:43:28' },
+        { id: 4, imageId: 'img-810ba1', name: 'cann_master_outer', address: 'swr.cn-east-3/cann/master:outer', version: '1.0.0', alias: 'cann_master_outer', os: 'hce', imageType: 'NORMAL', org: 'cloud_devstage', sortOrder: 1000, cannVersion: 'CANN 9.0.0', arch: 'arm', scan: 'pending', published: false, refs: 0, updatedAt: '2026-03-25 14:50:52' },
+        { id: 5, imageId: 'img-327fb6', name: 'cann_master_inner', address: 'swr.cn-east-3/cann/master:inner', version: '1.0.0', alias: 'cann_master_inner', os: 'hce', imageType: 'CANN', org: 'cloud_devstage', sortOrder: 500, cannVersion: 'CANN 9.0.0', arch: 'arm', scan: 'blocked', published: false, refs: 0, updatedAt: '2026-04-03 16:41:29' },
+        { id: 6, imageId: 'img-9352f4', name: 'cann_x86_base', address: 'swr.cn-east-3/cann/base:x86', version: '202603199', alias: 'cann_master-x86', os: 'hce', imageType: 'NORMAL', org: 'cloud_devstage', sortOrder: 600, cannVersion: 'CANN 7.0.0', arch: 'x86', scan: 'pending', published: false, refs: 0, updatedAt: '2026-03-15 09:36:29' }
       ],
       refMap: {
         1: [
@@ -321,11 +384,12 @@ export default {
     filteredImages() {
       const q = this.searchQuery.trim().toLowerCase()
       return this.images.filter(img => {
-        const matchesSearch = !q || img.name.toLowerCase().includes(q) || img.address.toLowerCase().includes(q)
+        const matchesSearch = !q || img.imageId.toLowerCase().includes(q) || img.name.toLowerCase().includes(q) || img.address.toLowerCase().includes(q) || img.alias.toLowerCase().includes(q)
         const matchesFilter = this.currentFilter === 'all' ? true : this.currentFilter === 'published' ? img.published : !img.published
         const matchesArch = this.archFilter === 'all' ? true : img.arch === this.archFilter
         const matchesScan = this.scanFilter === 'all' ? true : img.scan === this.scanFilter
-        return matchesSearch && matchesFilter && matchesArch && matchesScan
+        const matchesType = this.typeFilter === 'all' ? true : img.imageType === this.typeFilter
+        return matchesSearch && matchesFilter && matchesArch && matchesScan && matchesType
       })
     },
     refsList() {
@@ -335,7 +399,7 @@ export default {
   },
   methods: {
     emptyForm() {
-      return { name: '', address: '', cannVersion: 'CANN 9.0.0', arch: 'arm', scene: '', tags: '' }
+      return { imageId: '', name: '', address: '', version: '1.0.0', alias: '', cannVersion: 'CANN 9.0.0', arch: 'arm', os: 'hce', imageType: 'CANN', org: 'cloud_devstage', sortOrder: 1000, scene: '', tags: '' }
     },
     scanMeta(scan) {
       const map = {
@@ -352,6 +416,11 @@ export default {
         ? { label: '已上架', text: 'text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500' }
         : { label: '未上架', text: 'text-slate-500 dark:text-slate-400', dot: 'bg-slate-400' }
     },
+    imageTypeClass(type) {
+      return type === 'CANN'
+        ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300'
+        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+    },
     handleAdd() {
       this.form = this.emptyForm()
       this.editingId = null
@@ -361,7 +430,7 @@ export default {
     handleEdit(img) {
       this.editingId = img.id
       this.isPublishedEditing = img.published
-      this.form = { name: img.name, address: img.address, cannVersion: img.cannVersion, arch: img.arch, scene: '', tags: '' }
+      this.form = { imageId: img.imageId, name: img.name, address: img.address, version: img.version, alias: img.alias, cannVersion: img.cannVersion, arch: img.arch, os: img.os, imageType: img.imageType, org: img.org, sortOrder: img.sortOrder, scene: '', tags: '' }
       this.showModal = true
     },
     handleSubmit() {
@@ -372,19 +441,33 @@ export default {
       if (this.editingId) {
         const img = this.images.find(i => i.id === this.editingId)
         if (!this.isPublishedEditing) {
+          img.imageId = this.form.imageId || img.imageId
           img.name = this.form.name
           img.address = this.form.address
+          img.version = this.form.version
           img.cannVersion = this.form.cannVersion
           img.arch = this.form.arch
+          img.os = this.form.os
+          img.imageType = this.form.imageType
         }
+        img.alias = this.form.alias
+        img.org = this.form.org
+        img.sortOrder = this.form.sortOrder
         img.updatedAt = '2026-06-30 10:18:00'
       } else {
         this.images.unshift({
           id: Date.now(),
+          imageId: this.form.imageId || 'img-' + Math.random().toString(16).slice(2, 8),
           name: this.form.name,
           address: this.form.address,
+          version: this.form.version,
+          alias: this.form.alias || this.form.name,
           cannVersion: this.form.cannVersion,
           arch: this.form.arch,
+          os: this.form.os,
+          imageType: this.form.imageType,
+          org: this.form.org,
+          sortOrder: this.form.sortOrder,
           scan: 'pending',
           published: false,
           refs: 0,

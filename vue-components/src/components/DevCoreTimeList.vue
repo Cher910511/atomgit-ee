@@ -19,8 +19,52 @@
     <div class="flex items-start gap-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 rounded-xl px-4 py-3">
       <span class="material-icons-round text-blue-500 text-lg mt-0.5">info</span>
       <p class="text-xs leading-relaxed text-blue-800 dark:text-blue-200">
-        管理 CANNLab 开发环境的算力额度：核时（鲲鹏 CPU）与卡时（昇腾 NPU）按 GitCode 账号维度独立计量。仅名单内用户可申请对应资源的开发环境，超额或欠费将自动冻结新申请，存量实例按原生命周期管理。
+        管理 CANNLab 开发环境的算力额度：核时（鲲鹏 CPU）与卡时（昇腾 NPU）按 AtomGit 账号维度独立计量。内部用户 CPU 与 NPU 不限额，外部用户默认 CPU 720 核时、NPU 100 卡时，超时 4 小时自动释放。
       </p>
+    </div>
+
+    <!-- Default policies -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center gap-2 text-sm font-black text-slate-900 dark:text-white">
+          <span class="material-icons-round text-emerald-500">verified_user</span>
+          内部用户初始策略
+        </div>
+        <div class="mt-3 grid grid-cols-3 gap-3 text-xs">
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+            <div class="text-slate-400 font-bold">CPU 核时</div>
+            <div class="mt-1 font-black text-slate-900 dark:text-white">不限额</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+            <div class="text-slate-400 font-bold">NPU 卡时</div>
+            <div class="mt-1 font-black text-slate-900 dark:text-white">不限额</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+            <div class="text-slate-400 font-bold">自动释放</div>
+            <div class="mt-1 font-black text-slate-900 dark:text-white">4 小时</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center gap-2 text-sm font-black text-slate-900 dark:text-white">
+          <span class="material-icons-round text-blue-500">public</span>
+          外部用户初始策略
+        </div>
+        <div class="mt-3 grid grid-cols-3 gap-3 text-xs">
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+            <div class="text-slate-400 font-bold">CPU 核时</div>
+            <div class="mt-1 font-black text-slate-900 dark:text-white">720</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+            <div class="text-slate-400 font-bold">NPU 卡时</div>
+            <div class="mt-1 font-black text-slate-900 dark:text-white">100</div>
+          </div>
+          <div class="rounded-lg bg-slate-50 dark:bg-slate-800/60 px-3 py-2">
+            <div class="text-slate-400 font-bold">补充方式</div>
+            <div class="mt-1 font-black text-slate-900 dark:text-white">申请 / 积分兑换</div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Stat cards -->
@@ -46,7 +90,7 @@
           <input
             v-model="searchQuery"
             type="text"
-            placeholder="搜索账号名称 / GitCode 用户 ID..."
+            placeholder="搜索 AtomGit 账号 / 账号 ID..."
             class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-2 pl-10 pr-4 text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
           />
         </div>
@@ -74,6 +118,14 @@
             <option value="over">超额</option>
             <option value="frozen">已冻结</option>
           </select>
+          <select
+            v-model="currentUserType"
+            class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg py-2 px-3 text-xs font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20"
+          >
+            <option value="all">全部用户类型</option>
+            <option value="inner">内部用户</option>
+            <option value="outer">外部用户</option>
+          </select>
           <!-- Year filter -->
           <select
             v-model="currentYear"
@@ -86,11 +138,12 @@
 
       <!-- Table -->
       <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left border-collapse min-w-[1280px]">
+        <table class="w-full text-left border-collapse min-w-[1420px]">
           <thead>
             <tr class="bg-slate-50/50 dark:bg-slate-800/50 text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] border-b border-slate-100 dark:border-slate-800 whitespace-nowrap">
               <th class="px-3 py-4 text-center">序号</th>
-              <th class="px-3 py-4">GitCode 账号</th>
+              <th class="px-3 py-4">AtomGit 账号</th>
+              <th class="px-3 py-4">用户类型</th>
               <th class="px-3 py-4">资源类型</th>
               <th class="px-3 py-4 text-right">总额度</th>
               <th class="px-3 py-4 text-right">已使用</th>
@@ -110,9 +163,13 @@
                   <div class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold" :class="q.avatarClass">{{ q.initial }}</div>
                   <div class="min-w-0">
                     <div class="font-bold text-slate-900 dark:text-white text-sm whitespace-nowrap">{{ q.name }}</div>
-                    <div class="text-[11px] font-mono text-slate-400 truncate max-w-[150px]">{{ q.gitcodeId }}</div>
+                    <div class="text-[11px] font-mono text-slate-400 truncate max-w-[150px]">{{ q.atomgitId }}</div>
                   </div>
                 </div>
+              </td>
+              <td class="px-3 py-4">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap" :class="userTypeMeta(q.userType).badge">{{ userTypeMeta(q.userType).label }}</span>
+                <div class="mt-1 text-[10px] text-slate-400">{{ quotaPolicy(q) }}</div>
               </td>
               <td class="px-3 py-4">
                 <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap" :class="resTypeMeta(q.type).badge">
@@ -158,7 +215,7 @@
             </tr>
             <!-- Empty -->
             <tr v-if="filteredQuotas.length === 0">
-              <td colspan="11" class="px-6 py-12 text-center text-slate-400 dark:text-slate-600">
+              <td colspan="12" class="px-6 py-12 text-center text-slate-400 dark:text-slate-600">
                 <div class="flex flex-col items-center gap-2">
                   <span class="material-icons-round text-3xl opacity-50">search_off</span>
                   <span class="text-xs font-bold uppercase tracking-widest">没有找到匹配的额度记录</span>
@@ -213,17 +270,17 @@
                   <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" :class="adjustForm.target.avatarClass">{{ adjustForm.target.initial }}</div>
                   <div>
                     <div class="text-sm font-bold text-gray-900 dark:text-white">{{ adjustForm.target.name }}</div>
-                    <div class="text-xs font-mono text-slate-400">{{ adjustForm.target.gitcodeId }} · 当前剩余 {{ formatNum(adjustForm.target.remaining) }} {{ resUnit(adjustForm.target.type) }}</div>
+                    <div class="text-xs font-mono text-slate-400">{{ adjustForm.target.atomgitId }} · 当前剩余 {{ formatNum(adjustForm.target.remaining) }} {{ resUnit(adjustForm.target.type) }}</div>
                   </div>
                 </div>
                 <div v-else>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">选择 GitCode 账号</label>
+                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">选择 AtomGit 账号</label>
                   <select
                     v-model="adjustForm.targetId"
                     class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
                   >
                     <option :value="null" disabled>请选择账号</option>
-                    <option v-for="q in quotas" :key="q.id" :value="q.id">{{ q.name }}（{{ q.gitcodeId }}）</option>
+                    <option v-for="q in quotas" :key="q.id" :value="q.id">{{ q.name }}（{{ q.atomgitId }}）</option>
                   </select>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
@@ -291,7 +348,7 @@
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
               <div>
                 <h3 class="text-lg font-bold text-gray-900 dark:text-white">用量明细</h3>
-                <p class="text-xs text-slate-500 mt-0.5">{{ detailTarget.name }} · {{ detailTarget.gitcodeId }}</p>
+                <p class="text-xs text-slate-500 mt-0.5">{{ detailTarget.name }} · {{ detailTarget.atomgitId }} · {{ userTypeMeta(detailTarget.userType).label }}</p>
               </div>
               <button class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 transition-colors" @click="detailTarget = null">
                 <span class="material-icons-round">close</span>
@@ -346,6 +403,7 @@ export default {
       searchQuery: '',
       currentType: 'all',
       currentStatus: 'all',
+      currentUserType: 'all',
       currentYear: 2026,
       years: [2026, 2025],
       typeFilters: [
@@ -364,16 +422,16 @@ export default {
         reason: ''
       },
       quotas: [
-        { id: 1, name: 'zhangsan_test', gitcodeId: 'u_503067ed456146e9', initial: '张', avatarClass: 'bg-blue-50 dark:bg-blue-900/30 text-primary', type: 'card', total: 4855.0, used: 2969.962, remaining: 1885.038, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
-        { id: 2, name: 'lisi_gray', gitcodeId: 'u_a7de826e8be94906', initial: '李', avatarClass: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600', type: 'card', total: 1440.0, used: 2751.488, remaining: -1311.488, year: 2026, status: 'over', updatedAt: '2026-06-30 10:08:00' },
-        { id: 3, name: 'pilot_user03', gitcodeId: 'u_8058045195e4a13', initial: 'P', avatarClass: 'bg-purple-50 dark:bg-purple-900/30 text-purple-600', type: 'card', total: 1211032.0, used: 12969.395, remaining: 1198062.605, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
-        { id: 4, name: 'wangwu_dev', gitcodeId: 'u_ad8dac0d6b4245d6', initial: 'W', avatarClass: 'bg-amber-50 dark:bg-amber-900/30 text-amber-600', type: 'card', total: 720.0, used: 939.464, remaining: -219.464, year: 2026, status: 'over', updatedAt: '2026-06-30 10:05:00' },
-        { id: 5, name: 'zhaoliu_beta', gitcodeId: 'u_d9872dc179e04638', initial: 'Z', avatarClass: 'bg-cyan-50 dark:bg-cyan-900/30 text-cyan-600', type: 'card', total: 10220.0, used: 3294.876, remaining: 6925.124, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
-        { id: 6, name: 'cann_intern07', gitcodeId: 'u_b320fee8ba344f9a', initial: 'C', avatarClass: 'bg-rose-50 dark:bg-rose-900/30 text-rose-600', type: 'card', total: 1440.0, used: 2587.236, remaining: 8852.764, year: 2026, status: 'frozen', updatedAt: '2026-06-30 10:08:00' },
-        { id: 7, name: 'sunqi_inner', gitcodeId: 'u_279226a92ad141a8', initial: '孙', avatarClass: 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600', type: 'core', total: 8720.0, used: 2215.102, remaining: 6504.898, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
-        { id: 8, name: 'huangba_aes', gitcodeId: 'u_69929e00b4824838', initial: '黄', avatarClass: 'bg-teal-50 dark:bg-teal-900/30 text-teal-600', type: 'core', total: 99999999.0, used: 873.432, remaining: 999846.568, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
-        { id: 9, name: 'wujiu_pilot', gitcodeId: 'u_d0b86e6677874555', initial: '吴', avatarClass: 'bg-orange-50 dark:bg-orange-900/30 text-orange-600', type: 'core', total: 720.0, used: 10470.766, remaining: -9750.766, year: 2025, status: 'over', updatedAt: '2026-06-30 10:05:00' },
-        { id: 10, name: 'shi_gray', gitcodeId: 'u_2948419956174574', initial: '史', avatarClass: 'bg-pink-50 dark:bg-pink-900/30 text-pink-600', type: 'core', total: 9999999.999, used: 4813.064, remaining: 9995186.935, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' }
+        { id: 1, name: 'zhangsan_test', atomgitId: 'at_503067ed456146e9', initial: '张', avatarClass: 'bg-blue-50 dark:bg-blue-900/30 text-primary', userType: 'outer', type: 'card', total: 100.0, used: 69.962, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
+        { id: 2, name: 'lisi_gray', atomgitId: 'at_a7de826e8be94906', initial: '李', avatarClass: 'bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600', userType: 'outer', type: 'card', total: 100.0, used: 121.488, year: 2026, status: 'over', updatedAt: '2026-06-30 10:08:00' },
+        { id: 3, name: 'pilot_user03', atomgitId: 'at_8058045195e4a13', initial: 'P', avatarClass: 'bg-purple-50 dark:bg-purple-900/30 text-purple-600', userType: 'inner', type: 'card', total: null, used: 12969.395, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
+        { id: 4, name: 'wangwu_dev', atomgitId: 'at_ad8dac0d6b4245d6', initial: 'W', avatarClass: 'bg-amber-50 dark:bg-amber-900/30 text-amber-600', userType: 'outer', type: 'card', total: 100.0, used: 99.464, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
+        { id: 5, name: 'zhaoliu_beta', atomgitId: 'at_d9872dc179e04638', initial: 'Z', avatarClass: 'bg-cyan-50 dark:bg-cyan-900/30 text-cyan-600', userType: 'outer', type: 'card', total: 180.0, used: 94.876, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
+        { id: 6, name: 'cann_intern07', atomgitId: 'at_b320fee8ba344f9a', initial: 'C', avatarClass: 'bg-rose-50 dark:bg-rose-900/30 text-rose-600', userType: 'inner', type: 'card', total: null, used: 2587.236, year: 2026, status: 'frozen', updatedAt: '2026-06-30 10:08:00' },
+        { id: 7, name: 'sunqi_inner', atomgitId: 'at_279226a92ad141a8', initial: '孙', avatarClass: 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600', userType: 'inner', type: 'core', total: null, used: 2215.102, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
+        { id: 8, name: 'huangba_aes', atomgitId: 'at_69929e00b4824838', initial: '黄', avatarClass: 'bg-teal-50 dark:bg-teal-900/30 text-teal-600', userType: 'outer', type: 'core', total: 720.0, used: 473.432, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' },
+        { id: 9, name: 'wujiu_pilot', atomgitId: 'at_d0b86e6677874555', initial: '吴', avatarClass: 'bg-orange-50 dark:bg-orange-900/30 text-orange-600', userType: 'outer', type: 'core', total: 720.0, used: 870.766, year: 2025, status: 'over', updatedAt: '2026-06-30 10:05:00' },
+        { id: 10, name: 'shi_gray', atomgitId: 'at_2948419956174574', initial: '史', avatarClass: 'bg-pink-50 dark:bg-pink-900/30 text-pink-600', userType: 'inner', type: 'core', total: null, used: 4813.064, year: 2026, status: 'normal', updatedAt: '2026-06-30 10:05:00' }
       ],
       detailRecords: []
     }
@@ -383,24 +441,25 @@ export default {
       return this.quotas.map(q => ({
         ...q,
         remaining: this.calcRemaining(q),
-        usageRate: q.total > 0 ? (q.used / q.total) * 100 : (q.used > 0 ? 100 : 0)
+        usageRate: q.total > 0 ? (q.used / q.total) * 100 : 0
       }))
     },
     filteredQuotas() {
       const q = this.searchQuery.trim().toLowerCase()
       return this.quotasWithMeta.filter(item => {
-        const matchesSearch = !q || item.name.toLowerCase().includes(q) || item.gitcodeId.toLowerCase().includes(q)
+        const matchesSearch = !q || item.name.toLowerCase().includes(q) || item.atomgitId.toLowerCase().includes(q)
         const matchesType = this.currentType === 'all' ? true : item.type === this.currentType
         const matchesStatus = this.currentStatus === 'all' ? true : item.status === this.currentStatus
+        const matchesUserType = this.currentUserType === 'all' ? true : item.userType === this.currentUserType
         const matchesYear = item.year === this.currentYear
-        return matchesSearch && matchesType && matchesStatus && matchesYear
+        return matchesSearch && matchesType && matchesStatus && matchesUserType && matchesYear
       })
     },
     statCards() {
       const list = this.quotasWithMeta
       const card = list.filter(q => q.type === 'card')
       const core = list.filter(q => q.type === 'core')
-      const totalAlloc = list.reduce((s, q) => s + q.total, 0)
+      const totalAlloc = list.reduce((s, q) => s + (q.total || 0), 0)
       const overCount = list.filter(q => q.status === 'over' || q.remaining < 0).length
       return [
         { label: '卡时账号', value: card.length, sub: `已用 ${card.reduce((s, q) => s + q.used, 0).toFixed(0)} 卡时`, icon: 'memory', iconClass: 'text-emerald-500' },
@@ -412,10 +471,12 @@ export default {
   },
   methods: {
     calcRemaining(q) {
+      if (q.total == null) return Infinity
       return q.total - q.used
     },
     formatNum(n) {
       if (n == null) return '-'
+      if (n === Infinity) return '不限额'
       const abs = Math.abs(n)
       if (abs >= 100000) return (n / 1000).toFixed(2) + 'k'
       return n.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 3 })
@@ -429,6 +490,17 @@ export default {
         core: { label: '核时 CPU', icon: 'developer_board', badge: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300' }
       }
       return map[type] || map.card
+    },
+    userTypeMeta(type) {
+      const map = {
+        inner: { label: '内部用户', badge: 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300' },
+        outer: { label: '外部用户', badge: 'bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300' }
+      }
+      return map[type] || map.outer
+    },
+    quotaPolicy(q) {
+      if (q.userType === 'inner') return '不限额 · 4 小时释放'
+      return q.type === 'card' ? '默认 100 卡时' : '默认 720 核时'
     },
     statusMeta(status) {
       const map = {
@@ -470,6 +542,7 @@ export default {
         return
       }
       const amt = Number(this.adjustForm.amount) || 0
+      if (target.total == null) target.total = 0
       if (this.adjustForm.action === 'add') target.total += amt
       else if (this.adjustForm.action === 'deduct') target.total = Math.max(0, target.total - amt)
       else if (this.adjustForm.action === 'reset') target.total = amt
@@ -481,6 +554,10 @@ export default {
     recomputeStatus(target) {
       const remaining = target.total - target.used
       if (target.status === 'frozen') return
+      if (target.total == null) {
+        target.status = 'normal'
+        return
+      }
       target.status = remaining < 0 ? 'over' : 'normal'
     },
     handleToggleFreeze(q) {

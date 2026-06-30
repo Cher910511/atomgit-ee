@@ -175,226 +175,355 @@
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
       >
-        <div v-if="showModal" class="fixed z-[9999] inset-0 overflow-y-auto" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" @click="showModal = false"></div>
-        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-        <div class="inline-block align-bottom bg-white dark:bg-surface-dark rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full border border-gray-200 dark:border-gray-700 flex flex-col max-h-[90vh]">
-          <!-- Header -->
-          <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center bg-gray-50 dark:bg-[#161B22] shrink-0">
-            <h3 class="text-lg font-bold text-gray-900 dark:text-white">{{ editingId ? '编辑模板' : '添加模板' }}</h3>
-            <button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors" @click="showModal = false">
-              <span class="material-icons-round">close</span>
-            </button>
-          </div>
-
-          <!-- Stepper -->
-          <div class="px-6 pt-4 shrink-0">
-            <div class="flex items-center gap-2">
-              <button
-                v-for="(s, i) in steps"
-                :key="s.key"
-                @click="activeStep = i"
-                class="flex items-center gap-2 text-xs font-black transition-colors"
-              >
-                <span
-                  class="w-6 h-6 rounded-full flex items-center justify-center text-[11px]"
-                  :class="activeStep >= i ? 'bg-primary text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500'"
-                >{{ i + 1 }}</span>
-                <span :class="activeStep === i ? 'text-slate-900 dark:text-white' : 'text-slate-400'">{{ s.label }}</span>
-                <span v-if="i < steps.length - 1" class="material-icons-round text-slate-300 text-sm mx-1">chevron_right</span>
-              </button>
-            </div>
-          </div>
-
-              <!-- Body -->
-              <div class="px-6 py-5 overflow-y-auto custom-scrollbar flex-1">
-                <!-- Step 0: 基础信息 -->
-                <div v-show="activeStep === 0" class="space-y-4">
-                  <div class="grid grid-cols-2 gap-4">
-                    <div>
-                      <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">模板名称 <span class="text-rose-500">*</span></label>
-                      <input v-model="form.name" type="text" placeholder="模板名称需唯一" :disabled="isPublishedEditing" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
-                    </div>
-                    <div>
-                      <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">资源类型 <span class="text-rose-500">*</span></label>
-                      <select v-model="form.resType" :disabled="isPublishedEditing" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary">
-                        <option value="ASCEND">昇腾（NPU）</option>
-                        <option value="KUNPENG">鲲鹏（CPU）</option>
-                      </select>
+        <div v-if="showModal" class="fixed inset-0 z-[9999] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="template-modal-title">
+          <div class="flex min-h-screen items-center justify-center px-4 py-6">
+            <div class="fixed inset-0 bg-slate-950/65 backdrop-blur-sm transition-opacity" @click="showModal = false"></div>
+            <div class="relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-2xl dark:border-slate-700 dark:bg-[#111827]">
+              <!-- Header -->
+              <div class="shrink-0 border-b border-slate-200 bg-white px-6 py-5 dark:border-slate-700 dark:bg-[#111827]">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <span class="material-icons-round text-xl">dashboard_customize</span>
+                      </span>
+                      <div>
+                        <h3 id="template-modal-title" class="text-xl font-black tracking-tight text-slate-950 dark:text-white">{{ editingId ? '编辑模板' : '添加模板' }}</h3>
+                        <p class="mt-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+                          {{ editingId ? '调整模板配置、可见范围与运行策略' : '配置可实例化的 CANNLab 开发环境模板' }}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">模板描述</label>
-                    <textarea v-model="form.description" rows="2" placeholder="简述模板用途与适用场景" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary resize-none"></textarea>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">适用场景（多选）</label>
-                    <div class="flex flex-wrap gap-2">
-                      <button
-                        v-for="sc in sceneOptions"
-                        :key="sc"
-                        @click="toggleScene(sc)"
-                        class="px-3 py-1.5 rounded-lg text-xs font-bold border transition-all"
-                        :class="form.scenes.includes(sc) ? 'bg-primary text-white border-primary' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-primary'"
-                      >{{ sc }}</button>
+                  <div class="flex items-center gap-3">
+                    <div class="hidden rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-right dark:border-slate-700 dark:bg-slate-900/70 sm:block">
+                      <div class="text-[10px] font-black uppercase tracking-widest text-slate-400">配置进度</div>
+                      <div class="mt-0.5 text-sm font-black text-slate-900 dark:text-white">{{ completedRequiredCount }}/{{ modalChecks.length }} 项完成</div>
                     </div>
+                    <button class="rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200" @click="showModal = false">
+                      <span class="material-icons-round">close</span>
+                    </button>
                   </div>
                 </div>
-
-                <!-- Step 1: 镜像与规格 -->
-                <div v-show="activeStep === 1" class="space-y-4">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像 <span class="text-rose-500">*</span></label>
-                    <select v-model="form.image" :disabled="isPublishedEditing" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary">
-                      <option value="">请选择已上架镜像</option>
-                      <option v-for="img in imageOptions" :key="img" :value="img">{{ img }}</option>
-                    </select>
-                    <p class="mt-1.5 text-xs text-gray-400">仅可选已上架且架构匹配的镜像；镜像架构与资源类型不匹配时禁止保存。</p>
-                  </div>
-                  <div class="grid grid-cols-3 gap-4">
-                    <div>
-                      <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">CPU（核）</label>
-                      <input v-model.number="form.cpu" type="number" min="1" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
-                    </div>
-                    <div>
-                      <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">内存（GB）</label>
-                      <input v-model.number="form.memory" type="number" min="1" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
-                    </div>
-                    <div>
-                      <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">NPU 卡型</label>
-                      <select v-model="form.npu" :disabled="form.resType !== 'ASCEND'" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary">
-                        <option value="">不适用</option>
-                        <option>Ascend 910B</option>
-                        <option>Ascend 310P</option>
-                        <option>Ascend A3</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Step 2: 资源池 -->
-                <div v-show="activeStep === 2" class="space-y-4">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">资源池类型 <span class="text-rose-500">*</span></label>
-                    <div class="flex gap-3">
-                      <button
-                        v-for="p in poolTypes"
-                        :key="p.value"
-                        @click="form.poolType = p.value"
-                        class="flex-1 px-4 py-3 rounded-lg border text-left transition-all"
-                        :class="form.poolType === p.value ? 'border-primary bg-primary/5 dark:bg-primary/10' : 'border-slate-200 dark:border-slate-700 hover:border-primary'"
-                      >
-                        <div class="text-sm font-bold text-slate-900 dark:text-white">{{ p.label }}</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ p.desc }}</div>
-                      </button>
-                    </div>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">资源池标识 <span class="text-rose-500">*</span></label>
-                    <select v-model="form.pool" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary">
-                      <option value="">请选择可实例化的资源池</option>
-                      <option v-for="p in availablePools" :key="p" :value="p">{{ p }}</option>
-                    </select>
-                    <p class="mt-1.5 text-xs text-gray-400">资源池不可用时模板不可上架；上架前会校验资源池与规格有效性。</p>
-                  </div>
-                </div>
-
-                <!-- Step 3: 持久化挂盘 -->
-                <div v-show="activeStep === 3" class="space-y-4">
-                  <label class="flex items-center gap-2 cursor-pointer">
-                    <input v-model="form.mountEnabled" type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" />
-                    <span class="text-sm font-bold text-gray-900 dark:text-white">开启持久化挂盘</span>
-                  </label>
-                  <div v-if="form.mountEnabled" class="grid grid-cols-3 gap-4">
-                    <div>
-                      <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">挂载路径</label>
-                      <input v-model="form.mountPath" type="text" placeholder="/home/ma-user/work" class="block w-full sm:text-sm rounded-md py-2 px-3 font-mono transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
-                    </div>
-                    <div>
-                      <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">容量（GB）</label>
-                      <input v-model.number="form.mountSize" type="number" min="10" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
-                    </div>
-                    <div>
-                      <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">是否保留数据</label>
-                      <select v-model="form.mountKeep" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary">
-                        <option :value="true">释放后保留</option>
-                        <option :value="false">释放后销毁</option>
-                      </select>
-                    </div>
-                  </div>
-                  <p class="text-xs text-gray-400">支持不开启持久化、固定容量、按规格配置等模式；配置将在用户申请页明确展示。</p>
-                </div>
-
-                <!-- Step 4: 脚本配置 -->
-                <div v-show="activeStep === 4" class="space-y-4">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">初始化脚本路径</label>
-                    <input v-model="form.initScript" type="text" placeholder="obs://cannlab/scripts/init.sh" class="block w-full sm:text-sm rounded-md py-2 px-3 font-mono transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">启动脚本路径</label>
-                    <input v-model="form.startScript" type="text" placeholder="obs://cannlab/scripts/start.sh" class="block w-full sm:text-sm rounded-md py-2 px-3 font-mono transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">CANN 包升级脚本路径</label>
-                    <input v-model="form.upgradeScript" type="text" placeholder="obs://cannlab/scripts/cann-upgrade.sh" class="block w-full sm:text-sm rounded-md py-2 px-3 font-mono transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
-                  </div>
-                  <p class="text-xs text-gray-400">需记录脚本来源、版本与执行顺序；保存时校验路径格式。脚本用于支持 CANN 包升级等能力。</p>
-                </div>
-
-                <!-- Step 5: 可见性与灰度白名单 -->
-                <div v-show="activeStep === 5" class="space-y-4">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">可见范围 <span class="text-rose-500">*</span></label>
-                    <div class="flex gap-3">
-                      <button
-                        v-for="v in visibilityOptions"
-                        :key="v.value"
-                        @click="form.visibility = v.value"
-                        class="flex-1 px-4 py-3 rounded-lg border text-left transition-all"
-                        :class="form.visibility === v.value ? 'border-primary bg-primary/5 dark:bg-primary/10' : 'border-slate-200 dark:border-slate-700 hover:border-primary'"
-                      >
-                        <div class="text-sm font-bold text-slate-900 dark:text-white">{{ v.label }}</div>
-                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{{ v.desc }}</div>
-                      </button>
-                    </div>
-                  </div>
-                  <div v-if="form.visibility === 'gray'" class="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-900/40 rounded-lg px-4 py-3 flex items-start gap-2">
-                    <span class="material-icons-round text-blue-500 text-lg">verified_user</span>
-                    <div class="text-xs text-blue-800 dark:text-blue-200">
-                      灰度模式下仅白名单账号可见 / 可申请该模板。保存后可前往「验证名单」维护灰度账号；灰度通过后可切换为公开可见。
-                    </div>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">超时自动释放（小时）</label>
-                    <input v-model.number="form.timeoutHours" type="number" min="0" placeholder="0 表示不自动释放" class="block w-full sm:text-sm rounded-md py-2 px-3 transition-colors border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-primary focus:border-primary" />
-                  </div>
+                <div v-if="isPublishedEditing" class="mt-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-900/20 dark:text-amber-200">
+                  <span class="material-icons-round text-base text-amber-500">lock</span>
+                  <p class="leading-relaxed">
+                    当前模板已上架，模板名称、资源类型与镜像等关键发布字段已锁定；如需调整发布底座，请先下架后再编辑。
+                  </p>
                 </div>
               </div>
 
+              <!-- Body -->
+              <div class="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto custom-scrollbar lg:grid-cols-[220px_minmax(0,1fr)_280px] lg:overflow-hidden">
+                <!-- Step Navigation -->
+                <aside class="border-b border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-900/60 lg:border-b-0 lg:border-r">
+                  <div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
+                    <button
+                      v-for="(s, i) in steps"
+                      :key="s.key"
+                      class="group flex items-center gap-3 rounded-lg border px-3 py-3 text-left transition-all"
+                      :class="activeStep === i ? 'border-primary bg-white shadow-sm dark:bg-slate-800' : 'border-transparent hover:border-slate-200 hover:bg-white/80 dark:hover:border-slate-700 dark:hover:bg-slate-800/70'"
+                      @click="activeStep = i"
+                    >
+                      <span
+                        class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-black"
+                        :class="activeStep === i ? 'bg-primary text-white' : activeStep > i ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-300'"
+                      >
+                        <span v-if="activeStep > i" class="material-icons-round text-sm">check</span>
+                        <span v-else>{{ i + 1 }}</span>
+                      </span>
+                      <span class="min-w-0">
+                        <span class="block truncate text-xs font-black" :class="activeStep === i ? 'text-slate-950 dark:text-white' : 'text-slate-600 dark:text-slate-300'">{{ s.label }}</span>
+                        <span class="mt-0.5 hidden text-[10px] font-bold text-slate-400 lg:block">{{ s.hint }}</span>
+                      </span>
+                    </button>
+                  </div>
+                </aside>
+
+                <!-- Form Surface -->
+                <main class="bg-white p-6 dark:bg-[#111827] lg:min-h-0 lg:overflow-y-auto lg:custom-scrollbar">
+                  <div class="mb-5 flex items-start justify-between gap-4">
+                    <div>
+                      <div class="text-[10px] font-black uppercase tracking-[0.18em] text-primary">Step {{ activeStep + 1 }}</div>
+                      <h4 class="mt-1 text-lg font-black text-slate-950 dark:text-white">{{ steps[activeStep].label }}</h4>
+                      <p class="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">{{ steps[activeStep].desc }}</p>
+                    </div>
+                    <span class="hidden rounded-full bg-slate-100 px-3 py-1 text-[10px] font-black text-slate-500 dark:bg-slate-800 dark:text-slate-300 sm:inline-flex">
+                      {{ editingId ? 'EDIT MODE' : 'CREATE MODE' }}
+                    </span>
+                  </div>
+
+                  <!-- Step 0: 基础信息 -->
+                  <div v-show="activeStep === 0" class="space-y-5">
+                    <section class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-900/35">
+                      <div class="grid gap-4 md:grid-cols-2">
+                        <div>
+                          <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">模板名称 <span class="text-rose-500">*</span></label>
+                          <input v-model="form.name" type="text" placeholder="模板名称需唯一" :disabled="isPublishedEditing" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors placeholder-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:disabled:bg-slate-700/50" />
+                        </div>
+                        <div>
+                          <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">资源类型 <span class="text-rose-500">*</span></label>
+                          <select v-model="form.resType" :disabled="isPublishedEditing" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:disabled:bg-slate-700/50">
+                            <option value="ASCEND">昇腾（NPU）</option>
+                            <option value="KUNPENG">鲲鹏（CPU）</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="mt-4">
+                        <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">模板描述</label>
+                        <textarea v-model="form.description" rows="3" placeholder="简述模板用途与适用场景" class="block w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition-colors placeholder-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white"></textarea>
+                      </div>
+                    </section>
+                    <section>
+                      <label class="mb-2 block text-sm font-bold text-slate-900 dark:text-white">适用场景（多选）</label>
+                      <div class="flex flex-wrap gap-2">
+                        <button
+                          v-for="sc in sceneOptions"
+                          :key="sc"
+                          class="rounded-lg border px-3 py-2 text-xs font-bold transition-all"
+                          :class="form.scenes.includes(sc) ? 'border-primary bg-primary text-white shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'"
+                          @click="toggleScene(sc)"
+                        >{{ sc }}</button>
+                      </div>
+                    </section>
+                  </div>
+
+                  <!-- Step 1: 镜像与规格 -->
+                  <div v-show="activeStep === 1" class="space-y-5">
+                    <section class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-900/35">
+                      <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">镜像 <span class="text-rose-500">*</span></label>
+                      <select v-model="form.image" :disabled="isPublishedEditing" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:disabled:bg-slate-700/50">
+                        <option value="">请选择已上架镜像</option>
+                        <option v-for="img in imageOptions" :key="img" :value="img">{{ img }}</option>
+                      </select>
+                      <div class="mt-3 flex items-start gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:border-blue-900/40 dark:bg-blue-900/20 dark:text-blue-200">
+                        <span class="material-icons-round text-base text-blue-500">verified</span>
+                        <span>仅可选已上架且架构匹配的镜像；镜像架构与资源类型不匹配时禁止保存。</span>
+                      </div>
+                    </section>
+                    <section>
+                      <div class="mb-2 flex items-center justify-between">
+                        <label class="block text-sm font-bold text-slate-900 dark:text-white">实例规格</label>
+                        <span class="text-xs font-bold text-slate-400">{{ draftSpec }}</span>
+                      </div>
+                      <div class="grid gap-4 md:grid-cols-3">
+                        <div>
+                          <label class="mb-1.5 block text-xs font-black text-slate-500 dark:text-slate-400">CPU（核）</label>
+                          <input v-model.number="form.cpu" type="number" min="1" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                        </div>
+                        <div>
+                          <label class="mb-1.5 block text-xs font-black text-slate-500 dark:text-slate-400">内存（GB）</label>
+                          <input v-model.number="form.memory" type="number" min="1" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                        </div>
+                        <div>
+                          <label class="mb-1.5 block text-xs font-black text-slate-500 dark:text-slate-400">NPU 卡型</label>
+                          <select v-model="form.npu" :disabled="form.resType !== 'ASCEND'" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-white dark:disabled:bg-slate-700/50">
+                            <option value="">不适用</option>
+                            <option>Ascend 910B</option>
+                            <option>Ascend 310P</option>
+                            <option>Ascend A3</option>
+                          </select>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+
+                  <!-- Step 2: 资源池 -->
+                  <div v-show="activeStep === 2" class="space-y-5">
+                    <section>
+                      <label class="mb-2 block text-sm font-bold text-slate-900 dark:text-white">资源池类型 <span class="text-rose-500">*</span></label>
+                      <div class="grid gap-3 md:grid-cols-2">
+                        <button
+                          v-for="p in poolTypes"
+                          :key="p.value"
+                          class="rounded-lg border p-4 text-left transition-all"
+                          :class="form.poolType === p.value ? 'border-primary bg-primary/5 shadow-sm dark:bg-primary/10' : 'border-slate-200 bg-white hover:border-primary dark:border-slate-700 dark:bg-slate-800'"
+                          @click="form.poolType = p.value"
+                        >
+                          <div class="flex items-center justify-between gap-3">
+                            <div class="text-sm font-black text-slate-900 dark:text-white">{{ p.label }}</div>
+                            <span v-if="form.poolType === p.value" class="material-icons-round text-base text-primary">check_circle</span>
+                          </div>
+                          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ p.desc }}</div>
+                        </button>
+                      </div>
+                    </section>
+                    <section class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-900/35">
+                      <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">资源池标识 <span class="text-rose-500">*</span></label>
+                      <select v-model="form.pool" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white">
+                        <option value="">请选择可实例化的资源池</option>
+                        <option v-for="p in availablePools" :key="p" :value="p">{{ p }}</option>
+                      </select>
+                      <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">资源池不可用时模板不可上架；上架前会校验资源池与规格有效性。</p>
+                    </section>
+                  </div>
+
+                  <!-- Step 3: 持久化挂盘 -->
+                  <div v-show="activeStep === 3" class="space-y-5">
+                    <section class="rounded-lg border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-900/35">
+                      <label class="flex cursor-pointer items-start gap-3">
+                        <input v-model="form.mountEnabled" type="checkbox" class="mt-1 h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary" />
+                        <span>
+                          <span class="block text-sm font-black text-slate-900 dark:text-white">开启持久化挂盘</span>
+                          <span class="mt-1 block text-xs text-slate-500 dark:text-slate-400">用于保留工作目录、模型文件或实验数据；关闭后实例释放时不保留挂盘数据。</span>
+                        </span>
+                      </label>
+                    </section>
+                    <section v-if="form.mountEnabled" class="grid gap-4 md:grid-cols-3">
+                      <div>
+                        <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">挂载路径</label>
+                        <input v-model="form.mountPath" type="text" placeholder="/home/ma-user/work" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                      </div>
+                      <div>
+                        <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">容量（GB）</label>
+                        <input v-model.number="form.mountSize" type="number" min="10" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                      </div>
+                      <div>
+                        <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">是否保留数据</label>
+                        <select v-model="form.mountKeep" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white">
+                          <option :value="true">释放后保留</option>
+                          <option :value="false">释放后销毁</option>
+                        </select>
+                      </div>
+                    </section>
+                    <div v-else class="rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-xs font-bold text-slate-400 dark:border-slate-700">
+                      当前模板不开启持久化挂盘，用户申请页将展示为临时工作目录。
+                    </div>
+                  </div>
+
+                  <!-- Step 4: 脚本配置 -->
+                  <div v-show="activeStep === 4" class="space-y-4">
+                    <div>
+                      <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">初始化脚本路径</label>
+                      <input v-model="form.initScript" type="text" placeholder="obs://cannlab/scripts/init.sh" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                    </div>
+                    <div>
+                      <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">启动脚本路径</label>
+                      <input v-model="form.startScript" type="text" placeholder="obs://cannlab/scripts/start.sh" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                    </div>
+                    <div>
+                      <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">CANN 包升级脚本路径</label>
+                      <input v-model="form.upgradeScript" type="text" placeholder="obs://cannlab/scripts/cann-upgrade.sh" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-sm text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                    </div>
+                    <div class="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-600 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-300">
+                      <span class="material-icons-round text-base text-slate-400">terminal</span>
+                      <span>需记录脚本来源、版本与执行顺序；保存时校验路径格式。脚本用于支持 CANN 包升级等能力。</span>
+                    </div>
+                  </div>
+
+                  <!-- Step 5: 可见性与灰度白名单 -->
+                  <div v-show="activeStep === 5" class="space-y-5">
+                    <section>
+                      <label class="mb-2 block text-sm font-bold text-slate-900 dark:text-white">可见范围 <span class="text-rose-500">*</span></label>
+                      <div class="grid gap-3 md:grid-cols-3">
+                        <button
+                          v-for="v in visibilityOptions"
+                          :key="v.value"
+                          class="rounded-lg border p-4 text-left transition-all"
+                          :class="form.visibility === v.value ? 'border-primary bg-primary/5 shadow-sm dark:bg-primary/10' : 'border-slate-200 bg-white hover:border-primary dark:border-slate-700 dark:bg-slate-800'"
+                          @click="form.visibility = v.value"
+                        >
+                          <div class="flex items-center justify-between gap-3">
+                            <div class="text-sm font-black text-slate-900 dark:text-white">{{ v.label }}</div>
+                            <span v-if="form.visibility === v.value" class="material-icons-round text-base text-primary">check_circle</span>
+                          </div>
+                          <div class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ v.desc }}</div>
+                        </button>
+                      </div>
+                    </section>
+                    <div v-if="form.visibility === 'gray'" class="flex items-start gap-3 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3 text-xs text-blue-800 dark:border-blue-900/40 dark:bg-blue-900/20 dark:text-blue-200">
+                      <span class="material-icons-round text-lg text-blue-500">verified_user</span>
+                      <div>灰度模式下仅白名单账号可见 / 可申请该模板。保存后可前往「验证名单」维护灰度账号；灰度通过后可切换为公开可见。</div>
+                    </div>
+                    <div>
+                      <label class="mb-1.5 block text-sm font-bold text-slate-900 dark:text-white">超时自动释放（小时）</label>
+                      <input v-model.number="form.timeoutHours" type="number" min="0" placeholder="0 表示不自动释放" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-slate-600 dark:bg-slate-800 dark:text-white" />
+                    </div>
+                  </div>
+                </main>
+
+                <!-- Live Summary -->
+                <aside class="border-t border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-900/60 lg:min-h-0 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:custom-scrollbar">
+                  <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">模板摘要</div>
+                      <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-black text-slate-500 dark:bg-slate-700 dark:text-slate-300">
+                        <span class="material-icons-round text-xs">{{ visibilityMeta(form.visibility).icon }}</span>
+                        {{ visibilityMeta(form.visibility).label }}
+                      </span>
+                    </div>
+                    <div class="mt-4">
+                      <div class="truncate text-base font-black text-slate-950 dark:text-white" :title="form.name || '未命名模板'">{{ form.name || '未命名模板' }}</div>
+                      <div class="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500 dark:text-slate-400">{{ form.description || '尚未填写模板描述' }}</div>
+                    </div>
+                    <dl class="mt-4 space-y-3 text-xs">
+                      <div class="flex justify-between gap-3">
+                        <dt class="text-slate-400">模板类型</dt>
+                        <dd class="font-black text-slate-700 dark:text-slate-200">{{ typeForForm }}</dd>
+                      </div>
+                      <div class="flex justify-between gap-3">
+                        <dt class="text-slate-400">实例规格</dt>
+                        <dd class="text-right font-black text-slate-700 dark:text-slate-200">{{ draftSpec }}</dd>
+                      </div>
+                      <div class="flex justify-between gap-3">
+                        <dt class="text-slate-400">资源池</dt>
+                        <dd class="max-w-[150px] truncate text-right font-black text-slate-700 dark:text-slate-200" :title="form.pool">{{ form.pool || '未选择' }}</dd>
+                      </div>
+                      <div class="flex justify-between gap-3">
+                        <dt class="text-slate-400">自动释放</dt>
+                        <dd class="font-black text-slate-700 dark:text-slate-200">{{ form.timeoutHours ? `${form.timeoutHours} 小时` : '不自动释放' }}</dd>
+                      </div>
+                    </dl>
+                  </div>
+
+                  <div class="mt-4 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+                    <div class="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">发布前检查</div>
+                    <ul class="space-y-2">
+                      <li v-for="item in modalChecks" :key="item.key" class="flex items-start gap-2 text-xs">
+                        <span class="material-icons-round mt-0.5 text-base" :class="item.pass ? 'text-emerald-500' : 'text-slate-300 dark:text-slate-600'">{{ item.pass ? 'check_circle' : 'radio_button_unchecked' }}</span>
+                        <div>
+                          <div class="font-black" :class="item.pass ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'">{{ item.label }}</div>
+                          <div class="mt-0.5 text-slate-400">{{ item.detail }}</div>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+                </aside>
+              </div>
+
               <!-- Footer -->
-              <div class="bg-gray-50 dark:bg-gray-800/50 px-6 py-3 flex justify-between items-center border-t border-gray-200 dark:border-gray-700 shrink-0">
-                <button
-                  v-if="activeStep > 0"
-                  class="inline-flex items-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
-                  @click="activeStep--"
-                >
-                  <span class="material-icons-round text-sm mr-1">chevron_left</span> 上一步
-                </button>
-                <div v-else></div>
-                <div class="flex gap-3">
-                  <button class="inline-flex items-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" @click="showModal = false">取消</button>
-                  <button
-                    v-if="activeStep < steps.length - 1"
-                    class="inline-flex items-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-sm font-medium text-white hover:bg-blue-600 transition-colors active:scale-95"
-                    @click="activeStep++"
-                  >下一步 <span class="material-icons-round text-sm ml-1">chevron_right</span></button>
-                  <button
-                    v-else
-                    class="inline-flex items-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-sm font-medium text-white hover:bg-blue-600 transition-colors active:scale-95"
-                    @click="handleSubmit"
-                  >保存模板</button>
+              <div class="shrink-0 border-t border-slate-200 bg-white px-6 py-4 dark:border-slate-700 dark:bg-[#111827]">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    <span class="text-slate-900 dark:text-white">{{ steps[activeStep].label }}</span>
+                    <span class="mx-2 text-slate-300">/</span>
+                    {{ activeStep + 1 }} of {{ steps.length }}
+                  </div>
+                  <div class="flex flex-wrap justify-end gap-3">
+                    <button class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" @click="showModal = false">取消</button>
+                    <button
+                      v-if="activeStep > 0"
+                      class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      @click="activeStep--"
+                    >
+                      <span class="material-icons-round mr-1 text-sm">chevron_left</span> 上一步
+                    </button>
+                    <button
+                      v-if="activeStep < steps.length - 1"
+                      class="inline-flex items-center rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-blue-600 active:scale-95"
+                      @click="activeStep++"
+                    >
+                      下一步 <span class="material-icons-round ml-1 text-sm">chevron_right</span>
+                    </button>
+                    <button
+                      v-else
+                      class="inline-flex items-center rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-blue-600 active:scale-95"
+                      @click="handleSubmit"
+                    >
+                      <span class="material-icons-round mr-1 text-sm">save</span>
+                      保存模板
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -555,12 +684,12 @@ export default {
       publishTarget: null,
       detailTarget: null,
       steps: [
-        { key: 'basic', label: '基础信息' },
-        { key: 'image', label: '镜像与规格' },
-        { key: 'pool', label: '资源池' },
-        { key: 'mount', label: '持久化挂盘' },
-        { key: 'script', label: '脚本配置' },
-        { key: 'visibility', label: '可见性与灰度' }
+        { key: 'basic', label: '基础信息', hint: '名称、描述、场景', desc: '定义模板在列表和用户申请页中的识别信息。' },
+        { key: 'image', label: '镜像与规格', hint: '镜像、CPU、内存', desc: '选择模板底座镜像，并配置实例化时使用的基础规格。' },
+        { key: 'pool', label: '资源池', hint: '内外部池与标识', desc: '绑定可实例化的资源池，上架前会校验池状态与规格可用性。' },
+        { key: 'mount', label: '持久化挂盘', hint: '路径、容量、保留', desc: '配置工作目录是否持久化，以及释放实例后的数据保留策略。' },
+        { key: 'script', label: '脚本配置', hint: '初始化与升级脚本', desc: '记录初始化、启动和 CANN 包升级脚本路径，支持环境自动化。' },
+        { key: 'visibility', label: '可见性与灰度', hint: '公开、对内、灰度', desc: '控制模板开放范围，并设置用户实例的自动释放策略。' }
       ],
       sceneOptions: ['AI Agent 编程', '模型训练', '推理体验', '大模型微调', 'CANN 包升级'],
       imageOptions: ['cann_9.0.0-beta.3-py3.12-a5-arm', 'mindspore_base-910b', 'cann_kunpeng-arm', 'pytorch_npu-a3', 'cann_agent-a5'],
@@ -601,6 +730,42 @@ export default {
     typeForForm() {
       if (this.form.resType === 'ASCEND') return this.form.poolType === 'outer' ? 'ASCEND_OUTER' : 'ASCEND_INNER'
       return this.form.poolType === 'outer' ? 'KUNPENG_OUTER' : 'KUNPENG_SIMULATE'
+    },
+    draftSpec() {
+      const base = `${this.form.cpu || 0}核 / ${this.form.memory || 0}GB`
+      if (this.form.resType === 'ASCEND' && this.form.npu) return `${base} / ${this.form.npu}×1`
+      return base
+    },
+    modalChecks() {
+      return [
+        {
+          key: 'name',
+          label: '模板名称',
+          detail: this.form.name ? '已填写唯一名称' : '保存前必须填写',
+          pass: !!this.form.name
+        },
+        {
+          key: 'image',
+          label: '镜像底座',
+          detail: this.form.image ? '已选择已上架镜像' : '请选择镜像',
+          pass: !!this.form.image
+        },
+        {
+          key: 'pool',
+          label: '资源池',
+          detail: this.form.pool ? `已绑定 ${this.form.pool}` : '请选择可实例化资源池',
+          pass: !!this.form.pool
+        },
+        {
+          key: 'visibility',
+          label: '可见策略',
+          detail: this.visibilityMeta(this.form.visibility).label,
+          pass: !!this.form.visibility
+        }
+      ]
+    },
+    completedRequiredCount() {
+      return this.modalChecks.filter(item => item.pass).length
     },
     publishChecks() {
       const t = this.publishTarget
