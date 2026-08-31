@@ -80,26 +80,22 @@
       :initial-category="resourceCategory"
     />
 
-    <!-- Operation Center View -->
-    <OperationCenter v-if="activeNav === 'community'" />
-
-    <!-- Pipeline Center View -->
+    <!-- Delivery Center View -->
     <PipelineCenter
-      v-if="activeNav === 'pipeline'"
-      :key="`pipeline-${pipelineCategory}`"
+      v-if="activeNav === 'delivery'"
+      :key="`delivery-${pipelineCategory}`"
       :initial-category="pipelineCategory"
     />
+
+    <!-- Operation Center View -->
+    <OperationCenter v-if="activeNav === 'community'" />
 
     <!-- Compliance Center View -->
     <ComplianceCenter v-if="activeNav === 'security'" />
 
-    <!-- Data Center View -->
-    <DataCenter
-      v-if="activeNav === 'data'"
-      :key="`data-${dataCategory}-${dataView || 'overview'}`"
-      :initial-category="dataCategory"
-      :initial-view="dataView"
-    />
+    <PackageCenter v-if="activeNav === 'packages'" />
+
+    <AiResourceCenter v-if="activeNav === 'ai'" />
 
     <!-- Billing Center View -->
     <BillingCenter v-if="activeNav === 'billing'" />
@@ -123,9 +119,10 @@ import ResourceCenter from './components/ResourceCenter.vue'
 import OperationCenter from './components/OperationCenter.vue'
 import PipelineCenter from './components/PipelineCenter.vue'
 import ComplianceCenter from './components/ComplianceCenter.vue'
-import DataCenter from './components/DataCenter.vue'
 import BillingCenter from './components/BillingCenter.vue'
 import SettingsCenter from './components/SettingsCenter.vue'
+import PackageCenter from './components/PackageCenter.vue'
+import AiResourceCenter from './components/AiResourceCenter.vue'
 
 export default {
   name: 'App',
@@ -140,9 +137,10 @@ export default {
     OperationCenter,
     PipelineCenter,
     ComplianceCenter,
-    DataCenter,
     BillingCenter,
-    SettingsCenter
+    SettingsCenter,
+    PackageCenter,
+    AiResourceCenter
   },
   data() {
     return {
@@ -151,8 +149,6 @@ export default {
       hasNotifications: true,
       activeNav: 'dashboard',
       settingsCategory: 'members',
-      dataCategory: 'traffic',
-      dataView: null,
       resourceCategory: 'issues',
       pipelineCategory: 'logs',
       showResourceAlert: true,
@@ -293,9 +289,8 @@ export default {
       this.activeNav = 'admin'
     },
     handleNavigateToEfficiencyDetail() {
-      this.dataCategory = 'efficiency'
-      this.dataView = 'detail'
-      this.activeNav = 'data'
+      this.pipelineCategory = 'efficiency'
+      this.activeNav = 'delivery'
     },
     handleNavigateToResourceCenter(category) {
       this.resourceCategory = category
@@ -303,7 +298,7 @@ export default {
     },
     handleNavigateToUsageReport() {
       this.pipelineCategory = 'usage'
-      this.activeNav = 'pipeline'
+      this.activeNav = 'delivery'
     }
   }
 }

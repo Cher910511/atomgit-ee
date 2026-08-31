@@ -1,6 +1,6 @@
 <template>
-  <div class="bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark shadow-sm/50 sticky top-[60px] z-40 h-[56px]">
-    <div class="layout-container flex h-full gap-12 text-sm min-w-max">
+  <div class="bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark shadow-sm/50 sticky top-[60px] z-40 h-[56px] overflow-x-auto">
+    <div class="layout-container flex h-full gap-7 text-sm min-w-max">
         <a
           v-for="item in navItems"
           :key="item.id"
@@ -33,12 +33,13 @@ export default {
     return {
       navItems: [
         { id: 'dashboard', label: '概览', icon: 'space_dashboard', href: '#', active: true },
-        { id: 'resources', label: '资源中心', icon: 'inventory_2', href: '#', active: false },
+        { id: 'resources', label: '协作资源', icon: 'inventory_2', href: '#', active: false },
+        { id: 'delivery', label: '研发交付', icon: 'alt_route', href: '#', active: false },
+        { id: 'security', label: '安全合规', icon: 'shield', href: '#', active: false },
         { id: 'community', label: '社区运营', icon: 'groups', href: '#', active: false },
-        { id: 'pipeline', label: '流水线', icon: 'alt_route', href: '#', active: false },
-        { id: 'security', label: '安全与合规', icon: 'shield', href: '#', active: false },
-        { id: 'data', label: '数据看板', icon: 'analytics', href: '#', active: false },
-        { id: 'billing', label: '账单管理', icon: 'payments', href: '#', active: false },
+        { id: 'packages', label: '制品中心', icon: 'inventory_2', href: '#', active: false },
+        { id: 'ai', label: 'AI 资源', icon: 'auto_awesome', href: '#', active: false },
+        { id: 'billing', label: '成本账单', icon: 'payments', href: '#', active: false },
         { id: 'admin', label: '企业管理', icon: 'settings_suggest', href: '#', active: false }
       ]
     }

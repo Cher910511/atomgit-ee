@@ -1,7 +1,7 @@
 <template>
   <aside class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark border-r border-border-light dark:border-border-dark hidden lg:block overflow-y-auto custom-scrollbar h-full shadow-sm">
     <div class="py-8 px-4">
-      <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3 opacity-70">流水线管理 · Pipelines</h3>
+      <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3 opacity-70">研发交付 · DevOps</h3>
       <nav class="space-y-1.5">
         <a
           v-for="item in navItems"
@@ -40,6 +40,7 @@ export default {
   data() {
     return {
       navItems: [
+        { id: 'efficiency', name: '生产与效能', icon: 'bolt' },
         { id: 'logs', name: '运行记录', icon: 'history' },
         { id: 'usage', name: '用量报告', icon: 'insights' },
         { id: 'quality', name: '质量报告', icon: 'fact_check' }

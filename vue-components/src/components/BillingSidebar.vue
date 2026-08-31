@@ -41,6 +41,7 @@ export default {
   data() {
     return {
       navItems: [
+        { id: 'cost', name: '资源与成本', icon: 'analytics' },
         { id: 'overview', name: '账单总览', icon: 'account_balance_wallet' },
         { id: 'records', name: '付费记录', icon: 'receipt' },
         { id: 'invoice', name: '发票管理', icon: 'description' }

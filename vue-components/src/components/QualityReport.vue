@@ -37,7 +37,7 @@
       <div class="lg:col-span-5 bg-gradient-to-br from-indigo-600 to-blue-700 dark:from-indigo-900 dark:to-blue-900 rounded-xl p-10 text-white relative overflow-hidden shadow-2xl flex flex-col justify-between min-h-[380px] group transition-all hover:scale-[1.01]">
         <div class="absolute -right-20 -top-20 w-80 h-80 bg-white/10 blur-[100px] rounded-full group-hover:bg-white/20 transition-all"></div>
         <div class="absolute bottom-10 right-10 opacity-10 scale-[5] group-hover:scale-[6] transition-transform duration-1000">
-          <span class="material-icons-round text-white text-[120px]">verified</span>
+          <span class="material-icons-round text-white text-[120px]">check_circle</span>
         </div>
         
         <div class="relative z-10">

@@ -10,7 +10,10 @@
     <main class="flex-1 overflow-y-auto custom-scrollbar relative">
       <div class="max-w-[1920px] mx-auto p-12 h-full">
         <!-- Render current category component -->
-        <template v-if="currentCategory === 'overview' && currentView === 'list'">
+        <template v-if="currentCategory === 'cost'">
+          <CostAnalysis />
+        </template>
+        <template v-else-if="currentCategory === 'overview' && currentView === 'list'">
           <BillingOverview @view-detail="showBillDetail" />
         </template>
         <template v-else-if="currentCategory === 'overview' && currentView === 'detail'">
@@ -54,6 +57,7 @@ import BillingDetail from './BillingDetail.vue'
 import PaymentRecords from './PaymentRecords.vue'
 import InvoiceManagement from './InvoiceManagement.vue'
 import InvoiceTitleList from './InvoiceTitleList.vue'
+import CostAnalysis from './CostAnalysis.vue'
 
 export default {
   name: 'BillingCenter',
@@ -63,7 +67,8 @@ export default {
     BillingDetail,
     PaymentRecords,
     InvoiceManagement,
-    InvoiceTitleList
+    InvoiceTitleList,
+    CostAnalysis
   },
   data() {
     return {

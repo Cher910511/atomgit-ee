@@ -10,7 +10,13 @@
     <main class="flex-1 overflow-y-auto custom-scrollbar relative">
       <div class="max-w-[1920px] mx-auto p-8 min-h-full">
         <!-- Render current category component -->
-        <template v-if="currentCategory === 'points'">
+        <template v-if="currentCategory === 'traffic'">
+          <TrafficAnalytics />
+        </template>
+        <template v-else-if="currentCategory === 'ecology'">
+          <ContributionAnalysis />
+        </template>
+        <template v-else-if="currentCategory === 'points'">
           <PointRules />
         </template>
         <template v-else-if="currentCategory === 'user_points'">
@@ -29,7 +35,7 @@
           <div class="py-32 flex flex-col items-center justify-center text-center">
             <div class="relative mb-8">
               <div class="absolute inset-0 bg-primary/5 rounded-full blur-3xl scale-150 animate-pulse"></div>
-              <div class="relative w-24 h-24 bg-surface-light dark:bg-surface-darkborder border-border-light dark:border-border-darkrounded-xl shadow-soft flex items-center justify-center">
+              <div class="relative w-24 h-24 bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl shadow-soft flex items-center justify-center">
                 <span class="material-icons-round text-5xl text-slate-300 dark:text-slate-600 animate-bounce">construction</span>
               </div>
             </div>
@@ -60,6 +66,8 @@ import UserPoints from './UserPoints.vue'
 import GiftManagement from './GiftManagement.vue'
 import FulfillmentManagement from './FulfillmentManagement.vue'
 import MedalManagement from './MedalManagement.vue'
+import TrafficAnalytics from './TrafficAnalytics.vue'
+import ContributionAnalysis from './ContributionAnalysis.vue'
 
 export default {
   name: 'OperationCenter',
@@ -69,11 +77,13 @@ export default {
     UserPoints,
     GiftManagement,
     FulfillmentManagement,
-    MedalManagement
+    MedalManagement,
+    TrafficAnalytics,
+    ContributionAnalysis
   },
   data() {
     return {
-      currentCategory: 'points'
+      currentCategory: 'traffic'
     }
   },
   methods: {

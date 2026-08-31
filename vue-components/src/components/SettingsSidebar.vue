@@ -66,8 +66,7 @@ export default {
           title: 'DevOps 基础设施',
           items: [
             { id: 'runners', name: '构建资源 (Runners)', icon: 'layers' },
-            { id: 'webhooks', name: '企业 WebHooks', icon: 'webhook' },
-            { id: 'tokens', name: '企业 Token 管理', icon: 'key' }
+            { id: 'webhooks', name: '企业 WebHooks', icon: 'webhook' }
           ]
         },
         {
@@ -83,8 +82,7 @@ export default {
           title: '运营配置',
           items: [
             { id: 'issue_conf', name: 'Issue 字段配置', icon: 'settings_applications' },
-            { id: 'announcements', name: '企业公告', icon: 'campaign' },
-            { id: 'wiki_sync', name: '知识库同步', icon: 'sync' }
+            { id: 'announcements', name: '企业公告', icon: 'campaign' }
           ]
         }
       ]

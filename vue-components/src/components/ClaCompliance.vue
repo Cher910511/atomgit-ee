@@ -37,7 +37,7 @@
         <div class="flex justify-between items-start mb-4">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-              <span class="material-icons-round">edit_document</span>
+              <span class="material-icons-round">edit</span>
             </div>
             <div>
               <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">CLA 协议签署</h3>
@@ -69,7 +69,7 @@
         <div class="flex justify-between items-start mb-4">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-500">
-              <span class="material-icons-round">verified</span>
+              <span class="material-icons-round">check_circle</span>
             </div>
             <div>
               <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">DCO 原创认证</h3>

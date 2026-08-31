@@ -169,7 +169,7 @@ export default {
           label: '高净值用户', 
           value: '156', 
           description: '积分超过 10,000 的开发者', 
-          icon: 'verified', 
+          icon: 'check_circle',
           iconBg: 'bg-amber-50 dark:bg-amber-900/20', 
           iconColor: 'text-amber-500' 
         }

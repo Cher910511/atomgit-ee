@@ -179,7 +179,7 @@ export default {
         {
           name: 'Git 存储',
           desc: 'Standard Storage',
-          icon: 'database',
+          icon: 'storage',
           iconBg: 'bg-orange-50 dark:bg-orange-900/30',
           iconColor: 'text-orange-500',
           price: '¥0.50 / GB / 月',

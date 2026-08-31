@@ -297,7 +297,7 @@
                         <option v-for="img in imageOptions" :key="img" :value="img">{{ img }}</option>
                       </select>
                       <div class="mt-3 flex items-start gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:border-blue-900/40 dark:bg-blue-900/20 dark:text-blue-200">
-                        <span class="material-icons-round text-base text-blue-500">verified</span>
+                        <span class="material-icons-round text-base text-blue-500">check_circle</span>
                         <span>仅可选已上架且架构匹配的镜像；镜像架构与资源类型不匹配时禁止保存。</span>
                       </div>
                     </section>

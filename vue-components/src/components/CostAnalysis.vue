@@ -32,7 +32,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
       <div class="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 shadow-sm hover:shadow-md transition-shadow">
         <div class="flex items-center gap-2 mb-2">
-          <span class="material-icons-round text-slate-400 dark:text-slate-500">database</span>
+          <span class="material-icons-round text-slate-400 dark:text-slate-500">storage</span>
           <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Git 存储</span>
         </div>
         <div class="text-3xl font-bold text-slate-900 dark:text-white mb-1">1.2 TB</div>

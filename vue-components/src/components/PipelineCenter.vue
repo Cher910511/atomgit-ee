@@ -10,7 +10,10 @@
     <main class="flex-1 overflow-y-auto custom-scrollbar relative">
       <div class="max-w-[1920px] mx-auto p-8 min-h-full">
         <!-- Render current category component -->
-        <template v-if="currentCategory === 'logs'">
+        <template v-if="currentCategory === 'efficiency'">
+          <EfficiencyAnalysis />
+        </template>
+        <template v-else-if="currentCategory === 'logs'">
           <ExecutionRecord 
             :selected-view="selectedView" 
             @view-change="handleViewChange" 
@@ -38,6 +41,7 @@ import PipelineSidebar from './PipelineSidebar.vue'
 import ExecutionRecord from './ExecutionRecord.vue'
 import UsageReport from './UsageReport.vue'
 import QualityReport from './QualityReport.vue'
+import EfficiencyAnalysis from './EfficiencyAnalysis.vue'
 
 export default {
   name: 'PipelineCenter',
@@ -45,7 +49,8 @@ export default {
     PipelineSidebar,
     ExecutionRecord,
     UsageReport,
-    QualityReport
+    QualityReport,
+    EfficiencyAnalysis
   },
   props: {
     initialCategory: {
