@@ -21,6 +21,22 @@
     <!-- Main Content -->
     <!-- Dashboard View -->
     <main v-if="activeNav === 'dashboard'" class="layout-container py-10 space-y-10 flex-1 overflow-y-auto custom-scrollbar">
+      <DeveloperWorkspace
+        @navigate-projects="handleNavigateToResourceCenter('projects')"
+        @navigate-pipelines="handleNavigateToPipelines"
+      />
+
+      <div class="flex items-center gap-4 pt-2">
+        <div class="w-10 h-10 rounded-xl bg-slate-800 dark:bg-slate-700 text-white flex items-center justify-center">
+          <span class="material-icons-round text-xl">domain</span>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white !mb-0">企业运营概览</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 !mb-0 mt-1">企业资源、研发效能与服务运行情况</p>
+        </div>
+        <div class="flex-1 border-b border-dashed border-slate-300 dark:border-slate-700 ml-3"></div>
+      </div>
+
       <!-- Alert Banners -->
       <div class="grid grid-cols-2 gap-8">
         <AlertBanner
@@ -123,6 +139,7 @@ import BillingCenter from './components/BillingCenter.vue'
 import SettingsCenter from './components/SettingsCenter.vue'
 import PackageCenter from './components/PackageCenter.vue'
 import AiResourceCenter from './components/AiResourceCenter.vue'
+import DeveloperWorkspace from './components/DeveloperWorkspace.vue'
 
 export default {
   name: 'App',
@@ -140,7 +157,8 @@ export default {
     BillingCenter,
     SettingsCenter,
     PackageCenter,
-    AiResourceCenter
+    AiResourceCenter,
+    DeveloperWorkspace
   },
   data() {
     return {
@@ -298,6 +316,10 @@ export default {
     },
     handleNavigateToUsageReport() {
       this.pipelineCategory = 'usage'
+      this.activeNav = 'delivery'
+    },
+    handleNavigateToPipelines() {
+      this.pipelineCategory = 'logs'
       this.activeNav = 'delivery'
     }
   }
