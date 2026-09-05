@@ -52,6 +52,11 @@ export default {
                                 warning: 'var(--ds-warning)',
                                 danger: 'var(--ds-danger)',
                                 info: 'var(--ds-info)',
+                                /* 功能色浅底（标签/徽章背景） */
+                                'success-soft': 'var(--ds-success-bg)',
+                                'warning-soft': 'var(--ds-warning-bg)',
+                                'danger-soft': 'var(--ds-danger-bg)',
+                                'info-soft': 'var(--ds-info-bg)',
 
                                 /* ---- 旧类名别名（兼容存量组件，勿再新增使用） ---- */
                                 "background-light": 'var(--ds-bg)',

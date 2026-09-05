@@ -1,66 +1,57 @@
 <template>
   <div class="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
     <!-- Search Bar -->
-    <div class="relative rounded-md shadow-sm">
-      <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-        <span class="material-icons-round text-slate-400 text-xl">search</span>
+    <div class="relative">
+      <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+        <span class="material-icons-round text-fg-3" style="font-size: 20px;">search</span>
       </div>
       <input
         type="text"
-        class="focus:ring-primary focus:border-primary block w-full pl-10 pr-4 py-3 sm:text-sm border-slate-300 dark:border-slate-700 dark:bg-surface-dark dark:text-white rounded-lg transition-all shadow-sm placeholder-slate-400"
+        class="ds-input pl-10"
         placeholder="搜索 Issues..."
       />
     </div>
     <!-- Filter Toolbar -->
-    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-border-light dark:border-border-dark pb-4">
+    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-border pb-4">
       <!-- Status Tabs -->
-      <div class="flex items-center space-x-1 p-1 bg-slate-50 dark:bg-slate-800/50 rounded-lg border border-slate-100 dark:border-slate-800/50 w-fit">
+      <div class="ds-segment w-fit">
         <button
           v-for="tab in tabs"
           :key="tab.id"
           @click="activeTab = tab.id"
-          :class="[
-            'flex items-center space-x-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all',
-            activeTab === tab.id
-              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-900/5 dark:ring-slate-500/20'
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50'
-          ]"
+          :class="['ds-segment-item', { active: activeTab === tab.id }]"
         >
           <span>{{ tab.label }}</span>
-          <span :class="[
-            'px-1.5 py-0.5 rounded-md text-xs font-semibold',
-            activeTab === tab.id ? 'bg-slate-100 dark:bg-slate-600' : 'bg-transparent text-slate-400'
-          ]">{{ tab.count }}</span>
+          <span class="ds-segment-count ds-num">{{ tab.count }}</span>
         </button>
       </div>
 
       <!-- Dimension Filters -->
       <div class="flex items-center flex-wrap gap-2">
-        <div v-for="filter in dimensionFilters" :key="filter" class="relative group">
-          <button class="flex items-center space-x-1 px-3 py-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-all">
-            <span>{{ filter }}</span>
-            <span class="material-icons-round text-sm opacity-50">expand_more</span>
-          </button>
-        </div>
-        <div class="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
-        <button class="flex items-center space-x-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
-          <span class="material-icons-round text-base">sort</span>
+        <button v-for="filter in dimensionFilters" :key="filter" class="ds-chip">
+          <span>{{ filter }}</span>
+          <span class="material-icons-round">expand_more</span>
+        </button>
+        <div class="w-px h-5 bg-border mx-1 hidden sm:block"></div>
+        <button class="ds-chip" style="border-color: transparent; background: transparent;">
+          <span class="material-icons-round">sort</span>
           <span>排序</span>
         </button>
       </div>
     </div>
 
     <!-- Issue List -->
-    <div class="space-y-4">
+    <div class="space-y-3">
       <div
         v-for="issue in filteredIssues"
         :key="issue.id"
-        class="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl p-4 hover:shadow-soft hover:border-primary dark:hover:border-slate-600 transition-all group relative cursor-pointer"
+        class="ds-card ds-card-hover p-4 group relative cursor-pointer"
       >
         <div class="flex items-start gap-4">
           <div class="mt-1 flex-shrink-0">
             <span
-              class="material-icons-round text-xl"
+              class="material-icons-round"
+              style="font-size: 20px;"
               :class="statusColorClass(issue.status)"
             >
               {{ statusIcon(issue.status) }}
@@ -69,61 +60,61 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between mb-1.5">
               <div class="flex items-center gap-2 pr-20">
-                <h3 class="text-base font-semibold text-slate-900 dark:text-white truncate group-hover:text-primary transition-colors">
+                <h3 class="font-semibold text-fg truncate group-hover:text-primary transition-colors" style="font-size: var(--ds-text-lg); margin: 0;">
                   {{ issue.title }}
                 </h3>
                 <span
                   v-for="label in issue.labels"
                   :key="label.name"
                   :class="[
-                    'px-2 py-0.5 rounded text-[10px] font-bold border whitespace-nowrap',
+                    'ds-badge whitespace-nowrap font-semibold',
                     labelClasses(label.color)
                   ]"
                 >
-                  <span v-if="label.icon" class="material-icons-round text-[10px] mr-1">{{ label.icon }}</span>
+                  <span v-if="label.icon" class="material-icons-round" style="font-size: 12px;">{{ label.icon }}</span>
                   {{ label.name }}
                 </span>
               </div>
-              <div class="flex items-center text-xs text-slate-400 dark:text-slate-500 space-x-4 flex-shrink-0">
-                <span class="flex items-center gap-1"><span class="material-icons-round text-sm">chat_bubble_outline</span> {{ issue.comments }}</span>
-                <span class="flex items-center gap-1"><span class="material-icons-round text-sm">schedule</span> {{ issue.updatedAt }}</span>
+              <div class="flex items-center text-fg-3 space-x-4 flex-shrink-0" style="font-size: var(--ds-text-xs);">
+                <span class="flex items-center gap-1 ds-num"><span class="material-icons-round" style="font-size: 14px;">chat_bubble_outline</span> {{ issue.comments }}</span>
+                <span class="flex items-center gap-1"><span class="material-icons-round" style="font-size: 14px;">schedule</span> {{ issue.updatedAt }}</span>
               </div>
             </div>
-            
-            <div class="flex items-center text-xs text-slate-500 dark:text-slate-400 space-x-2 flex-wrap gap-y-1">
-              <span class="font-mono text-slate-400 dark:text-slate-500">{{ issue.repo }} #{{ issue.number }}</span>
-              <span class="w-1 h-1 rounded-full bg-slate-200 dark:bg-slate-700"></span>
+
+            <div class="flex items-center text-fg-2 space-x-2 flex-wrap gap-y-1" style="font-size: var(--ds-text-xs);">
+              <span class="font-mono text-fg-3">{{ issue.repo }} #{{ issue.number }}</span>
+              <span class="w-1 h-1 rounded-full bg-border-strong"></span>
               <div class="flex items-center gap-1">
-                <img v-if="issue.author.avatar" :src="issue.author.avatar" alt="" class="w-4 h-4 rounded-full shadow-sm">
-                <span v-else class="w-4 h-4 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-[8px] font-bold text-slate-500">{{ issue.author.name[0] }}</span>
+                <img v-if="issue.author.avatar" :src="issue.author.avatar" alt="" class="w-4 h-4 rounded-full shadow-xs">
+                <span v-else class="w-4 h-4 rounded-full bg-surface-2 border border-border flex items-center justify-center font-bold text-fg-3" style="font-size: 8px;">{{ issue.author.name[0] }}</span>
                 <span>{{ issue.author.name }} {{ issue.createdAt }}</span>
               </div>
-              
+
               <template v-if="issue.assignees && issue.assignees.length">
-                <span class="w-1 h-1 rounded-full bg-slate-200 dark:bg-slate-700"></span>
+                <span class="w-1 h-1 rounded-full bg-border-strong"></span>
                 <div class="flex -space-x-1.5 overflow-hidden">
                   <img
                     v-for="(assignee, idx) in issue.assignees.slice(0, 3)"
                     :key="idx"
                     :src="assignee.avatar"
                     alt=""
-                    class="inline-block h-4 w-4 rounded-full ring-2 ring-white dark:ring-slate-800"
+                    class="inline-block h-4 w-4 rounded-full ring-2 ring-surface"
                   />
                 </div>
-                <span class="text-slate-400 ml-1" v-if="issue.assignees.length > 3">+{{ issue.assignees.length - 3 }} 负责</span>
-                <span class="text-slate-400 ml-1" v-else>负责</span>
+                <span class="text-fg-3 ml-1" v-if="issue.assignees.length > 3">+{{ issue.assignees.length - 3 }} 负责</span>
+                <span class="text-fg-3 ml-1" v-else>负责</span>
               </template>
             </div>
           </div>
         </div>
-        
+
         <!-- Hover Actions -->
-        <div class="hidden group-hover:flex items-center space-x-1 absolute right-4 top-3 bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700 rounded-md p-1 z-10">
-          <button class="p-1 text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-700 transition-all rounded" title="Assign to me">
-            <span class="material-icons-round text-lg">person_add</span>
+        <div class="hidden group-hover:flex items-center space-x-1 absolute right-4 top-3 bg-surface shadow-sm border border-border rounded-md p-1 z-10">
+          <button class="p-1 text-fg-3 hover:text-primary hover:bg-surface-2 transition-all rounded" title="Assign to me">
+            <span class="material-icons-round" style="font-size: 18px;">person_add</span>
           </button>
-          <button class="p-1 text-slate-400 hover:text-blue-500 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all rounded" title="Preview">
-            <span class="material-icons-round text-lg">visibility</span>
+          <button class="p-1 text-fg-3 hover:text-info hover:bg-surface-2 transition-all rounded" title="Preview">
+            <span class="material-icons-round" style="font-size: 18px;">visibility</span>
           </button>
         </div>
       </div>
@@ -132,21 +123,21 @@
     <!-- Pagination -->
     <div class="mt-8 flex justify-center pb-4">
       <nav aria-label="Pagination" class="flex items-center space-x-1">
-        <button class="relative inline-flex items-center px-3 py-2 text-xs font-bold text-slate-500 bg-white dark:bg-surface-dark dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
-          <span class="material-icons-round text-sm">chevron_left</span> 上一页
+        <button class="ds-btn ds-btn-ghost" style="height: 32px; padding: 0 12px; font-size: var(--ds-text-sm);">
+          <span class="material-icons-round" style="font-size: 16px;">chevron_left</span> 上一页
         </button>
-        <button class="z-10 bg-primary text-white relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md shadow-sm">1</button>
-        <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md transition-all">2</button>
-        <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hidden md:inline-flex relative items-center px-4 py-2 text-xs font-bold rounded-md transition-all">3</button>
-        <span class="relative inline-flex items-center px-4 py-2 text-xs font-bold text-slate-400 bg-transparent">...</span>
-        <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hidden md:inline-flex relative items-center px-4 py-2 text-xs font-bold rounded-md transition-all">100</button>
-        <button class="relative inline-flex items-center px-3 py-2 text-xs font-bold text-slate-500 bg-white dark:bg-surface-dark dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
-          下一页 <span class="material-icons-round text-sm">chevron_right</span>
+        <button class="ds-btn ds-btn-primary" style="height: 32px; padding: 0 14px; font-size: var(--ds-text-sm);">1</button>
+        <button class="ds-btn ds-btn-ghost" style="height: 32px; padding: 0 14px; font-size: var(--ds-text-sm);">2</button>
+        <button class="ds-btn ds-btn-ghost hidden md:inline-flex" style="height: 32px; padding: 0 14px; font-size: var(--ds-text-sm);">3</button>
+        <span class="relative inline-flex items-center px-3 py-2 font-bold text-fg-3" style="font-size: var(--ds-text-sm);">...</span>
+        <button class="ds-btn ds-btn-ghost hidden md:inline-flex" style="height: 32px; padding: 0 14px; font-size: var(--ds-text-sm);">100</button>
+        <button class="ds-btn ds-btn-ghost" style="height: 32px; padding: 0 12px; font-size: var(--ds-text-sm);">
+          下一页 <span class="material-icons-round" style="font-size: 16px;">chevron_right</span>
         </button>
       </nav>
     </div>
-    
-    <p class="text-center text-[11px] font-bold text-slate-400 mt-12 mb-4 uppercase tracking-widest">AtomGit Enterprise · © 2024</p>
+
+    <p class="text-center ds-stat-label mt-12 mb-4" style="margin-bottom: var(--ds-space-4);">AtomGit Enterprise · © 2024</p>
   </div>
 </template>
 
@@ -252,16 +243,18 @@ export default {
       return 'adjust'
     },
     statusColorClass(status) {
-      if (status === 'resolved') return 'text-purple-500'
-      return 'text-emerald-500'
+      /* DS 语义：开启=success，已解决=primary（原 purple 已并入品牌色） */
+      if (status === 'resolved') return 'text-primary'
+      return 'text-success'
     },
     labelClasses(color) {
+      /* DS 功能色浅底徽章 */
       const map = {
-        red: 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 border-red-100 dark:border-red-800',
-        green: 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-800',
-        blue: 'bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border-blue-100 dark:border-blue-800',
-        gray: 'bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-100 dark:border-slate-700',
-        purple: 'bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 border-purple-100 dark:border-purple-800'
+        red: 'bg-danger-soft text-danger',
+        green: 'bg-success-soft text-success',
+        blue: 'bg-info-soft text-info',
+        gray: 'bg-surface-2 text-fg-2 border-border',
+        purple: 'bg-primary-soft text-primary'
       }
       return map[color] || map.gray
     }
