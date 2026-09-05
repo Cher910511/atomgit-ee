@@ -18,8 +18,8 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-12 gap-6">
-      <div class="col-span-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+      <div class="xl:col-span-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
         <div class="px-6 pt-5 border-b border-slate-100 dark:border-slate-700">
           <div class="flex items-center justify-between mb-4">
             <div>
@@ -36,7 +36,7 @@
               :class="activeProjectType === tab.id ? 'text-blue-600 border-blue-600 font-semibold' : 'text-slate-500 border-transparent hover:text-slate-800 dark:hover:text-white'"
               @click="activeProjectType = tab.id"
             >
-              {{ tab.label }} <span class="ml-1 text-xs">{{ tab.count }}</span>
+              {{ tab.label }} <span class="ml-1 text-xs">{{ projectCount(tab.id) }}</span>
             </button>
           </div>
         </div>
@@ -45,6 +45,7 @@
             v-for="project in visibleProjects"
             :key="project.name"
             class="w-full px-6 py-4 flex items-center gap-3 text-left hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors"
+            @click="openDetail('project', project)"
           >
             <span class="w-9 h-9 rounded-lg flex items-center justify-center" :class="project.type === 'open' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30' : 'bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30'">
               <span class="material-icons-round text-lg">{{ project.type === 'open' ? 'public' : 'lock' }}</span>
@@ -65,7 +66,7 @@
         </div>
       </div>
 
-      <div class="col-span-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
+      <div class="xl:col-span-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden">
         <div class="px-6 pt-5 border-b border-slate-100 dark:border-slate-700">
           <div class="flex items-center justify-between mb-4">
             <div>
@@ -81,11 +82,11 @@
               class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
               :class="activeWorkType === filter.id ? 'bg-slate-900 text-white dark:bg-blue-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300'"
               @click="activeWorkType = filter.id"
-            >{{ filter.label }} {{ filter.count }}</button>
+            >{{ filter.label }} {{ workCount(filter.id) }}</button>
           </div>
         </div>
         <div class="divide-y divide-slate-100 dark:divide-slate-700">
-          <button v-for="item in visibleWorkItems" :key="item.id" class="w-full px-6 py-3.5 flex items-center gap-4 text-left hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors">
+          <button v-for="item in visibleWorkItems" :key="item.id" class="w-full px-6 py-3.5 flex items-center gap-4 text-left hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors" @click="openDetail('work', item)">
             <span class="material-icons-round text-xl" :class="workTypeMeta[item.type].color">{{ workTypeMeta[item.type].icon }}</span>
             <span class="min-w-0 flex-1">
               <span class="flex items-center gap-2">
@@ -109,8 +110,8 @@
         </div>
         <button class="text-sm text-blue-600 dark:text-blue-400 font-medium" @click="$emit('navigate-pipelines')">查看全部记录</button>
       </div>
-      <div class="grid grid-cols-3 divide-x divide-slate-100 dark:divide-slate-700">
-        <button v-for="run in pipelineRuns" :key="run.id" class="p-5 text-left hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors">
+      <div class="grid grid-cols-1 xl:grid-cols-3 xl:divide-x divide-y xl:divide-y-0 divide-slate-100 dark:divide-slate-700">
+        <button v-for="run in pipelineRuns" :key="run.id" class="p-5 text-left hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors" @click="openDetail('pipeline', run)">
           <div class="flex items-start gap-3">
             <span class="w-9 h-9 rounded-full flex items-center justify-center" :class="run.statusClass">
               <span class="material-icons-round text-lg">{{ run.icon }}</span>
@@ -127,6 +128,14 @@
         </button>
       </div>
     </div>
+
+    <div v-if="selectedDetail" class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/60 p-6" @click.self="selectedDetail = null">
+      <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-800 p-7 shadow-2xl">
+        <div class="flex items-start justify-between gap-4"><div><div class="text-xs font-bold text-primary mb-2">{{ detailTypeLabel }}</div><h3 class="text-xl font-black text-slate-900 dark:text-white">{{ detailTitle }}</h3></div><button class="text-slate-400" @click="selectedDetail = null"><span class="material-icons-round">close</span></button></div>
+        <div class="mt-6 space-y-3 text-sm"><p v-for="row in detailRows" :key="row.label" class="flex justify-between gap-6 !mb-0"><span class="text-slate-400">{{ row.label }}</span><strong class="text-right">{{ row.value }}</strong></p></div>
+        <button class="mt-7 w-full rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-3 text-sm font-bold text-white" @click="selectedDetail = null">关闭详情</button>
+      </div>
+    </div>
   </section>
 </template>
 
@@ -138,6 +147,7 @@ export default {
     return {
       activeProjectType: 'open',
       activeWorkType: 'all',
+      selectedDetail: null,
       projectTabs: [
         { id: 'open', label: '开源项目', count: 8 },
         { id: 'inner', label: '内源项目', count: 12 }
@@ -183,8 +193,24 @@ export default {
       return this.activeWorkType === 'all' ? this.workItems : this.workItems.filter(item => item.type === this.activeWorkType)
     },
     pendingTotal() {
-      return this.workFilters.find(filter => filter.id === 'all').count
+      return this.workItems.length
+    },
+    detailTypeLabel() {
+      return { project: '项目详情', work: '工作项详情', pipeline: '流水线详情' }[this.selectedDetail?.type]
+    },
+    detailTitle() {
+      const item = this.selectedDetail?.item
+      return item?.title || item?.name || item?.project || ''
+    },
+    detailRows() {
+      const item = this.selectedDetail?.item || {}
+      return Object.entries(item).filter(([key]) => !['id', 'icon', 'statusClass', 'textClass', 'urgent'].includes(key)).slice(0, 6).map(([label, value]) => ({ label, value }))
     }
+  },
+  methods: {
+    openDetail(type, item) { this.selectedDetail = { type, item } },
+    projectCount(type) { return this.projects.filter(project => project.type === type).length },
+    workCount(type) { return type === 'all' ? this.workItems.length : this.workItems.filter(item => item.type === type).length }
   }
 }
 </script>

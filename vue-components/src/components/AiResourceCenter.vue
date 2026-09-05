@@ -18,11 +18,13 @@
     </aside>
 
     <main class="flex-1 overflow-y-auto custom-scrollbar">
+      <div class="lg:hidden p-4 pb-0"><select v-model="activeCategory" class="w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-800 dark:border-slate-700 px-4 py-3 text-sm font-bold"><option v-for="item in mobileItems" :key="item.id" :value="item.id">{{ item.name }}</option></select></div>
       <div v-if="activeCategory === 'tokens'" class="max-w-[1920px] mx-auto p-8"><TokenManagement /></div>
       <div v-else class="max-w-[1920px] mx-auto p-8 space-y-8">
+        <div v-if="notice" class="rounded-xl bg-violet-50 dark:bg-violet-900/20 px-4 py-3 text-sm font-bold text-violet-700 dark:text-violet-300">{{ notice }}</div>
         <header class="relative overflow-hidden rounded-3xl bg-slate-950 text-white px-9 py-8 shadow-xl">
           <div class="absolute -right-12 -top-20 w-80 h-80 rounded-full bg-violet-500/20 blur-3xl"></div><div class="absolute right-44 -bottom-24 w-64 h-64 rounded-full bg-blue-500/20 blur-3xl"></div>
-          <div class="relative flex flex-col xl:flex-row xl:items-end justify-between gap-6"><div><div class="text-[10px] font-black text-violet-300 uppercase tracking-[0.25em] mb-3">Enterprise AI Control Plane</div><h1 class="text-3xl font-black text-white" style="margin-bottom: 8px; -webkit-text-fill-color: white; background: none;">{{ pageTitle }}</h1><p class="text-slate-300 font-medium max-w-3xl" style="margin-bottom: 0;">{{ pageDescription }}</p></div><button class="px-5 py-3 rounded-xl bg-white text-slate-900 text-xs font-black flex items-center gap-2 self-start"><span class="material-icons-round text-base">add</span>{{ createLabel }}</button></div>
+          <div class="relative flex flex-col xl:flex-row xl:items-end justify-between gap-6"><div><div class="text-[10px] font-black text-violet-300 uppercase tracking-[0.25em] mb-3">Enterprise AI Control Plane</div><h1 class="text-3xl font-black text-white" style="margin-bottom: 8px; -webkit-text-fill-color: white; background: none;">{{ pageTitle }}</h1><p class="text-slate-300 font-medium max-w-3xl" style="margin-bottom: 0;">{{ pageDescription }}</p></div><button class="px-5 py-3 rounded-xl bg-white text-slate-900 text-xs font-black flex items-center gap-2 self-start" @click="notice = `${createLabel}流程已打开，可继续配置名称、权限范围和责任团队。`"><span class="material-icons-round text-base">add</span>{{ createLabel }}</button></div>
         </header>
 
         <section v-if="activeCategory === 'overview'" class="space-y-7">
@@ -51,7 +53,7 @@ export default {
   name: 'AiResourceCenter', components: { TokenManagement },
   data() {
     return {
-      activeCategory: 'overview', query: '',
+      activeCategory: 'overview', query: '', notice: '',
       resourceItems: [{ id: 'overview', name: 'AI 资源概览', icon: 'space_dashboard' }, { id: 'knowledge', name: '企业知识库', icon: 'library_books', count: 18 }, { id: 'skills', name: 'Skills 管理', icon: 'psychology', count: 42 }, { id: 'mcp', name: 'MCP 服务', icon: 'hub', count: 16 }],
       governanceItems: [{ id: 'tokens', name: 'Token 管理', icon: 'key' }, { id: 'policies', name: '访问与使用策略', icon: 'policy' }],
       overviewCards: [{ id: 'knowledge', label: '企业知识库', value: '18', note: '92.4 万条可检索文档', icon: 'library_books', color: 'bg-blue-50 text-blue-600' }, { id: 'skills', label: 'Skills', value: '42', note: '31 个已通过企业审核', icon: 'psychology', color: 'bg-violet-50 text-violet-600' }, { id: 'mcp', label: 'MCP 服务', value: '16', note: '14 个服务运行正常', icon: 'hub', color: 'bg-emerald-50 text-emerald-600' }, { id: 'tokens', label: '活跃 Token', value: '128', note: '9 个将于 30 天内到期', icon: 'key', color: 'bg-amber-50 text-amber-600' }],
@@ -66,6 +68,7 @@ export default {
     }
   },
   computed: {
+    mobileItems() { return [...this.resourceItems, ...this.governanceItems] },
     pageTitle() { return { overview: 'AI 资源概览', knowledge: '企业知识库', skills: 'Skills 管理', mcp: 'MCP 服务', policies: '访问与使用策略' }[this.activeCategory] },
     pageDescription() { return { overview: '统一管理企业 AI 所需的知识、能力、工具与机器凭据。', knowledge: '集中配置知识源、同步状态、可见范围与检索质量。', skills: '沉淀、审核和发布可被 AI 助手复用的企业工作流。', mcp: '统一注册 MCP 服务，控制工具权限、健康状态和调用证据。', policies: '对 AI 资源的访问、高风险操作、数据使用和成本进行统一治理。' }[this.activeCategory] },
     createLabel() { return { overview: '添加 AI 资源', knowledge: '新建知识库', skills: '创建 Skill', mcp: '注册 MCP 服务', policies: '新建策略' }[this.activeCategory] },

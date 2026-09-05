@@ -24,6 +24,8 @@
 
     <main class="flex-1 overflow-y-auto custom-scrollbar">
       <div class="max-w-[1920px] mx-auto p-8 space-y-8">
+        <select v-model="activeType" class="lg:hidden w-full rounded-xl border border-slate-200 bg-white dark:bg-slate-800 dark:border-slate-700 px-4 py-3 text-sm font-bold"><option v-for="item in mobileItems" :key="item.id" :value="item.id">{{ item.name }}</option></select>
+        <div v-if="notice" class="rounded-xl bg-blue-50 dark:bg-blue-900/20 px-4 py-3 text-sm font-bold text-blue-700 dark:text-blue-300">{{ notice }}</div>
         <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
           <div>
             <div class="flex items-center gap-2 text-xs font-black text-primary uppercase tracking-[0.2em] mb-3"><span class="material-icons-round text-base">inventory_2</span>Enterprise Package Registry</div>
@@ -32,7 +34,7 @@
           </div>
           <div class="flex flex-wrap gap-3">
             <div class="relative"><span class="material-icons-round absolute left-3 top-2.5 text-slate-400 text-lg">search</span><input v-model="query" class="w-72 pl-10 pr-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="搜索制品、版本或责任团队" /></div>
-            <button class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-black flex items-center gap-2"><span class="material-icons-round text-base">upload</span>发布制品</button>
+            <button class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-black flex items-center gap-2" @click="notice = '发布制品流程已打开：请选择制品类型并上传构建产物。'"><span class="material-icons-round text-base">upload</span>发布制品</button>
           </div>
         </div>
 
@@ -47,13 +49,13 @@
         <section v-if="['npm', 'maven', 'docker', 'all'].includes(activeType)" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden">
           <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
             <div><h2 class="text-lg font-black text-slate-900 dark:text-white" style="margin-bottom: 2px;">{{ activeTitle }}</h2><p class="text-xs text-slate-500" style="margin-bottom: 0;">默认按最近更新排序，可下钻到版本、SBOM 与依赖方。</p></div>
-            <button class="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300"><span class="material-icons-round text-sm align-middle mr-1">tune</span>筛选</button>
+            <button class="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300" @click="notice = '可按责任团队、风险等级和更新时间筛选制品。'"><span class="material-icons-round text-sm align-middle mr-1">tune</span>筛选</button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50 dark:bg-slate-900/40 text-[10px] uppercase tracking-widest text-slate-400"><tr><th class="px-6 py-4">制品</th><th class="px-6 py-4">类型</th><th class="px-6 py-4">最新版本</th><th class="px-6 py-4">责任团队</th><th class="px-6 py-4">依赖仓库</th><th class="px-6 py-4">风险</th><th class="px-6 py-4">更新时间</th></tr></thead>
               <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-                <tr v-for="pkg in filteredPackages" :key="pkg.name" class="hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer">
+                <tr v-for="pkg in filteredPackages" :key="pkg.name" class="hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer" @click="notice = `${pkg.name} · ${pkg.version}：版本、SBOM 与依赖方详情已选中。`">
                   <td class="px-6 py-5"><div class="font-black text-slate-900 dark:text-white">{{ pkg.name }}</div><div class="text-xs text-slate-400 mt-1">{{ pkg.scope }}</div></td>
                   <td class="px-6 py-5"><span class="px-2.5 py-1 rounded-lg text-[10px] font-black" :class="typeClass(pkg.type)">{{ pkg.type }}</span></td>
                   <td class="px-6 py-5 font-mono font-bold">{{ pkg.version }}</td><td class="px-6 py-5">{{ pkg.owner }}</td><td class="px-6 py-5 font-black">{{ pkg.repos }}</td>
@@ -80,7 +82,7 @@ export default {
   name: 'PackageCenter',
   data() {
     return {
-      activeType: 'all', query: '',
+      activeType: 'all', query: '', notice: '',
       packageTypes: [{ id: 'all', name: '全部制品', icon: 'inventory_2', count: 426 }, { id: 'npm', name: 'npm Packages', icon: 'javascript', count: 186 }, { id: 'maven', name: 'Maven Packages', icon: 'coffee', count: 142 }, { id: 'docker', name: 'Docker Images', icon: 'layers', count: 98 }],
       governanceItems: [{ id: 'sources', name: '来源与白名单', icon: 'check_circle' }, { id: 'retention', name: '保留与清理策略', icon: 'auto_delete' }],
       stats: [{ label: '制品总数', value: '426', note: '本月新增 38', icon: 'inventory_2', tone: 'text-emerald-600' }, { label: '占用存储', value: '1.86 TB', note: '预算使用 72%', icon: 'storage', tone: 'text-amber-600' }, { label: '高危漏洞', value: '7', note: '4 个制品待升级', icon: 'security', tone: 'text-red-500' }, { label: '受信发布者', value: '24', note: '覆盖 91% 下载', icon: 'verified_user', tone: 'text-emerald-600' }],
@@ -89,6 +91,7 @@ export default {
     }
   },
   computed: {
+    mobileItems() { return [...this.packageTypes, ...this.governanceItems] },
     activeTitle() { return this.packageTypes.find(item => item.id === this.activeType)?.name || '全部制品' },
     filteredPackages() { return this.packages.filter(pkg => (this.activeType === 'all' || pkg.type.toLowerCase() === this.activeType) && `${pkg.name}${pkg.owner}${pkg.version}`.toLowerCase().includes(this.query.toLowerCase())) }
   },

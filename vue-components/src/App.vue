@@ -20,7 +20,7 @@
 
     <!-- Main Content -->
     <!-- Dashboard View -->
-    <main v-if="activeNav === 'dashboard'" class="layout-container py-10 space-y-10 flex-1 overflow-y-auto custom-scrollbar">
+    <main v-if="activeNav === 'dashboard'" class="layout-container py-6 lg:py-10 space-y-8 lg:space-y-10 flex-1 overflow-y-auto custom-scrollbar">
       <DeveloperWorkspace
         @navigate-projects="handleNavigateToResourceCenter('projects')"
         @navigate-pipelines="handleNavigateToPipelines"
@@ -38,7 +38,7 @@
       </div>
 
       <!-- Alert Banners -->
-      <div class="grid grid-cols-2 gap-8">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8">
         <AlertBanner
           v-model="showResourceAlert"
           type="warning"
@@ -121,6 +121,11 @@
       v-if="activeNav === 'admin'"
       :initial-category="settingsCategory"
     />
+
+    <div v-if="actionMessage" class="fixed right-5 bottom-5 z-[80] max-w-sm rounded-xl bg-slate-900 px-5 py-4 text-sm font-bold text-white shadow-2xl dark:bg-white dark:text-slate-900">
+      {{ actionMessage }}
+      <button class="ml-4 text-slate-300 dark:text-slate-500" @click="actionMessage = ''">关闭</button>
+    </div>
   </div>
 </template>
 
@@ -171,6 +176,7 @@ export default {
       pipelineCategory: 'logs',
       showResourceAlert: true,
       showMaintenanceAlert: true,
+      actionMessage: '',
 
       seatData: {
         used: 428,
@@ -181,7 +187,7 @@ export default {
           { label: '待处理邀请', value: 12, description: '等待加入确认的用户', color: '#f59e0b' }
         ]
       },
-      dateRange: '2023-10-25 ~ 2023-11-08',
+      dateRange: '2026-08-22 ~ 2026-09-05',
       devMetrics: [
         {
           title: '代码提交量',
@@ -277,19 +283,19 @@ export default {
   },
   methods: {
     handleSearch(query) {
-      console.log('Search:', query)
+      this.actionMessage = query ? `正在搜索“${query}”，原型已记录搜索条件。` : '请输入项目、代码或成员关键词。'
     },
     handleCreateProject() {
-      console.log('Create project')
+      this.actionMessage = '新建项目流程已打开，可继续配置项目名称、可见性与所属组织。'
     },
     handleNotifications() {
-      console.log('Show notifications')
+      this.actionMessage = '当前有 3 条企业通知待查看。'
     },
     handleHelp() {
-      console.log('Show help')
+      this.actionMessage = '帮助中心入口已打开。'
     },
     handleUserProfile() {
-      console.log('Show user profile')
+      this.actionMessage = '个人设置入口已打开。'
     },
     handleNavChange(navId) {
       this.activeNav = navId
@@ -297,10 +303,10 @@ export default {
     },
 
     handleManageSeats() {
-      console.log('Manage seats')
+      this.handleNavigateToMembers()
     },
     handleCustomDate() {
-      console.log('Custom date picker')
+      this.actionMessage = '自定义时间范围已打开。'
     },
     handleNavigateToMembers() {
       this.settingsCategory = 'members'

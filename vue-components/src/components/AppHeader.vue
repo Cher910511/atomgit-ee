@@ -15,7 +15,7 @@
       </div>
 
       <!-- Search Bar -->
-      <div class="flex-1 max-w-3xl mx-16">
+      <div class="hidden md:block flex-1 max-w-3xl mx-6 xl:mx-16">
         <div class="relative">
           <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <span class="material-icons-round text-slate-400 text-xl">search</span>
@@ -34,15 +34,15 @@
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex items-center gap-6">
+      <div class="flex items-center gap-2 lg:gap-6">
         <button
-          class="bg-slate-900 dark:bg-primary text-white px-5 py-2.5 rounded text-sm font-medium flex items-center gap-1.5 hover:opacity-90 transition shadow-sm"
+          class="bg-slate-900 dark:bg-primary text-white px-3 lg:px-5 py-2.5 rounded text-sm font-medium flex items-center gap-1.5 hover:opacity-90 transition shadow-sm"
           @click="handleCreateProject"
         >
-          <span class="material-icons-round text-sm">add</span> 新建项目
+          <span class="material-icons-round text-sm">add</span><span class="hidden lg:inline">新建项目</span>
         </button>
-        <div class="h-6 w-px bg-slate-200 dark:bg-slate-700"></div>
-        <div class="flex items-center gap-5">
+        <div class="hidden lg:block h-6 w-px bg-slate-200 dark:bg-slate-700"></div>
+        <div class="flex items-center gap-2 lg:gap-5">
           <button
             class="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 relative"
             @click="handleNotifications"
