@@ -1,19 +1,14 @@
 <template>
-  <div class="bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark shadow-sm/50 sticky top-[60px] z-40 h-[56px] overflow-x-auto">
-    <div class="layout-container flex h-full gap-7 text-sm min-w-max">
+  <div class="bg-surface border-b border-border sticky z-40 h-[52px] overflow-x-auto" style="top: var(--ds-header-h);">
+    <div class="layout-container flex h-full gap-7 min-w-max">
         <a
           v-for="item in navItems"
           :key="item.id"
           :href="item.href"
-          :class="[
-            'flex items-center gap-2 px-1 h-full border-b-2 transition no-underline',
-            item.active
-              ? 'text-primary font-semibold border-primary'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border-transparent hover:border-slate-300 dark:hover:border-slate-600'
-          ]"
+          :class="['ds-nav-tab no-underline h-full', { active: item.active }]"
           @click.prevent="handleNavClick(item)"
         >
-        <span class="material-icons-round text-xl">{{ item.icon }}</span>
+        <span class="material-icons-round">{{ item.icon }}</span>
         {{ item.label }}
       </a>
     </div>

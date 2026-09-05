@@ -1,0 +1,193 @@
+/* ==========================================================================
+   AtomGit Enterprise Base Styles v1.0
+   依赖：tokens.css（必须先引入）
+   内容：全局基础样式 + 可复用组件类（卡片/按钮/徽章/告警/导航/表单/统计数字）
+   使用：业务页面直接用 .ds-* 类；零散布局仍可搭配 Tailwind 工具类。
+   ========================================================================== */
+
+/* ---------- 全局基础 ---------- */
+body {
+  font-family: var(--ds-font-sans);
+  font-size: var(--ds-text-base);
+  line-height: 1.6;
+  color: var(--ds-fg);
+  background-color: var(--ds-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+::selection { background: var(--ds-primary-200); color: var(--ds-primary-900); }
+html.dark ::selection { background: var(--ds-primary-800); color: #fff; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ds-gray-300); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ds-gray-400); }
+html.dark ::-webkit-scrollbar-thumb { background: #334052; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #45536b; }
+
+/* 1920 设计稿容器 */
+.ds-layout {
+  width: 100%;
+  max-width: var(--ds-layout-max);
+  margin-inline: auto;
+  padding-inline: var(--ds-layout-padding);
+}
+
+/* 数字统一用等宽数字字形，统计场景必备 */
+.ds-num, .ds-stat-value, .ds-kpi {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 卡片 ---------- */
+.ds-card {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-xl);
+  box-shadow: var(--ds-shadow-xs);
+}
+.ds-card-hover { transition: box-shadow .2s ease, transform .2s ease, border-color .2s ease; }
+.ds-card-hover:hover {
+  box-shadow: var(--ds-shadow-md);
+  border-color: var(--ds-border-strong);
+  transform: translateY(-2px);
+}
+
+/* ---------- 按钮 ---------- */
+.ds-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 16px;
+  font-size: var(--ds-text-base); font-weight: 500;
+  border-radius: var(--ds-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer; user-select: none;
+  transition: background .15s ease, box-shadow .15s ease, color .15s ease, border-color .15s ease;
+}
+.ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ds-ring); }
+.ds-btn .material-icons-round { font-size: 18px; }
+
+.ds-btn-primary { background: var(--ds-primary); color: #fff; box-shadow: var(--ds-shadow-xs); }
+.ds-btn-primary:hover { background: var(--ds-primary-700); }
+
+.ds-btn-dark { background: var(--ds-gray-900); color: #fff; box-shadow: var(--ds-shadow-xs); }
+.ds-btn-dark:hover { background: var(--ds-gray-800); }
+html.dark .ds-btn-dark { background: var(--ds-primary); }
+html.dark .ds-btn-dark:hover { background: var(--ds-primary-700); }
+
+.ds-btn-ghost {
+  background: transparent; color: var(--ds-fg-2);
+  border-color: var(--ds-border);
+}
+.ds-btn-ghost:hover { background: var(--ds-surface-2); color: var(--ds-fg); }
+
+.ds-btn-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: var(--ds-radius-md);
+  color: var(--ds-fg-3); background: transparent; border: none; cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.ds-btn-icon:hover { background: var(--ds-surface-2); color: var(--ds-fg); }
+
+/* ---------- 徽章 / 标签 ---------- */
+.ds-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: 22px; padding: 0 8px;
+  font-size: var(--ds-text-xs); font-weight: 500; line-height: 1;
+  border-radius: var(--ds-radius-sm);
+  border: 1px solid var(--ds-border);
+  color: var(--ds-fg-2); background: var(--ds-surface-2);
+}
+.ds-badge-primary { color: var(--ds-primary); background: var(--ds-primary-soft); border-color: transparent; }
+.ds-badge-success { color: var(--ds-success); background: var(--ds-success-bg); border-color: transparent; }
+.ds-badge-warning { color: var(--ds-warning); background: var(--ds-warning-bg); border-color: transparent; }
+.ds-badge-danger  { color: var(--ds-danger);  background: var(--ds-danger-bg);  border-color: transparent; }
+
+.ds-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+/* ---------- 告警条 ---------- */
+.ds-alert {
+  position: relative; display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px;
+  border-radius: var(--ds-radius-lg);
+  border: 1px solid;
+  font-size: var(--ds-text-base);
+}
+.ds-alert-title { font-weight: 600; display: block; margin-bottom: 2px; }
+.ds-alert-close {
+  position: absolute; top: 12px; right: 12px;
+  border: none; background: transparent; cursor: pointer; opacity: .6;
+}
+.ds-alert-close:hover { opacity: 1; }
+.ds-alert-warning { background: var(--ds-warning-bg); border-color: color-mix(in srgb, var(--ds-warning) 25%, transparent); color: var(--ds-warning); }
+.ds-alert-info    { background: var(--ds-info-bg);    border-color: color-mix(in srgb, var(--ds-info) 25%, transparent);    color: var(--ds-info); }
+.ds-alert-danger  { background: var(--ds-danger-bg);  border-color: color-mix(in srgb, var(--ds-danger) 25%, transparent);  color: var(--ds-danger); }
+.ds-alert-default { background: var(--ds-surface-2);  border-color: var(--ds-border); color: var(--ds-fg-2); }
+.ds-alert .ds-alert-body { color: var(--ds-fg-2); }
+
+/* ---------- 顶部导航 Tab ---------- */
+.ds-nav-tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 14px 4px;
+  font-size: var(--ds-text-base); font-weight: 500;
+  color: var(--ds-fg-2);
+  border-bottom: 2px solid transparent;
+  transition: color .15s ease, border-color .15s ease;
+  white-space: nowrap;
+}
+.ds-nav-tab:hover { color: var(--ds-fg); }
+.ds-nav-tab.active { color: var(--ds-primary); border-bottom-color: var(--ds-primary); font-weight: 600; }
+.ds-nav-tab .material-icons-round { font-size: 20px; }
+
+/* ---------- 表单 ---------- */
+.ds-input {
+  display: block; width: 100%;
+  height: 36px; padding: 0 12px;
+  font-size: var(--ds-text-base);
+  color: var(--ds-fg);
+  background: var(--ds-surface-2);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-xs);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.ds-input::placeholder { color: var(--ds-fg-3); }
+.ds-input:focus { outline: none; border-color: var(--ds-primary); box-shadow: 0 0 0 3px var(--ds-ring); }
+
+/* ---------- 区块标题 ---------- */
+.ds-section { display: flex; align-items: center; gap: 12px; }
+.ds-section-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-xs);
+}
+.ds-section-icon .material-icons-round { font-size: 22px; }
+.ds-section-title { font-size: var(--ds-text-3xl); font-weight: 700; color: var(--ds-fg); letter-spacing: -0.01em; }
+.ds-section-divider { flex: 1; border-bottom: 1px dashed var(--ds-border-strong); }
+
+/* ---------- 统计组件 ---------- */
+.ds-stat-label {
+  font-size: var(--ds-text-xs); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .08em;
+  color: var(--ds-fg-3);
+}
+.ds-stat-value { font-weight: 700; color: var(--ds-fg); letter-spacing: -0.02em; }
+
+/* ---------- 进度条 ---------- */
+.ds-progress { width: 100%; background: var(--ds-gray-100); border-radius: var(--ds-radius-full); overflow: hidden; }
+html.dark .ds-progress { background: #232b38; }
+.ds-progress-bar { height: 100%; border-radius: var(--ds-radius-full); background: var(--ds-primary); }
+
+/* ---------- 工具类 ---------- */
+.ds-link { color: var(--ds-primary); font-weight: 500; cursor: pointer; }
+.ds-link:hover { text-decoration: underline; }
+.ds-avatar {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--ds-radius-full);
+  font-weight: 600; cursor: pointer;
+  transition: box-shadow .15s ease;
+}

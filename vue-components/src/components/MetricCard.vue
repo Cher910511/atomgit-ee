@@ -1,41 +1,43 @@
 <template>
   <div
-    class="bg-surface-light dark:bg-surface-dark rounded-xl p-8 shadow-sm border border-border-light dark:border-border-dark hover:shadow-xl hover:-translate-y-1 transition duration-300 group cursor-pointer"
+    class="ds-card ds-card-hover p-6 group cursor-pointer"
     @click="handleClick"
   >
-    <div class="flex justify-between items-start mb-8">
+    <div class="flex justify-between items-start mb-6">
       <div class="flex flex-col">
-        <div class="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wide">
+        <div class="ds-stat-label mb-2">
           {{ title }}
         </div>
         <div
-          class="text-4xl font-bold text-slate-900 dark:text-white transition-colors"
-          :class="hoverColorClass"
+          class="ds-num ds-stat-value transition-colors group-hover:text-primary"
+          style="font-size: var(--ds-text-5xl); line-height: 1.1;"
         >
           {{ value }}
         </div>
       </div>
-      <div :class="['p-3 rounded-lg', chartBgClass]">
+      <div class="p-2 rounded-lg" :style="{ background: accent.bg }">
         <svg
-          class="w-24 h-12"
-          :class="chartColorClass"
+          class="w-20 h-10"
           fill="none"
-          stroke="currentColor"
+          :stroke="accent.fg"
           stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
           viewBox="0 0 100 40"
         >
           <path :d="chartPath"></path>
         </svg>
       </div>
     </div>
-    <div class="flex justify-between text-sm pt-6 border-t border-border-light dark:border-border-dark">
+    <div class="flex justify-between pt-4 border-t border-border">
       <div v-for="(stat, index) in stats" :key="index" :class="index > 0 ? 'text-right' : ''">
-        <span class="text-slate-400 block mb-1.5 text-xs font-bold uppercase tracking-widest">
+        <span class="ds-stat-label block mb-1">
           {{ stat.label }}
         </span>
         <span
-          class="font-bold text-xl"
-          :class="stat.colorClass || 'text-slate-700 dark:text-slate-200'"
+          class="ds-num font-bold"
+          :class="stat.colorClass || 'text-fg'"
+          style="font-size: var(--ds-text-xl);"
         >
           {{ stat.value }}
         </span>
@@ -45,6 +47,14 @@
 </template>
 
 <script>
+/* 语义强调色映射：blue→info, indigo→primary, emerald→success, orange→warning */
+const ACCENT_MAP = {
+  blue:    { fg: 'var(--ds-info)',    bg: 'var(--ds-info-bg)' },
+  indigo:  { fg: 'var(--ds-primary)', bg: 'var(--ds-primary-soft)' },
+  emerald: { fg: 'var(--ds-success)', bg: 'var(--ds-success-bg)' },
+  orange:  { fg: 'var(--ds-warning)', bg: 'var(--ds-warning-bg)' }
+}
+
 export default {
   name: 'MetricCard',
   props: {
@@ -71,38 +81,14 @@ export default {
     }
   },
   emits: ['click'],
+  computed: {
+    accent() {
+      return ACCENT_MAP[this.color]
+    }
+  },
   methods: {
     handleClick() {
       this.$emit('click')
-    }
-  },
-  computed: {
-    hoverColorClass() {
-      const colorMap = {
-        blue: 'group-hover:text-primary',
-        indigo: 'group-hover:text-indigo-500',
-        emerald: 'group-hover:text-emerald-500',
-        orange: 'group-hover:text-orange-500'
-      }
-      return colorMap[this.color]
-    },
-    chartBgClass() {
-      const bgMap = {
-        blue: 'bg-blue-50 dark:bg-blue-900/30',
-        indigo: 'bg-indigo-50 dark:bg-indigo-900/30',
-        emerald: 'bg-emerald-50 dark:bg-emerald-900/30',
-        orange: 'bg-orange-50 dark:bg-orange-900/30'
-      }
-      return bgMap[this.color]
-    },
-    chartColorClass() {
-      const colorMap = {
-        blue: 'text-blue-500',
-        indigo: 'text-indigo-500',
-        emerald: 'text-emerald-500',
-        orange: 'text-orange-400'
-      }
-      return colorMap[this.color]
     }
   }
 }

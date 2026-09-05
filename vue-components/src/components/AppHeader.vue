@@ -1,78 +1,68 @@
 <template>
-  <nav class="bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark sticky top-0 z-50 h-[60px]">
-    <div class="layout-container py-3 flex items-center justify-between">
+  <nav class="bg-surface border-b border-border sticky top-0 z-50" style="height: var(--ds-header-h);">
+    <div class="layout-container h-full flex items-center justify-between">
       <!-- Logo and Company Name -->
-      <div class="flex items-center gap-4">
-        <div class="w-9 h-9 rounded bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center text-white font-bold text-sm">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-md bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center text-white font-bold text-sm shadow-xs">
           A
         </div>
-        <div class="flex items-center gap-3">
-          <span class="font-bold text-lg text-slate-900 dark:text-white">{{ companyName }}</span>
-          <span class="text-xs border border-slate-200 dark:border-slate-600 px-2 py-0.5 rounded text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 font-medium">
-            企业版
-          </span>
+        <div class="flex items-center gap-2.5">
+          <span class="font-bold text-fg" style="font-size: var(--ds-text-lg);">{{ companyName }}</span>
+          <span class="ds-badge">企业版</span>
         </div>
       </div>
 
       <!-- Search Bar -->
-      <div class="hidden md:block flex-1 max-w-3xl mx-6 xl:mx-16">
+      <div class="hidden md:block flex-1 max-w-2xl mx-6 xl:mx-12">
         <div class="relative">
           <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <span class="material-icons-round text-slate-400 text-xl">search</span>
+            <span class="material-icons-round text-fg-3" style="font-size: 20px;">search</span>
           </span>
           <input
             v-model="searchQuery"
-            class="block w-full pl-11 pr-4 py-2 border border-border-light dark:border-border-dark rounded-md leading-5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm shadow-sm"
+            class="ds-input pl-10 pr-12"
             :placeholder="searchPlaceholder"
             type="text"
             @keyup.enter="handleSearch"
           />
           <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-            <span class="text-slate-400 text-xs border border-slate-200 dark:border-slate-700 px-1.5 rounded bg-slate-100 dark:bg-slate-800">/</span>
+            <kbd class="ds-badge" style="height: 20px; padding: 0 6px;">/</kbd>
           </div>
         </div>
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex items-center gap-2 lg:gap-6">
-        <button
-          class="bg-slate-900 dark:bg-primary text-white px-3 lg:px-5 py-2.5 rounded text-sm font-medium flex items-center gap-1.5 hover:opacity-90 transition shadow-sm"
-          @click="handleCreateProject"
-        >
-          <span class="material-icons-round text-sm">add</span><span class="hidden lg:inline">新建项目</span>
+      <div class="flex items-center gap-2 lg:gap-4">
+        <button class="ds-btn ds-btn-dark" @click="handleCreateProject">
+          <span class="material-icons-round">add</span><span class="hidden lg:inline">新建项目</span>
         </button>
-        <div class="hidden lg:block h-6 w-px bg-slate-200 dark:bg-slate-700"></div>
-        <div class="flex items-center gap-2 lg:gap-5">
-          <button
-            class="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 relative"
-            @click="handleNotifications"
-          >
-            <span class="material-icons-round text-2xl">notifications_none</span>
+        <div class="hidden lg:block h-5 w-px bg-border"></div>
+        <div class="flex items-center gap-1.5">
+          <button class="ds-btn-icon relative" title="通知" @click="handleNotifications">
+            <span class="material-icons-round" style="font-size: 22px;">notifications_none</span>
             <span
               v-if="hasNotifications"
-              class="absolute top-0.5 right-0.5 block h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-slate-800 bg-red-500"
+              class="absolute top-1.5 right-1.5 block h-2 w-2 rounded-full bg-danger ring-2 ring-surface"
             ></span>
           </button>
-          <button
-            class="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
-            @click="handleHelp"
-          >
-            <span class="material-icons-round text-2xl">help_outline</span>
-          </button>
-          
+
           <!-- Theme Toggle -->
           <button
-            class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-300 group"
+            class="ds-btn-icon"
+            :title="theme === 'dark' ? '切换到亮色模式' : '切换到暗色模式'"
             @click="toggleTheme"
-            :title="isDark ? '切换到亮色模式' : '切换到暗色模式'"
           >
-            <span class="material-icons-round text-xl group-hover:rotate-12 transition-transform duration-300">
-              {{ isDark ? 'light_mode' : 'dark_mode' }}
+            <span class="material-icons-round" style="font-size: 22px;">
+              {{ theme === 'dark' ? 'light_mode' : 'dark_mode' }}
             </span>
           </button>
 
+          <button class="ds-btn-icon" title="帮助" @click="handleHelp">
+            <span class="material-icons-round" style="font-size: 22px;">help_outline</span>
+          </button>
+
           <div
-            class="w-9 h-9 rounded-full bg-pink-100 dark:bg-pink-900 flex items-center justify-center text-pink-600 dark:text-pink-300 font-bold text-sm cursor-pointer ring-2 ring-transparent hover:ring-pink-200 dark:hover:ring-pink-800 transition overflow-hidden"
+            class="ds-avatar w-8 h-8 bg-pink-100 dark:bg-pink-900/50 text-pink-600 dark:text-pink-300 text-sm hover:shadow-md ml-1"
             @click="handleUserProfile"
           >
             {{ userInitials }}
@@ -84,6 +74,8 @@
 </template>
 
 <script>
+import { useTheme } from '../composables/useTheme'
+
 export default {
   name: 'AppHeader',
   props: {
@@ -104,33 +96,16 @@ export default {
       default: '在 AtomGit 中搜索项目、代码或成员...'
     }
   },
+  setup() {
+    const { theme, toggleTheme } = useTheme()
+    return { theme, toggleTheme }
+  },
   data() {
     return {
-      searchQuery: '',
-      isDark: false
-    }
-  },
-  mounted() {
-    // Initialize theme from localStorage or system preference
-    if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-      this.isDark = true
-      document.documentElement.classList.add('dark')
-    } else {
-      this.isDark = false
-      document.documentElement.classList.remove('dark')
+      searchQuery: ''
     }
   },
   methods: {
-    toggleTheme() {
-      this.isDark = !this.isDark
-      if (this.isDark) {
-        document.documentElement.classList.add('dark')
-        localStorage.setItem('theme', 'dark')
-      } else {
-        document.documentElement.classList.remove('dark')
-        localStorage.setItem('theme', 'light')
-      }
-    },
     handleSearch() {
       this.$emit('search', this.searchQuery)
     },

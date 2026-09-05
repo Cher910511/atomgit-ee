@@ -1,449 +1,420 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<html lang="zh-CN" data-page-node-id="5XPNLy5ymYf5vjoR65reuo"><head data-page-node-id="WdNc2EpVZJ9CCJtyDbANFI">
+<meta charset="utf-8" data-page-node-id="oZ5REyRtNVILQIgU6sWeCZ"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport" data-page-node-id="TyVKO7ePEF5pRawnPM09Ym"/>
 <title>AtomGit 企业版概览 (1920px)</title>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=Noto+Sans+SC:wght@300;400;500;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect" data-page-node-id="6An9EFgGpWJXysJ2C2VwdY"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" data-page-node-id="OCPAuFuuD32aGGBccxGCKy"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet" data-page-node-id="ucbH5mfGIxz50V8iuqiCdb"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" data-page-node-id="mMYz24czOGBEcU3ZDNuX8T"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet" data-page-node-id="j1m4iWO8TfRq6K1HCQbXVf"/>
+<!-- Design System：先 tokens，再 tailwind + theme 映射，最后 base 组件样式 -->
+<link href="design-system/tokens.css" rel="stylesheet" data-page-node-id="wFBb15qTFXPyqCJDsbSVmG"/>
 <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+<script src="design-system/theme.js"></script>
+<link href="design-system/base.css" rel="stylesheet" data-page-node-id="pv0UFcYLCIs47j9LD0Io63"/>
 <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    screens: {
-                        'full-hd': '1920px',
-                    },
-                    colors: {
-                        primary: "#3b82f6",
-                        "background-light": "#f3f4f6",
-                        "background-dark": "#0f172a",
-                        "surface-light": "#ffffff",
-                        "surface-dark": "#1e293b",
-                        "border-light": "#e2e8f0",
-                        "border-dark": "#334155",
-                    },
-                    fontFamily: {
-                        display: ["Noto Sans SC", "Inter", "sans-serif"],
-                        body: ["Noto Sans SC", "Inter", "sans-serif"],
-                    },
-                    borderRadius: {
-                        DEFAULT: "0.5rem",
-                    },
-                },
-            },
-        };
-    </script>
+    // 防闪烁：首屏渲染前恢复主题
+    window.AtomGitTheme.init();
+</script>
 <style type="text/tailwindcss">
-        body {
-            font-family: 'Noto Sans SC', 'Inter', sans-serif;
-            min-width: 1920px;overflow-x: auto;
-        }
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
-        }.layout-container {
-            width: 100%;
-            max-width: 1920px;
-            margin-left: auto;
-            margin-right: auto;
-            padding-left: 60px;
-            padding-right: 60px;
-        }
-    </style>
+    body { min-width: 1920px; overflow-x: auto; }
+</style>
 </head>
-<body class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-200 transition-colors duration-200">
-<nav class="bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark sticky top-0 z-50">
-<div class="layout-container py-3 flex items-center justify-between">
-<div class="flex items-center gap-4">
-<div class="w-9 h-9 rounded bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center text-white font-bold text-sm">
+<body class="bg-background text-fg" data-page-node-id="8DB1M2aVQLuzCWqXVX7vwL">
+<!-- ===================== 顶部导航 ===================== -->
+<nav class="bg-surface border-b border-border sticky top-0 z-50" style="height: var(--ds-header-h);" data-page-node-id="2DkHJEOAiudnggkJw1YQTG">
+<div class="ds-layout h-full flex items-center justify-between" data-page-node-id="TfbXmFd6AnkCu7boCmvmrp">
+<div class="flex items-center gap-3" data-page-node-id="GghBaNaowGzTS7MPKta21d">
+<div class="w-8 h-8 rounded-md bg-gradient-to-br from-red-400 to-red-600 flex items-center justify-center text-white font-bold text-sm shadow-xs" data-page-node-id="wBIxI0AmWBZduB7MRI6aks">
                 A
             </div>
-<div class="flex items-center gap-3">
-<span class="font-bold text-lg text-slate-900 dark:text-white">Acme Corp</span>
-<span class="text-xs border border-slate-200 dark:border-slate-600 px-2 py-0.5 rounded text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 font-medium">企业版</span>
+<div class="flex items-center gap-2.5" data-page-node-id="B6OI6OK4hWvb5x2CEqm24p">
+<span class="font-bold text-fg" style="font-size: var(--ds-text-lg);" data-page-node-id="fAeruuE22EuVHTSwFGTPZ7">Acme Corp</span>
+<span class="ds-badge" data-page-node-id="jr3Djo4Sb38D0M2pqdjql7">企业版</span>
 </div>
 </div>
-<div class="flex-1 max-w-3xl mx-16">
-<div class="relative">
-<span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-<span class="material-icons-round text-slate-400 text-xl">search</span>
+<div class="flex-1 max-w-2xl mx-12" data-page-node-id="3SNKTNclNsH5IDvTLNgE00">
+<div class="relative" data-page-node-id="ddZhzwnSUp9GyBin083b2b">
+<span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none" data-page-node-id="aMH0pAC1pjXiBCq8QKCtXb">
+<span class="material-icons-round text-fg-3" style="font-size: 20px;" data-page-node-id="oKjeC5XMKcBtWzO9plFnTv">search</span>
 </span>
-<input class="block w-full pl-11 pr-4 py-2 border border-border-light dark:border-border-dark rounded-md leading-5 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm shadow-sm" placeholder="在 AtomGit 中搜索项目、代码或成员..." type="text"/>
-<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-<span class="text-slate-400 text-xs border border-slate-200 dark:border-slate-700 px-1.5 rounded bg-slate-100 dark:bg-slate-800">/</span>
+<input class="ds-input pl-10 pr-12" placeholder="在 AtomGit 中搜索项目、代码或成员..." type="text" data-page-node-id="ThfvBevEKqoVmGRRrPfesM"/>
+<div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none" data-page-node-id="rhHHHaqmxekAfRMiewldbw">
+<kbd class="ds-badge" style="height: 20px; padding: 0 6px;" data-page-node-id="9MBxmtctvHqpOJem8xtF1S">/</kbd>
 </div>
 </div>
 </div>
-<div class="flex items-center gap-6">
-<button class="bg-slate-900 dark:bg-primary text-white px-5 py-2.5 rounded text-sm font-medium flex items-center gap-1.5 hover:opacity-90 transition shadow-sm">
-<span class="material-icons-round text-sm">add</span> 新建项目
+<div class="flex items-center gap-4" data-page-node-id="ekG205To579rMttQeFKlkq">
+<button class="ds-btn ds-btn-dark" data-page-node-id="l1FB9ZxwyZAmCOkOzIvRRL">
+<span class="material-icons-round" data-page-node-id="LujFrfAm2DLLmBs8noOdZm">add</span> 新建项目
             </button>
-<div class="h-6 w-px bg-slate-200 dark:bg-slate-700"></div>
-<div class="flex items-center gap-5">
-<button class="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 relative">
-<span class="material-icons-round text-2xl">notifications_none</span>
-<span class="absolute top-0.5 right-0.5 block h-2.5 w-2.5 rounded-full ring-2 ring-white dark:ring-slate-800 bg-red-500"></span>
+<div class="h-5 w-px bg-border" data-page-node-id="RJCYEjIofp5Ev5W5j2iHWJ"></div>
+<div class="flex items-center gap-1.5" data-page-node-id="WiuEhiUebzYwCX2OEnkyN9">
+<button class="ds-btn-icon relative" title="通知" data-page-node-id="yXYOUcnjnEzm2WEzOCn3ro">
+<span class="material-icons-round" style="font-size: 22px;" data-page-node-id="aXO4f9HT33JNm0ROyKwJiy">notifications_none</span>
+<span class="absolute top-1.5 right-1.5 block h-2 w-2 rounded-full bg-danger ring-2 ring-surface" data-page-node-id="IZuLTZ5PrarZKDVUfJyn6u"></span>
 </button>
-<button class="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
-<span class="material-icons-round text-2xl">help_outline</span>
+<button class="ds-btn-icon" title="主题切换" onclick="AtomGitTheme.toggle()" data-page-node-id="fEKnW5wcFYZpZGuldEw1Wa">
+<span class="material-icons-round dark:hidden" style="font-size: 22px;" data-page-node-id="KnAgEArlkvuOA42bitfCj2">dark_mode</span>
+<span class="material-icons-round hidden dark:inline" style="font-size: 22px;" data-page-node-id="Gkp3wamDrBHKAiKOMvKkFF">light_mode</span>
 </button>
-<div class="w-9 h-9 rounded-full bg-pink-100 dark:bg-pink-900 flex items-center justify-center text-pink-600 dark:text-pink-300 font-bold text-sm cursor-pointer ring-2 ring-transparent hover:ring-pink-200 dark:hover:ring-pink-800 transition">
+<button class="ds-btn-icon" title="帮助" data-page-node-id="yJeWnI1txSzeqNkchEbLEE">
+<span class="material-icons-round" style="font-size: 22px;" data-page-node-id="b1s93Kyl1dMH31j9TSpGzZ">help_outline</span>
+</button>
+<div class="ds-avatar w-8 h-8 bg-pink-100 dark:bg-pink-900/50 text-pink-600 dark:text-pink-300 text-sm hover:shadow-md ml-1" data-page-node-id="bLtrPKB1FppWGnUjClMKqU">
                     JS
                 </div>
 </div>
 </div>
 </div>
 </nav>
-<div class="bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark shadow-sm/50">
-<div class="layout-container flex items-center gap-12 text-sm min-w-max">
-<a class="flex items-center gap-2 text-primary font-semibold border-b-2 border-primary px-1 py-4" href="#">
-<span class="material-icons-round text-xl">home</span> 工作台
+<!-- ===================== 二级导航 ===================== -->
+<div class="bg-surface border-b border-border" data-page-node-id="WJhhxtBZT2eJzhfirVHs2q">
+<div class="ds-layout flex items-center gap-8 min-w-max" data-page-node-id="b78xuoRnwhq6p4Ge82F7Oj">
+<a class="ds-nav-tab active" href="#" data-page-node-id="WaftFVMCQSZVRngsOvMpTw">
+<span class="material-icons-round" data-page-node-id="ym5VD6ypwEC11KXqfuA3Tc">home</span> 工作台
         </a>
-<a class="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-1 py-4 border-b-2 border-transparent hover:border-slate-300 dark:hover:border-slate-600" href="#">
-<span class="material-icons-round text-xl">layers</span> 项目
+<a class="ds-nav-tab" href="#" data-page-node-id="NVeDkGuUDfKTps2QFTOEt4">
+<span class="material-icons-round" data-page-node-id="Y8yoqMaaQdNauD6tCC3mEa">layers</span> 项目
         </a>
-<a class="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-1 py-4 border-b-2 border-transparent hover:border-slate-300 dark:hover:border-slate-600" href="#">
-<span class="material-icons-round text-xl">code</span> 代码
+<a class="ds-nav-tab" href="#" data-page-node-id="vwLTkMR1lJvXrBmlCbTPth">
+<span class="material-icons-round" data-page-node-id="BM1BlRW0pvI0VDjoWCEgHB">code</span> 代码
         </a>
-<a class="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-1 py-4 border-b-2 border-transparent hover:border-slate-300 dark:hover:border-slate-600" href="#">
-<span class="material-icons-round text-xl">domain</span> 企业管理
+<a class="ds-nav-tab" href="#" data-page-node-id="p7FCIg3DaY3pUC8LsP1oa5">
+<span class="material-icons-round" data-page-node-id="ymhDGfnTOGqjA81GPTR9BG">domain</span> 企业管理
         </a>
-<a class="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-1 py-4 border-b-2 border-transparent hover:border-slate-300 dark:hover:border-slate-600" href="#">
-<span class="material-icons-round text-xl">alt_route</span> 流水线
+<a class="ds-nav-tab" href="#" data-page-node-id="6J8yyJDOb6M1iCjXZyfHjb">
+<span class="material-icons-round" data-page-node-id="ioai28xfUjNccg2NA2CgVO">alt_route</span> 流水线
         </a>
-<a class="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-1 py-4 border-b-2 border-transparent hover:border-slate-300 dark:hover:border-slate-600" href="#">
-<span class="material-icons-round text-xl">security</span> 安全
+<a class="ds-nav-tab" href="#" data-page-node-id="kLsHjFMKH726dI1ctKJJnp">
+<span class="material-icons-round" data-page-node-id="1DJ9U8LegecCALV0UKoeqD">security</span> 安全
         </a>
-<a class="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-1 py-4 border-b-2 border-transparent hover:border-slate-300 dark:hover:border-slate-600" href="#">
-<span class="material-icons-round text-xl">analytics</span> 数据
+<a class="ds-nav-tab" href="#" data-page-node-id="cQw9hxXXrDWbewiAwH3ptc">
+<span class="material-icons-round" data-page-node-id="jRzp4gM6GyL0iRoKspXQ25">analytics</span> 数据
         </a>
-<a class="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition px-1 py-4 border-b-2 border-transparent hover:border-slate-300 dark:hover:border-slate-600" href="#">
-<span class="material-icons-round text-xl">settings</span> 设置
+<a class="ds-nav-tab" href="#" data-page-node-id="mpTcCgBj6GKdFBiWQ3aBVG">
+<span class="material-icons-round" data-page-node-id="r4a3GRO8gC8IG0v1hoh1xj">settings</span> 设置
         </a>
 </div>
 </div>
-<main class="layout-container py-10 space-y-10">
-<div class="grid grid-cols-2 gap-8">
-<div class="flex items-start gap-4 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800/50 p-5 rounded-lg text-sm text-orange-800 dark:text-orange-200 relative shadow-sm">
-<span class="material-icons-round text-orange-500 text-2xl mt-0.5">warning_amber</span>
-<div class="flex-1 pr-8">
-<span class="font-bold block mb-1 text-base">资源告警</span> 
-                您当前的存储使用量为 856GB (85%)，接近套餐限额。建议您尽快清理冗余数据或进行服务扩容。
-            </div>
-<button class="absolute top-5 right-5 text-orange-400 hover:text-orange-600 dark:hover:text-orange-100"><span class="material-icons-round text-xl">close</span></button>
+<main class="ds-layout py-8 space-y-8" data-page-node-id="1t4FuEWDsVN8nKipJlnWsa">
+<!-- ===================== 全局公告 ===================== -->
+<div class="grid grid-cols-2 gap-6" data-page-node-id="tMwGc2vD3WfMQZJ1DTrnUa">
+<div class="ds-alert ds-alert-warning" data-page-node-id="fBquFwBA2wbUBO1nhSRVaf">
+<span class="material-icons-round mt-0.5" style="font-size: 20px;" data-page-node-id="YqNikCx4j6GhYSAc4DRaCu">warning_amber</span>
+<div class="flex-1 pr-6" data-page-node-id="9GxFfgwF8KNIIMZVgmd4XW">
+<span class="ds-alert-title" data-page-node-id="r0qxFWHy2cnnoV9aVc60yG">资源告警</span>
+<span class="ds-alert-body" data-page-node-id="3he8tYoE4crCtlEkg2yiCO">您当前的存储使用量为 856GB (85%)，接近套餐限额。建议您尽快清理冗余数据或进行服务扩容。</span>
 </div>
-<div class="flex items-start gap-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800/50 p-5 rounded-lg text-sm text-blue-800 dark:text-blue-200 relative shadow-sm">
-<span class="material-icons-round text-blue-500 text-2xl mt-0.5">info</span>
-<div class="flex-1 pr-8">
-<span class="font-bold block mb-1 text-base">系统维护公告</span> 
-                AtomGit 将于本周五 22:00 进行例行更新维护，预计耗时 30 分钟。期间 CI/CD 服务可能会出现短暂中断，请提前安排任务。
-            </div>
-<button class="absolute top-5 right-5 text-blue-400 hover:text-blue-600 dark:hover:text-blue-100"><span class="material-icons-round text-xl">close</span></button>
+<button class="ds-alert-close" data-page-node-id="RsgAdY8ScBE0vyV0jvuD7h"><span class="material-icons-round" style="font-size: 18px;" data-page-node-id="CiZ3otB9FNyN0FNHT29apq">close</span></button>
+</div>
+<div class="ds-alert ds-alert-info" data-page-node-id="kq5lVO4ZeDXloKVyZIVTvn">
+<span class="material-icons-round mt-0.5" style="font-size: 20px;" data-page-node-id="1gU0BQIPjp9zfk3WECdhlA">info</span>
+<div class="flex-1 pr-6" data-page-node-id="XZW2z6W4oPDx3zTx47WQ9j">
+<span class="ds-alert-title" data-page-node-id="q0RvQA6uFcR1IqMPyipUqf">系统维护公告</span>
+<span class="ds-alert-body" data-page-node-id="sXEhFun9jLIhpl5Pll4A76">AtomGit 将于本周五 22:00 进行例行更新维护，预计耗时 30 分钟。期间 CI/CD 服务可能会出现短暂中断，请提前安排任务。</span>
+</div>
+<button class="ds-alert-close" data-page-node-id="C8RxOd86ZwwE4GWvqiIuxW"><span class="material-icons-round" style="font-size: 18px;" data-page-node-id="7klWJbk5YLtQH1FCq1Jqj4">close</span></button>
 </div>
 </div>
-<section>
-<div class="flex items-center gap-4 mb-8">
-<div class="p-2.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700">
-<span class="material-icons-round text-primary text-2xl block">groups</span>
+<!-- ===================== 席位使用情况 ===================== -->
+<section data-page-node-id="lhqcQkylU3BvoOcKonCZ3s">
+<div class="ds-section mb-6" data-page-node-id="0xwf5Ncpf72bPZxIgGwltY">
+<div class="ds-section-icon" data-page-node-id="XCboe6abJYix9qbavCO1Fs">
+<span class="material-icons-round text-primary" data-page-node-id="lzlFdKGykOIzXtp4mD05Cp">groups</span>
 </div>
-<h1 class="text-2xl font-bold text-slate-900 dark:text-white">席位使用情况</h1>
-<span class="bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 text-xs px-4 py-1.5 rounded-full border border-blue-200 dark:border-blue-800 flex items-center gap-1 font-medium ml-2">
-<span class="material-icons-round text-sm">auto_awesome</span> 智能分析
-            </span>
-<div class="flex-1 border-b border-dashed border-slate-300 dark:border-slate-700 mx-4 mt-2"></div>
-<button class="text-sm text-primary hover:underline font-medium">管理席位</button>
+<h1 class="ds-section-title" data-page-node-id="pWHndXlZlC1vHnuGw6xMph">席位使用情况</h1>
+<span class="ds-badge ds-badge-primary" style="height: 24px;" data-page-node-id="DvVkPsWzsGDX5ZM6cAOKib">
+<span class="material-icons-round" style="font-size: 14px;" data-page-node-id="ztFbVbYozGdjnpOMm7jerd">auto_awesome</span> 智能分析
+        </span>
+<div class="ds-section-divider mx-2" data-page-node-id="BqHECG4F6CLVpBX0DWBINz"></div>
+<button class="ds-link" style="font-size: var(--ds-text-base);" data-page-node-id="hIROxKADV9bvROAX2Xg7dc">管理席位</button>
 </div>
-<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-10 shadow-sm border border-border-light dark:border-border-dark">
-<div class="grid grid-cols-12 gap-16 items-center">
-<div class="col-span-3">
-<div class="flex items-center justify-between mb-4">
-<div class="text-slate-500 dark:text-slate-400 font-medium text-base">已占用席位</div>
-<div class="text-xs font-bold px-2 py-1 bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300 rounded uppercase tracking-wider">OK</div>
+<div class="ds-card p-8" data-page-node-id="RNMWqr68uHxJ7ScmvLoS1N">
+<div class="grid grid-cols-12 gap-12 items-center" data-page-node-id="O1i0tfjnGexpHbs4oPRx3R">
+<div class="col-span-3" data-page-node-id="cY828ObACtbjMOAzXGSKFe">
+<div class="flex items-center justify-between mb-3" data-page-node-id="RI44wC8IoCNTr9YFbYHXXm">
+<div class="text-fg-2 font-medium" data-page-node-id="5HsiYs9hpdc5uob9BWLelQ">已占用席位</div>
+<span class="ds-badge ds-badge-success uppercase tracking-wider font-bold" data-page-node-id="3zzmfoJ8iBexibW3wdClFF">OK</span>
 </div>
-<div class="flex items-baseline gap-3 mb-6">
-<span class="text-6xl font-bold text-slate-900 dark:text-white tracking-tight">428</span>
-<span class="text-2xl text-slate-400 font-medium">/ 500</span>
+<div class="flex items-baseline gap-2 mb-5" data-page-node-id="vWX9x7teo1d0PgxTHpuxvm">
+<span class="ds-num ds-stat-value" style="font-size: var(--ds-text-6xl); line-height: 1;" data-page-node-id="rsCB93hCnM2j4gXKfGDNla">428</span>
+<span class="text-fg-3 font-medium" style="font-size: var(--ds-text-2xl);" data-page-node-id="gRUpoghHR05Wyzf4KhNFaK">/ 500</span>
 </div>
-<div class="h-4 w-full bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden mb-5">
-<div class="h-full bg-primary w-[85.6%] rounded-full shadow-[0_0_15px_rgba(59,130,246,0.5)]"></div>
+<div class="ds-progress h-2.5 mb-4" data-page-node-id="LjRQuoCi1916pB43DFQk7J">
+<div class="ds-progress-bar" style="width: 85.6%;" data-page-node-id="itCtuDJWVM52jBwSiYivVh"></div>
 </div>
-<p class="text-base font-medium text-slate-700 dark:text-slate-300">
-                        使用率 <span class="text-primary font-bold">85.6%</span>
-<span class="mx-3 text-slate-300 dark:text-slate-600">|</span>
-<span class="text-slate-500 dark:text-slate-400 font-normal">剩余 <span class="font-bold text-slate-900 dark:text-white">72</span> 个可用</span>
-</p>
+<p class="text-fg-2" style="font-size: var(--ds-text-base);" data-page-node-id="BQHKABysEciggYX6WWpRcL">
+                        使用率 <span class="ds-num font-bold text-primary" data-page-node-id="WgBeHl5AQdE1rPqjEPuhhn">85.6%</span>
+<span class="mx-2 text-fg-3" data-page-node-id="YaHCFxuWlwJxDxEnRKfLlM">·</span>
+                        剩余 <span class="ds-num font-bold text-fg" data-page-node-id="SFYJyyAbgOFqEHrFvPbkJN">72</span> 个可用
+                    </p>
 </div>
-<div class="col-span-9 grid grid-cols-3 gap-10 border-l border-border-light dark:border-border-dark pl-16">
-<div class="bg-slate-50 dark:bg-slate-800/50 p-7 rounded-xl border border-slate-100 dark:border-slate-700/50">
-<div class="flex items-center gap-2 mb-3">
-<span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
-<div class="text-slate-500 dark:text-slate-400 text-sm font-semibold uppercase tracking-wider">企业成员</div>
+<div class="col-span-9 grid grid-cols-3 gap-6 border-l border-border pl-12" data-page-node-id="mvTAMv4vIYOoGoomWMxg8h">
+<div class="bg-surface-2 rounded-lg p-6 border border-border" data-page-node-id="91lKdhAw8CF21jF7kfhAcb">
+<div class="flex items-center gap-2 mb-3" data-page-node-id="p8x5CbxvXwFc2q67lt3Vi0">
+<span class="ds-dot" style="background: var(--ds-info);" data-page-node-id="Am3DHtx3FZAGA7gbycHbjY"></span>
+<div class="ds-stat-label" data-page-node-id="oOEABTriTebFCNu7VyjEfy">企业成员</div>
 </div>
-<div class="text-5xl font-bold text-slate-900 dark:text-white mb-2">380</div>
-<div class="text-sm text-slate-400">核心开发团队人员</div>
+<div class="ds-num ds-stat-value mb-1" style="font-size: var(--ds-text-5xl); line-height: 1.1;" data-page-node-id="QageBTEFqI0SlTTKl1Taa3">380</div>
+<div class="text-fg-3" style="font-size: var(--ds-text-sm);" data-page-node-id="Z6BywQiTGoZrmKoeEHmmRJ">核心开发团队人员</div>
 </div>
-<div class="bg-slate-50 dark:bg-slate-800/50 p-7 rounded-xl border border-slate-100 dark:border-slate-700/50">
-<div class="flex items-center gap-2 mb-3">
-<span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
-<div class="text-slate-500 dark:text-slate-400 text-sm font-semibold uppercase tracking-wider">外部协作者</div>
+<div class="bg-surface-2 rounded-lg p-6 border border-border" data-page-node-id="zeTIpHmdcD6b4GJkG7KiRV">
+<div class="flex items-center gap-2 mb-3" data-page-node-id="BGnyuLwyd9MvQzM3bG82kV">
+<span class="ds-dot" style="background: var(--ds-primary);" data-page-node-id="nBi5Co9UFpVsxzfZjhdEt0"></span>
+<div class="ds-stat-label" data-page-node-id="BRHSoDiT7PF4IyGDUspzOf">外部协作者</div>
 </div>
-<div class="text-5xl font-bold text-slate-900 dark:text-white mb-2">48</div>
-<div class="text-sm text-slate-400">外包及合作伙伴账户</div>
+<div class="ds-num ds-stat-value mb-1" style="font-size: var(--ds-text-5xl); line-height: 1.1;" data-page-node-id="ZPaMbT0JuQDgo4EpyhnOR9">48</div>
+<div class="text-fg-3" style="font-size: var(--ds-text-sm);" data-page-node-id="obmMRuYVD8GLXgDa6f8r5G">外包及合作伙伴账户</div>
 </div>
-<div class="bg-slate-50 dark:bg-slate-800/50 p-7 rounded-xl border border-slate-100 dark:border-slate-700/50">
-<div class="flex items-center gap-2 mb-3">
-<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-<div class="text-slate-500 dark:text-slate-400 text-sm font-semibold uppercase tracking-wider">待处理邀请</div>
+<div class="bg-surface-2 rounded-lg p-6 border border-border" data-page-node-id="TkTNsDiw5UnPUUjQ3szlhn">
+<div class="flex items-center gap-2 mb-3" data-page-node-id="zYI3H9t34ZR8UDLGxdGM43">
+<span class="ds-dot" style="background: var(--ds-warning);" data-page-node-id="jReLibWC3M69oOTKO7s8kI"></span>
+<div class="ds-stat-label" data-page-node-id="t35BA8cEpDHkgMZmVtSQxG">待处理邀请</div>
 </div>
-<div class="text-5xl font-bold text-slate-900 dark:text-white mb-2">12</div>
-<div class="text-sm text-slate-400">等待加入确认的用户</div>
+<div class="ds-num ds-stat-value mb-1" style="font-size: var(--ds-text-5xl); line-height: 1.1;" data-page-node-id="7ayuVXTo9BKXOoBjedX5jC">12</div>
+<div class="text-fg-3" style="font-size: var(--ds-text-sm);" data-page-node-id="TIzDIdy4nx4eKqTWVOqLc9">等待加入确认的用户</div>
 </div>
 </div>
 </div>
 </div>
 </section>
-<section>
-<div class="flex items-center justify-between mb-8">
-<div class="flex items-center gap-4">
-<div class="p-2.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700">
-<span class="material-icons-round text-green-500 text-2xl block">trending_up</span>
+<!-- ===================== 研发效能指标 ===================== -->
+<section data-page-node-id="PKKDNelByEIVG1XVnFjcIP">
+<div class="flex items-center justify-between mb-6" data-page-node-id="YFcbhXwGwUMiOjokHsqQ9y">
+<div class="ds-section" data-page-node-id="UEF7zUQ5De2GsgN2feVsEY">
+<div class="ds-section-icon" data-page-node-id="veOZYn6lj0wQlTF3txFtfw">
+<span class="material-icons-round text-success" data-page-node-id="fDLxOnZ6UIJpUnimJEnvbe">trending_up</span>
 </div>
-<h2 class="text-2xl font-bold text-slate-900 dark:text-white">研发效能指标（近 14 天）</h2>
+<h2 class="ds-section-title" data-page-node-id="zsj5eFZMF4aG12pCYECSJv">研发效能指标（近 14 天）</h2>
 </div>
-<div class="flex items-center gap-5 text-sm bg-white dark:bg-slate-800 px-5 py-3 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm">
-<span class="text-slate-500 dark:text-slate-400 font-medium">统计范围:</span>
-<span class="font-bold text-slate-700 dark:text-slate-200">2023-10-25 ~ 2023-11-08</span>
-<span class="w-px h-5 bg-slate-300 dark:bg-slate-600 mx-1"></span>
-<button class="text-primary hover:text-primary-dark font-semibold flex items-center gap-1.5">
-                    自定义 <span class="material-icons-round text-sm">calendar_today</span>
+<div class="ds-card flex items-center gap-4 px-4 py-2.5" style="font-size: var(--ds-text-base);" data-page-node-id="UHSCZi2SAlrlJCEUFTUKI3">
+<span class="text-fg-3" data-page-node-id="UjWMGoMVARPbcAL7yu3vFw">统计范围</span>
+<span class="ds-num font-semibold text-fg" data-page-node-id="YJNLOJFH5mXOGgYPD5qGld">2023-10-25 ~ 2023-11-08</span>
+<span class="w-px h-4 bg-border" data-page-node-id="7UOtDcVbTiCr0mMaBjL9IC"></span>
+<button class="ds-link flex items-center gap-1" data-page-node-id="gApJs9XDwrbTRgFbIW2IC6">
+                    自定义 <span class="material-icons-round" style="font-size: 16px;" data-page-node-id="5UxqeFCBdRksaijDN0Q5QK">calendar_today</span>
 </button>
 </div>
 </div>
-<div class="grid grid-cols-4 gap-8">
-<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-8 shadow-sm border border-border-light dark:border-border-dark hover:shadow-xl hover:-translate-y-1 transition duration-300 group">
-<div class="flex justify-between items-start mb-8">
-<div class="flex flex-col">
-<div class="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wide">代码提交量</div>
-<div class="text-5xl font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">12,840</div>
+<div class="grid grid-cols-4 gap-6" data-page-node-id="2U3PUSoNw3IMP1YnzQ2I3t">
+<!-- 代码提交量 -->
+<div class="ds-card ds-card-hover p-6 group" data-page-node-id="hpBzkrjAgR0hqOA6WevHT4">
+<div class="flex justify-between items-start mb-6" data-page-node-id="thqNTA8Qx5aU07S6KOKfEB">
+<div data-page-node-id="azUOCRGhVDQoG3wq5rFleS">
+<div class="ds-stat-label mb-2" data-page-node-id="8vdvOCn9LWfdOqK7jpjMXj">代码提交量</div>
+<div class="ds-num ds-stat-value group-hover:text-primary transition-colors" style="font-size: var(--ds-text-5xl); line-height: 1.1;" data-page-node-id="j6bHBMaFscsIrZoSUGBYBy">12,840</div>
 </div>
-<div class="bg-blue-50 dark:bg-blue-900/30 p-3 rounded-lg">
-<svg class="w-24 h-12 text-blue-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 100 40">
-<path d="M0 30 L10 28 L20 32 L30 15 L40 20 L50 10 L60 18 L70 12 L80 16 L90 25 L100 20"></path>
+<div class="rounded-lg p-2" style="background: var(--ds-info-bg);" data-page-node-id="b3R8pHsNAqKNBiVTCJ1fFx">
+<svg class="w-20 h-10" fill="none" stroke="var(--ds-info)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 100 40" data-page-node-id="XQ8ZMng3t2YNDJ5iKGXVCT">
+<path d="M0 30 L10 28 L20 32 L30 15 L40 20 L50 10 L60 18 L70 12 L80 16 L90 25 L100 20" data-page-node-id="0ufmRJc1PNaFvBJ6E3hOWs"></path>
 </svg>
 </div>
 </div>
-<div class="flex justify-between text-sm pt-6 border-t border-border-light dark:border-border-dark">
-<div>
-<span class="text-slate-400 block mb-1.5 text-xs font-bold uppercase tracking-widest">提交人数</span>
-<span class="font-bold text-slate-700 dark:text-slate-200 text-xl">312</span>
+<div class="flex justify-between pt-4 border-t border-border" data-page-node-id="tcDKt97wKvJ0SdAZt1pwxn">
+<div data-page-node-id="snrYrc9sIqqGkPIX2VKoNq">
+<span class="ds-stat-label block mb-1" data-page-node-id="vubguvQMdIQcNvM46J0FPD">提交人数</span>
+<span class="ds-num font-bold text-fg" style="font-size: var(--ds-text-xl);" data-page-node-id="EqM5lC2S86VWSSFk1VDne1">312</span>
 </div>
-<div class="text-right">
-<span class="text-slate-400 block mb-1.5 text-xs font-bold uppercase tracking-widest">人均提交</span>
-<span class="font-bold text-slate-700 dark:text-slate-200 text-xl">41.2</span>
+<div class="text-right" data-page-node-id="2VQHHiIe0HLqDOKNL6Tcp7">
+<span class="ds-stat-label block mb-1" data-page-node-id="dsDeSkdkWxspt0yEZe0ues">人均提交</span>
+<span class="ds-num font-bold text-fg" style="font-size: var(--ds-text-xl);" data-page-node-id="HsuPmg7zyTv0z1BAT4c8Eo">41.2</span>
 </div>
 </div>
 </div>
-<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-8 shadow-sm border border-border-light dark:border-border-dark hover:shadow-xl hover:-translate-y-1 transition duration-300 group">
-<div class="flex justify-between items-start mb-8">
-<div class="flex flex-col">
-<div class="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wide">新增 Issue</div>
-<div class="text-5xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-500 transition-colors">856</div>
+<!-- 新增 Issue -->
+<div class="ds-card ds-card-hover p-6 group" data-page-node-id="rrhQ972nu397ZaFK4Tebop">
+<div class="flex justify-between items-start mb-6" data-page-node-id="eUrwCaUlb0QeFOVgZ905yD">
+<div data-page-node-id="E0FCp8LHZ0UbhnyciSefbx">
+<div class="ds-stat-label mb-2" data-page-node-id="o6OF2d4B4LGz2h4ltVYChb">新增 Issue</div>
+<div class="ds-num ds-stat-value group-hover:text-primary transition-colors" style="font-size: var(--ds-text-5xl); line-height: 1.1;" data-page-node-id="VSOUjcPz9SOpAGKEU6X94p">856</div>
 </div>
-<div class="bg-indigo-50 dark:bg-indigo-900/30 p-3 rounded-lg">
-<svg class="w-24 h-12 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 100 40">
-<path d="M0 20 L15 22 L30 18 L45 25 L60 10 L75 15 L90 8 L100 12"></path>
+<div class="rounded-lg p-2" style="background: var(--ds-primary-soft);" data-page-node-id="yUIOQzA6sEMCkje9HDTaYt">
+<svg class="w-20 h-10" fill="none" stroke="var(--ds-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 100 40" data-page-node-id="19FWUJPQCbeecP9MzYRSzU">
+<path d="M0 20 L15 22 L30 18 L45 25 L60 10 L75 15 L90 8 L100 12" data-page-node-id="uPcDeIg7GbzxRP5alKroyF"></path>
 </svg>
 </div>
 </div>
-<div class="flex justify-between text-sm pt-6 border-t border-border-light dark:border-border-dark">
-<div>
-<span class="text-slate-400 block mb-1.5 text-xs font-bold uppercase tracking-widest">已关闭</span>
-<span class="font-bold text-slate-700 dark:text-slate-200 text-xl">642</span>
+<div class="flex justify-between pt-4 border-t border-border" data-page-node-id="XaaZsBx2FkLmScZIFs00Bl">
+<div data-page-node-id="tUhLkypzGlLNwIQbMVNH6n">
+<span class="ds-stat-label block mb-1" data-page-node-id="pVvf1fH6UwoGXSzma7H7Q5">已关闭</span>
+<span class="ds-num font-bold text-fg" style="font-size: var(--ds-text-xl);" data-page-node-id="Y3O0sAfd1dlaExE8p1mJxx">642</span>
 </div>
-<div class="text-right">
-<span class="text-slate-400 block mb-1.5 text-xs font-bold uppercase tracking-widest">活跃负责</span>
-<span class="font-bold text-slate-700 dark:text-slate-200 text-xl">128</span>
+<div class="text-right" data-page-node-id="vhc9vIcCFhuJReLl7KjZQ0">
+<span class="ds-stat-label block mb-1" data-page-node-id="h6f8QgXd9GAQV95ZuHAaes">活跃负责</span>
+<span class="ds-num font-bold text-fg" style="font-size: var(--ds-text-xl);" data-page-node-id="8T3Qb60BnRTpOKayS9iTDj">128</span>
 </div>
 </div>
 </div>
-<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-8 shadow-sm border border-border-light dark:border-border-dark hover:shadow-xl hover:-translate-y-1 transition duration-300 group">
-<div class="flex justify-between items-start mb-8">
-<div class="flex flex-col">
-<div class="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wide">合并请求 (MR)</div>
-<div class="text-5xl font-bold text-slate-900 dark:text-white group-hover:text-emerald-500 transition-colors">425</div>
+<!-- 合并请求 -->
+<div class="ds-card ds-card-hover p-6 group" data-page-node-id="CfR5PqIAfLjrNbnFZfigyL">
+<div class="flex justify-between items-start mb-6" data-page-node-id="qP4Zo2r53Cyg9DMegRHCa6">
+<div data-page-node-id="SktIlqmGD2e01WL0HP2j31">
+<div class="ds-stat-label mb-2" data-page-node-id="FPEjYRFrLwyUSFcqVBfnnC">合并请求 (MR)</div>
+<div class="ds-num ds-stat-value group-hover:text-primary transition-colors" style="font-size: var(--ds-text-5xl); line-height: 1.1;" data-page-node-id="Eff4VDSuKdSjzsGePL6AlN">425</div>
 </div>
-<div class="bg-emerald-50 dark:bg-emerald-900/30 p-3 rounded-lg">
-<svg class="w-24 h-12 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 100 40">
-<path d="M0 35 L20 30 L40 25 L60 10 L80 15 L100 5"></path>
+<div class="rounded-lg p-2" style="background: var(--ds-success-bg);" data-page-node-id="nUNNbi4M6KUZFoilefPs9L">
+<svg class="w-20 h-10" fill="none" stroke="var(--ds-success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 100 40" data-page-node-id="nAR98RqtGuCj8flP4qmZUZ">
+<path d="M0 35 L20 30 L40 25 L60 10 L80 15 L100 5" data-page-node-id="uOdiFZUtABLCaD8ajq0Tuk"></path>
 </svg>
 </div>
 </div>
-<div class="flex justify-between text-sm pt-6 border-t border-border-light dark:border-border-dark">
-<div>
-<span class="text-slate-400 block mb-1.5 text-xs font-bold uppercase tracking-widest">已合并</span>
-<span class="font-bold text-emerald-600 dark:text-emerald-400 text-xl">380</span>
+<div class="flex justify-between pt-4 border-t border-border" data-page-node-id="jrfst0tHpGg53Y56tHkhBH">
+<div data-page-node-id="kbAMsntTb41DGFI8CxkCLU">
+<span class="ds-stat-label block mb-1" data-page-node-id="tFZ91bmORvBR2RcxjOXDmN">已合并</span>
+<span class="ds-num font-bold text-success" style="font-size: var(--ds-text-xl);" data-page-node-id="ze0bTJUXwZqcjKYPNilM2V">380</span>
 </div>
-<div class="text-right">
-<span class="text-slate-400 block mb-1.5 text-xs font-bold uppercase tracking-widest">创建者</span>
-<span class="font-bold text-slate-700 dark:text-slate-200 text-xl">94</span>
+<div class="text-right" data-page-node-id="QRLv4qBg1x3MANMHRWQjxv">
+<span class="ds-stat-label block mb-1" data-page-node-id="GEAzA67cxgqLJn2T6oFDNL">创建者</span>
+<span class="ds-num font-bold text-fg" style="font-size: var(--ds-text-xl);" data-page-node-id="THH2aUjzaI4zvmFua6mpDh">94</span>
 </div>
 </div>
 </div>
-<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-8 shadow-sm border border-border-light dark:border-border-dark hover:shadow-xl hover:-translate-y-1 transition duration-300 group">
-<div class="flex justify-between items-start mb-8">
-<div class="flex flex-col">
-<div class="text-sm font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wide">PR 评审 (CR)</div>
-<div class="text-5xl font-bold text-slate-900 dark:text-white group-hover:text-orange-500 transition-colors">1,120</div>
+<!-- PR 评审 -->
+<div class="ds-card ds-card-hover p-6 group" data-page-node-id="hnGdIdGtO4S9RNLQ6uFVdd">
+<div class="flex justify-between items-start mb-6" data-page-node-id="U4xA2izPppPiV0stxvO6Wu">
+<div data-page-node-id="e5SussaabyOuebehYXEQ79">
+<div class="ds-stat-label mb-2" data-page-node-id="HmooKkWOdmF7DkEnmIrayb">PR 评审 (CR)</div>
+<div class="ds-num ds-stat-value group-hover:text-primary transition-colors" style="font-size: var(--ds-text-5xl); line-height: 1.1;" data-page-node-id="iILf1dKz8u8rotDjAivHof">1,120</div>
 </div>
-<div class="bg-orange-50 dark:bg-orange-900/30 p-3 rounded-lg">
-<svg class="w-24 h-12 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 100 40">
-<path d="M0 25 L20 20 L40 28 L60 15 L80 10 L100 18"></path>
+<div class="rounded-lg p-2" style="background: var(--ds-warning-bg);" data-page-node-id="QqS0hFsLsSFCO3HHulGI49">
+<svg class="w-20 h-10" fill="none" stroke="var(--ds-warning)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 100 40" data-page-node-id="9ZSdAuG3Fv1eVgcM4sE5Rm">
+<path d="M0 25 L20 20 L40 28 L60 15 L80 10 L100 18" data-page-node-id="xxMUIZnlIrKvsUaebywZwK"></path>
 </svg>
 </div>
 </div>
-<div class="flex justify-between text-sm pt-6 border-t border-border-light dark:border-border-dark">
-<div>
-<span class="text-slate-400 block mb-1.5 text-xs font-bold uppercase tracking-widest">评审人数</span>
-<span class="font-bold text-slate-700 dark:text-slate-200 text-xl">245</span>
+<div class="flex justify-between pt-4 border-t border-border" data-page-node-id="WjGSrdfSskEjRNvsQAUlX6">
+<div data-page-node-id="3EH65HC6pJO1MxyCb8ZfmN">
+<span class="ds-stat-label block mb-1" data-page-node-id="TBMmFfoZezocipgSC1eEec">评审人数</span>
+<span class="ds-num font-bold text-fg" style="font-size: var(--ds-text-xl);" data-page-node-id="OMViWRrxn0JU2mE25RNysx">245</span>
 </div>
-<div class="text-right">
-<span class="text-slate-400 block mb-1.5 text-xs font-bold uppercase tracking-widest">覆盖率</span>
-<span class="font-bold text-orange-500 text-xl">92%</span>
+<div class="text-right" data-page-node-id="s8RBGkXVwfRUE52hqeTedD">
+<span class="ds-stat-label block mb-1" data-page-node-id="DvUsQzQ08vl2zaiE4GCRhY">覆盖率</span>
+<span class="ds-num font-bold text-warning" style="font-size: var(--ds-text-xl);" data-page-node-id="yY4GkXZHoTjW1kdEe0STRy">92%</span>
 </div>
 </div>
 </div>
 </div>
 </section>
-<section class="pb-16">
-<div class="flex items-center gap-4 mb-8">
-<div class="p-2.5 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700">
-<span class="material-icons-round text-slate-600 dark:text-slate-300 text-2xl block">dns</span>
+<!-- ===================== 资源与基础设施 ===================== -->
+<section class="pb-12" data-page-node-id="BraKPkkEvYrOmCkMtGbG2m">
+<div class="ds-section mb-6" data-page-node-id="zHWrewOj1Qnyoj7IkHo7ni">
+<div class="ds-section-icon" data-page-node-id="Xqec7oNJI8PVyzNv9JRpGm">
+<span class="material-icons-round text-fg-2" data-page-node-id="oHr3FMAM0yRKoIwWyD3qwJ">dns</span>
 </div>
-<h2 class="text-2xl font-bold text-slate-900 dark:text-white">资源与基础设施</h2>
+<h2 class="ds-section-title" data-page-node-id="Z58GsKXiGRV2FcCfP6MApX">资源与基础设施</h2>
 </div>
-<div class="grid grid-cols-12 gap-10">
-<div class="col-span-4 space-y-8">
-<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-8 shadow-sm border border-border-light dark:border-border-dark flex justify-between items-end h-48">
-<div class="flex flex-col justify-between h-full">
-<div class="flex items-center gap-2.5 text-lg font-bold text-slate-600 dark:text-slate-300">
-<span class="material-icons-round text-xl">storage</span> 存储使用量
-                        </div>
-<div>
-<div class="flex items-baseline gap-2">
-<span class="text-6xl font-bold text-slate-900 dark:text-white tracking-tight">1.2</span>
-<span class="text-2xl font-bold text-slate-500">TB</span>
+<div class="grid grid-cols-12 gap-6" data-page-node-id="waIZGAuy3NQeh3rd8cpyhl">
+<div class="col-span-4 space-y-6" data-page-node-id="NgETVfSP8lkvYGsO7MIfQo">
+<div class="ds-card p-6 flex justify-between items-end h-44" data-page-node-id="SIjioG3sUVdG6qzz52jF4K">
+<div class="flex flex-col justify-between h-full" data-page-node-id="tMpTjauy6p8TTffisr0RzB">
+<div class="flex items-center gap-2 font-semibold text-fg-2" style="font-size: var(--ds-text-lg);" data-page-node-id="vcVUqDG6UJmyjMKxcxIoCw">
+<span class="material-icons-round" style="font-size: 20px;" data-page-node-id="TIsCUqi6MBeCCRZ0E1CW2E">storage</span> 存储使用量
+                            </div>
+<div data-page-node-id="u0pgluVJYCdyaNWN4hYDHz">
+<div class="flex items-baseline gap-1.5" data-page-node-id="fWKJqiWDDh2AAwC419HPXL">
+<span class="ds-num ds-stat-value" style="font-size: var(--ds-text-6xl); line-height: 1;" data-page-node-id="0eBFG9933boBzOFCX9E8Mx">1.2</span>
+<span class="font-bold text-fg-3" style="font-size: var(--ds-text-xl);" data-page-node-id="1toD1C6rWqxuUbMRR40HRI">TB</span>
 </div>
-<div class="flex items-center gap-2 mt-3 text-sm">
-<span class="bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-400 px-2 py-1 rounded text-xs font-bold">+4.2%</span>
-<span class="text-slate-400 font-medium">周环比增长</span>
+<div class="flex items-center gap-2 mt-2.5" style="font-size: var(--ds-text-sm);" data-page-node-id="hA9CFgKEqCMWMUgMGDztSg">
+<span class="ds-badge ds-badge-success ds-num font-bold" data-page-node-id="CzqQT6MwD2iHSZ3ec03YRV">+4.2%</span>
+<span class="text-fg-3" data-page-node-id="Zi7WfRzlwjaSkiCOH5yj6Z">周环比增长</span>
 </div>
 </div>
 </div>
-<div class="w-40 mb-2">
-<svg class="w-full h-16 text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 100 40">
-<path d="M0 35 Q 50 30 100 20"></path>
+<div class="w-36 mb-1" data-page-node-id="batkmWN49KymZCPCXDaCtX">
+<svg class="w-full h-14" fill="none" stroke="var(--ds-border-strong)" stroke-width="2" stroke-linecap="round" viewBox="0 0 100 40" data-page-node-id="eJMPbJ97mVQ39T41nGxGrn">
+<path d="M0 35 Q 50 30 100 20" data-page-node-id="tALTbVn7zbZzGnHFvdGNvH"></path>
 </svg>
 </div>
 </div>
-<div class="bg-surface-light dark:bg-surface-dark rounded-xl p-8 shadow-sm border border-border-light dark:border-border-dark flex justify-between items-end h-48">
-<div class="flex flex-col justify-between h-full">
-<div class="flex items-center gap-2.5 text-lg font-bold text-slate-600 dark:text-slate-300">
-<span class="material-icons-round text-xl">code</span> 项目总数
-                        </div>
-<div>
-<div class="text-6xl font-bold text-slate-900 dark:text-white tracking-tight">3,420</div>
-<div class="flex items-center gap-2 mt-3 text-sm">
-<span class="text-slate-400 font-medium">本周新增:</span>
-<span class="font-bold text-slate-700 dark:text-slate-200">12 个活跃项目</span>
+<div class="ds-card p-6 flex justify-between items-end h-44" data-page-node-id="srcI5Ylk8qnbMH5Y3tMHO6">
+<div class="flex flex-col justify-between h-full" data-page-node-id="lkuQX9DbtRbt0Whchrtkzo">
+<div class="flex items-center gap-2 font-semibold text-fg-2" style="font-size: var(--ds-text-lg);" data-page-node-id="riP14OfqIRDXue3TXjKyvZ">
+<span class="material-icons-round" style="font-size: 20px;" data-page-node-id="hhH1MSq6ossStu4azv1slH">code</span> 项目总数
+                            </div>
+<div data-page-node-id="BriKO92RHgBgSAUtmf5RLG">
+<div class="ds-num ds-stat-value" style="font-size: var(--ds-text-6xl); line-height: 1;" data-page-node-id="b8l3vmmM39zVlYDiuKo2q3">3,420</div>
+<div class="flex items-center gap-2 mt-2.5" style="font-size: var(--ds-text-sm);" data-page-node-id="J1BYNosD3649dwXTR4qlCy">
+<span class="text-fg-3" data-page-node-id="mFSlRYrsyCEWnHgDYadGJT">本周新增</span>
+<span class="font-semibold text-fg" data-page-node-id="KkyGohNrjqWdWX0cn1mb4j">12 个活跃项目</span>
 </div>
 </div>
 </div>
-<div class="w-40 mb-2">
-<svg class="w-full h-16 text-slate-300 dark:text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 100 40">
-<path d="M0 35 Q 30 35 100 25"></path>
+<div class="w-36 mb-1" data-page-node-id="5ed4G9RfLmNA3GI1GZwIfb">
+<svg class="w-full h-14" fill="none" stroke="var(--ds-border-strong)" stroke-width="2" stroke-linecap="round" viewBox="0 0 100 40" data-page-node-id="MKmrvO71RrZceqzJEdqMz1">
+<path d="M0 35 Q 30 35 100 25" data-page-node-id="O0TC8SYVGlBIy8gqyH87qF"></path>
 </svg>
 </div>
 </div>
 </div>
-<div class="col-span-8 bg-surface-light dark:bg-surface-dark rounded-xl p-10 shadow-sm border border-border-light dark:border-border-dark relative flex flex-col justify-between min-h-[420px]">
-<div class="flex flex-row items-start justify-between mb-12">
-<div class="flex items-center gap-4">
-<div class="bg-primary/10 p-3 rounded-xl">
-<span class="material-symbols-outlined text-primary text-3xl block">play_circle</span>
+<div class="col-span-8 ds-card p-8 flex flex-col justify-between min-h-[400px]" data-page-node-id="OlQc5yWuekcOM9WoaHcKGQ">
+<div class="flex items-start justify-between mb-10" data-page-node-id="5Bykp2mCxYuQ3E1vFSh60D">
+<div class="flex items-center gap-3.5" data-page-node-id="pKU88H86QxoXD1lBXG9hjb">
+<div class="rounded-lg p-2.5" style="background: var(--ds-primary-soft);" data-page-node-id="DsqdoBBMCqFeuigmtYnWCm">
+<span class="material-symbols-outlined text-primary block" style="font-size: 28px;" data-page-node-id="SbzJ5an9tjzk7tfXVLiWUz">play_circle</span>
 </div>
-<div>
-<h3 class="text-2xl font-bold text-slate-900 dark:text-white">CI 构建洞察</h3>
-<p class="text-base text-slate-500 dark:text-slate-400">基于最近 14 天全量数据分析报告</p>
-</div>
-</div>
-<div class="flex gap-16">
-<div class="text-right">
-<div class="text-sm font-bold text-slate-400 mb-2 uppercase tracking-widest">总运行次数</div>
-<div class="text-4xl font-bold text-slate-900 dark:text-white">24,580</div>
-</div>
-<div class="text-right">
-<div class="text-sm font-bold text-slate-400 mb-2 uppercase tracking-widest">构建失败率</div>
-<div class="text-4xl font-bold text-red-500">3.2%</div>
+<div data-page-node-id="2vXnsLBSlJjmTD1WK0BteT">
+<h3 class="font-bold text-fg" style="font-size: var(--ds-text-2xl);" data-page-node-id="Gijwj0s0MYDJDaIKtPk4Ph">CI 构建洞察</h3>
+<p class="text-fg-3" style="font-size: var(--ds-text-base);" data-page-node-id="SiBZTHYSYMNOStMUVDDwXL">基于最近 14 天全量数据分析报告</p>
 </div>
 </div>
+<div class="flex gap-12" data-page-node-id="y1aRBVL78BOHNRfeIDNht5">
+<div class="text-right" data-page-node-id="OQvyRgBT076ZLm9gv3bxdY">
+<div class="ds-stat-label mb-1.5" data-page-node-id="uZO8sYNtzzPl1pN4orRVN3">总运行次数</div>
+<div class="ds-num ds-stat-value" style="font-size: var(--ds-text-4xl); line-height: 1.1;" data-page-node-id="zJbnF6TfH1ULnYt4PFCXpv">24,580</div>
 </div>
-<div class="grid grid-cols-2 gap-20 items-end">
-<div class="grid grid-cols-3 gap-12 w-full">
-<div>
-<div class="flex items-center gap-1.5 text-sm font-bold text-slate-500 dark:text-slate-400 mb-3">
-<span class="material-icons-round text-base">schedule</span> 平均耗时
-                            </div>
-<div class="text-3xl font-bold text-slate-800 dark:text-slate-100">4m 12s</div>
-<div class="w-full h-2 bg-slate-100 dark:bg-slate-700 mt-4 rounded-full overflow-hidden">
-<div class="h-full bg-primary w-2/3 rounded-full"></div>
+<div class="text-right" data-page-node-id="LnqPyLoXDJseohHGAR5GBV">
+<div class="ds-stat-label mb-1.5" data-page-node-id="jkjroB0y81aFgoWO08I1vs">构建失败率</div>
+<div class="ds-num font-bold text-danger" style="font-size: var(--ds-text-4xl); line-height: 1.1;" data-page-node-id="AIKF0LxRtS1eeC8zqQuj63">3.2%</div>
 </div>
 </div>
-<div>
-<div class="flex items-center gap-1.5 text-sm font-bold text-slate-500 dark:text-slate-400 mb-3">
-<span class="material-icons-round text-base">hourglass_empty</span> 平均排队
-                            </div>
-<div class="text-3xl font-bold text-slate-800 dark:text-slate-100">18s</div>
-<div class="w-full h-2 bg-slate-100 dark:bg-slate-700 mt-4 rounded-full overflow-hidden">
-<div class="h-full bg-emerald-400 w-1/4 rounded-full"></div>
+</div>
+<div class="grid grid-cols-2 gap-16 items-end" data-page-node-id="1w88t7LHkk30WtPSBoTHlL">
+<div class="grid grid-cols-3 gap-10" data-page-node-id="ZKarKYwLe47TOwpkeN1alU">
+<div data-page-node-id="QiX5O9HIV98koeQXhKl5jL">
+<div class="flex items-center gap-1.5 font-semibold text-fg-2 mb-2.5" style="font-size: var(--ds-text-sm);" data-page-node-id="rzBX8sZ6SVs7aLuhAGebnq">
+<span class="material-icons-round" style="font-size: 16px;" data-page-node-id="vxlfDnMCuK0KuiiQQiYS6f">schedule</span> 平均耗时
+                                </div>
+<div class="ds-num ds-stat-value" style="font-size: var(--ds-text-3xl);" data-page-node-id="sCGvDQe5mMQ3QnWA2fnGO3">4m 12s</div>
+<div class="ds-progress h-1.5 mt-3.5" data-page-node-id="GK72H8Zbmrss1BneWkVyhW">
+<div class="ds-progress-bar" style="width: 66%;" data-page-node-id="S458p8EwH85dRQuALEszeK"></div>
 </div>
 </div>
-<div>
-<div class="flex items-center gap-1.5 text-sm font-bold text-slate-500 dark:text-slate-400 mb-3">
-<span class="material-icons-round text-base">warning</span> 失败耗时
-                            </div>
-<div class="text-3xl font-bold text-slate-800 dark:text-slate-100">142h</div>
-<div class="text-xs font-bold text-red-500 mt-3 flex items-center gap-1.5">
-<span class="w-2 h-2 rounded-full bg-red-500 block"></span> 资源浪费风险提示
-                            </div>
+<div data-page-node-id="5pYNS73HtQ7R1aduq4ENmV">
+<div class="flex items-center gap-1.5 font-semibold text-fg-2 mb-2.5" style="font-size: var(--ds-text-sm);" data-page-node-id="zKNcT96pAIWuMK8ZDty7F1">
+<span class="material-icons-round" style="font-size: 16px;" data-page-node-id="vyrSOGp7Gp3YBksCH8wGYJ">hourglass_empty</span> 平均排队
+                                </div>
+<div class="ds-num ds-stat-value" style="font-size: var(--ds-text-3xl);" data-page-node-id="rXZSS5wSJAFESjdNACCdlU">18s</div>
+<div class="ds-progress h-1.5 mt-3.5" data-page-node-id="ZiHvFGyaVeqFWU7wClmBXF">
+<div class="ds-progress-bar" style="width: 25%; background: var(--ds-success);" data-page-node-id="qXJHfuxlm1Za6X1pYvz0Aq"></div>
 </div>
 </div>
-<div class="w-full pl-10">
-<div class="flex items-center justify-between mb-3">
-<div class="text-xs font-bold text-slate-400 uppercase tracking-widest">实时活动趋势 (24h)</div>
-<div class="text-xs text-primary font-bold">峰值: 230 jobs/h</div>
+<div data-page-node-id="eKBm135scDwdNukyHQHbIF">
+<div class="flex items-center gap-1.5 font-semibold text-fg-2 mb-2.5" style="font-size: var(--ds-text-sm);" data-page-node-id="JhEcBRzLykX6gOnxNkBzLz">
+<span class="material-icons-round" style="font-size: 16px;" data-page-node-id="f3p8dmKS9KMmvDHvB4868N">warning</span> 失败耗时
+                                </div>
+<div class="ds-num ds-stat-value" style="font-size: var(--ds-text-3xl);" data-page-node-id="9sa95pxVXs9SY84DH45uSz">142h</div>
+<div class="font-semibold text-danger mt-3 flex items-center gap-1.5" style="font-size: var(--ds-text-xs);" data-page-node-id="TlGP1E41qeFuZ9FDLbOU98">
+<span class="ds-dot" style="background: var(--ds-danger);" data-page-node-id="4fAZF5wXmnMH3b43u3UcNi"></span> 资源浪费风险提示
+                                </div>
 </div>
-<svg class="w-full h-24 text-primary opacity-60" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 200 50">
-<defs>
-<linearGradient id="trendGradientWide" x1="0" x2="0" y1="0" y2="1">
-<stop offset="0%" stop-color="currentColor" stop-opacity="0.25"></stop>
-<stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+</div>
+<div class="pl-6" data-page-node-id="isHnSxPczoVV2RcWhvMqpW">
+<div class="flex items-center justify-between mb-2.5" data-page-node-id="ujBRlMppo7FsnragbQpdEO">
+<div class="ds-stat-label" data-page-node-id="bhGgrLOVYB8f2MN12pCHQT">实时活动趋势 (24h)</div>
+<div class="text-primary font-semibold ds-num" style="font-size: var(--ds-text-xs);" data-page-node-id="BoTR90UhXGqrx7KX6rcNX3">峰值: 230 jobs/h</div>
+</div>
+<svg class="w-full h-20" fill="none" stroke="var(--ds-primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".7" viewBox="0 0 200 50" data-page-node-id="sUm54VASauy6mlYoz4IxNL">
+<defs data-page-node-id="rDqz8n5lcAAutG3iT49wtc">
+<linearGradient id="trendGradientWide" x1="0" x2="0" y1="0" y2="1" data-page-node-id="Yp9R2T42UMWHvJSASZq3M7">
+<stop offset="0%" stop-color="var(--ds-primary)" stop-opacity="0.2" data-page-node-id="7koSYbwWzW0yy3VfmGHYdZ"></stop>
+<stop offset="100%" stop-color="var(--ds-primary)" stop-opacity="0" data-page-node-id="ewdbsWr3MA4HL8T3bQPqG9"></stop>
 </linearGradient>
 </defs>
-<path d="M0 45 L20 45 L40 40 L60 30 L80 35 L100 25 L120 28 L140 20 L160 30 L180 25 L200 35 V 50 H 0 Z" fill="url(#trendGradientWide)" stroke="none"></path>
-<path d="M0 45 L20 45 L40 40 L60 30 L80 35 L100 25 L120 28 L140 20 L160 30 L180 25 L200 35" fill="none"></path>
+<path d="M0 45 L20 45 L40 40 L60 30 L80 35 L100 25 L120 28 L140 20 L160 30 L180 25 L200 35 V 50 H 0 Z" fill="url(#trendGradientWide)" stroke="none" data-page-node-id="ghDAEQ4NEWD1H22F7F2Emw"></path>
+<path d="M0 45 L20 45 L40 40 L60 30 L80 35 L100 25 L120 28 L140 20 L160 30 L180 25 L200 35" fill="none" data-page-node-id="Yrzw0VrRUGTvvgWM3rkzkS"></path>
 </svg>
 </div>
 </div>
@@ -451,6 +422,4 @@
 </div>
 </section>
 </main>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-
 </body></html>
