@@ -1,6 +1,11 @@
 <template>
-  <aside class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark border-r border-border-light dark:border-border-dark hidden lg:block overflow-y-auto custom-scrollbar h-full">
-    <div class="py-8 px-4 space-y-8">
+  <aside class="w-full lg:w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark border-r border-border-light dark:border-border-dark overflow-y-auto custom-scrollbar lg:h-full">
+    <label class="block lg:hidden p-4 text-sm text-fg">企业管理栏目
+      <select :value="activeCategory" @change="$emit('category-change', $event.target.value)" class="ds-input mt-2">
+        <optgroup v-for="section in sections" :key="section.title" :label="section.title"><option v-for="item in section.items" :key="item.id" :value="item.id">{{ item.name }}{{ item.id === 'orgs' && orgCount !== null ? `（${orgCount}）` : '' }}</option></optgroup>
+      </select>
+    </label>
+    <div class="hidden lg:block py-8 px-4 space-y-8">
       <div v-for="section in sections" :key="section.title">
         <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-2">{{ section.title }}</h3>
         <nav class="space-y-1">
@@ -26,13 +31,13 @@
               {{ item.name }}
             </div>
             <span 
-              v-if="item.count" 
+              v-if="item.id === 'orgs' ? orgCount !== null : item.count"
               :class="[
                 'text-[10px] px-1.5 py-0.5 rounded-lg font-black',
                 activeCategory === item.id ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
               ]"
             >
-              {{ item.count }}
+              {{ item.id === 'orgs' ? orgCount : item.count }}
             </span>
           </a>
         </nav>
@@ -45,6 +50,7 @@
 export default {
   name: 'SettingsSidebar',
   props: {
+    orgCount: { type: Number, default: null },
     activeCategory: {
       type: String,
       default: 'members'
@@ -59,7 +65,7 @@ export default {
             { id: 'basic_info', name: '企业信息', icon: 'business' },
             { id: 'members', name: '企业成员管理', icon: 'group', count: 121 },
             { id: 'roles', name: '角色与权限', icon: 'badge', count: 12 },
-            { id: 'orgs', name: '组织管理', icon: 'domain', count: 121 }
+            { id: 'orgs', name: '组织管理', icon: 'domain' }
           ]
         },
         {

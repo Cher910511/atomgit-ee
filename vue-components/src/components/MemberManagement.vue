@@ -2,6 +2,7 @@
   <div class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
     <!-- Global Alerts -->
     <GlobalAlerts page-name="member-management" />
+    <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
 
     <!-- Header -->
     <div class="flex items-center justify-between px-2">
@@ -89,7 +90,7 @@
               </div>
             </td>
           </tr>
-          <tr v-for="member in filteredMembers" :key="member.email" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
+          <tr v-for="member in paginatedMembers" :key="member.email" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
             <td class="px-8 py-6">
               <div class="flex items-center">
                 <div class="flex-shrink-0 h-10 w-10 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center text-blue-600 dark:text-blue-300 font-black text-xs ring-2 ring-white dark:ring-slate-800">
@@ -163,7 +164,7 @@
       <!-- Pagination -->
       <div class="px-8 py-6 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-          显示 <span class="text-slate-900 dark:text-white">{{ filteredMembers.length }}</span> 条
+          显示 <span class="text-slate-900 dark:text-white">{{ paginatedMembers.length }}</span> 条，匹配 {{ filteredMembers.length }} 条
           <span v-if="hasActiveFilters" class="text-slate-500 dark:text-slate-500">
             （共 <span class="text-slate-900 dark:text-white">{{ totalRecords }}</span> 条记录）
           </span>
@@ -172,15 +173,29 @@
           </span>
         </p>
         <div class="flex items-center gap-2">
-          <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-300 text-[10px] font-black opacity-50 cursor-not-allowed">‹</button>
-          <button class="w-8 h-8 rounded-lg bg-primary text-white text-[10px] font-black shadow-lg shadow-primary/20">1</button>
-          <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">2</button>
-          <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">›</button>
+          <button class="ds-btn ds-btn-ghost" :disabled="currentPage === 1" @click="currentPage--" aria-label="上一页">‹</button>
+          <span class="text-sm text-fg-2">{{ currentPage }} ／ {{ totalPages }}</span>
+          <button class="ds-btn ds-btn-ghost" :disabled="currentPage >= totalPages" @click="currentPage++" aria-label="下一页">›</button>
         </div>
       </div>
     </div>
 
+    <dialog ref="removeDialog" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg" aria-labelledby="remove-member-title">
+      <h2 id="remove-member-title" class="ds-section-title">移除成员</h2>
+      <p class="my-5 text-sm text-fg-2">确认从当前原型成员列表移除 {{ removingMember?.name }}（{{ removingMember?.email }}）？此操作不会更改真实企业权限。</p>
+      <div class="flex justify-end gap-3"><button autofocus class="ds-btn ds-btn-ghost" @click="$refs.removeDialog.close()">取消</button><button class="ds-btn ds-btn-primary" @click="confirmRemoveMember">确认移除</button></div>
+    </dialog>
     <!-- Invite Modal -->
+    <dialog ref="memberEditor" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg" aria-labelledby="member-editor-title">
+      <form class="space-y-5" @submit.prevent="saveMemberField">
+        <h2 id="member-editor-title" class="ds-section-title">{{ editorMode === 'alias' ? '设置企业别名' : '设置有效期' }}</h2>
+        <p class="text-sm text-fg-2">{{ editingMember?.name }} · {{ editingMember?.email }}</p>
+        <label v-if="editorMode === 'alias'" class="block text-sm">企业别名<input v-model="fieldValue" autofocus maxlength="40" class="ds-input w-full mt-2" placeholder="留空可清除别名" /></label>
+        <template v-else><label class="flex gap-2 text-sm"><input v-model="permanent" type="checkbox" />永久有效</label><label v-if="!permanent" class="block text-sm">到期日期<input v-model="fieldValue" type="date" required :min="today" class="ds-input w-full mt-2" /></label></template>
+        <p v-if="editorError" role="alert" class="text-sm text-danger">{{ editorError }}</p>
+        <div class="flex justify-end gap-3"><button type="button" class="ds-btn ds-btn-ghost" @click="$refs.memberEditor.close()">取消</button><button class="ds-btn ds-btn-primary" type="submit">保存</button></div>
+      </form>
+    </dialog>
     <InviteMemberModal
       :show="showInviteModal"
       :type="inviteType"
@@ -202,11 +217,13 @@ export default {
   },
   data() {
     return {
-      showInviteModal: false,
+      showInviteModal: false, removingMember: null,
+      notice: '', editingMember: null, editorMode: 'alias', fieldValue: '', permanent: false, editorError: '',
+      today: new Date().toLocaleDateString('sv-SE'),
       inviteType: 'member',
       searchQuery: '',
       selectedRole: '',
-      totalRecords: 128,
+      currentPage: 1, pageSize: 5,
       members: [
         {
           id: 1,
@@ -267,6 +284,9 @@ export default {
     }
   },
   computed: {
+    totalRecords() { return this.members.length },
+    totalPages() { return Math.max(1, Math.ceil(this.filteredMembers.length / this.pageSize)) },
+    paginatedMembers() { return this.filteredMembers.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize) },
     availableRoles() {
       const roles = new Set(this.members.map(m => m.role))
       return Array.from(roles).sort()
@@ -296,39 +316,94 @@ export default {
       return this.searchQuery.trim() !== '' || this.selectedRole !== ''
     }
   },
+  watch: {
+    searchQuery() { this.currentPage = 1 },
+    selectedRole() { this.currentPage = 1 },
+    totalPages(value) { this.currentPage = Math.min(this.currentPage, value) }
+  },
   methods: {
     openInviteModal(type) {
       this.inviteType = type
       this.showInviteModal = true
     },
     handleInviteSubmit(data) {
-      console.log('Invite submitted:', data)
+      const identifier = data.identifier.trim()
+      const email = identifier.includes('@') ? identifier : `${identifier}@atomgit.com`
+      if (!identifier || this.members.some(member => member.email.toLowerCase() === email.toLowerCase())) { this.notice = '该成员已存在或邀请标识为空，未添加记录。'; return }
       // Mock adding the member
       const newMember = {
-        name: data.identifier.split('@')[0], // Simple mock name
-        email: data.identifier.includes('@') ? data.identifier : `${data.identifier}@atomgit.com`,
-        initials: data.identifier.substring(0, 2).toUpperCase(),
+        name: identifier.split('@')[0],
+        email,
+        initials: identifier.substring(0, 2).toUpperCase(),
         role: data.role === 'admin' ? '企业管理员' : 
               data.role === 'developer' ? '开发者' : 
               data.role === 'ops' ? '运维工程师' : '访客',
-        organization: 'Pending',
+        organization: '待接受邀请',
         alias: '',
         expiry: data.expiry === 'forever' ? '永久有效' : data.expiry,
         isExpiring: false
       }
       this.members.unshift(newMember)
+      this.currentPage = 1
+      this.searchQuery = ''
+      this.selectedRole = ''
+      this.notice = '已添加待接受的邀请示例记录，未发送真实邀请。'
       // Trigger a success alert (optional, but good UX)
       // alert(`Invitation sent to ${data.identifier}`)
     },
     handleSetAlias(member) {
-      console.log('Set alias for:', member.name)
+      this.editingMember = member
+      this.editorMode = 'alias'
+      this.fieldValue = member.alias || ''
+      this.editorError = ''
+      this.$refs.memberEditor.showModal()
     },
     handleSetExpiry(member) {
-      console.log('Set expiry for:', member.name)
+      this.editingMember = member
+      this.editorMode = 'expiry'
+      this.permanent = member.expiry === '永久有效'
+      this.fieldValue = this.permanent ? '' : member.expiry
+      this.editorError = ''
+      this.$refs.memberEditor.showModal()
+    },
+    saveMemberField() {
+      if (this.editorMode === 'alias') {
+        if (this.fieldValue.trim().length > 40) { this.editorError = '别名不能超过 40 个字符。'; return }
+        this.editingMember.alias = this.fieldValue.trim()
+      } else {
+        if (!this.permanent && (!/^\d{4}-\d{2}-\d{2}$/.test(this.fieldValue) || this.fieldValue < this.today || Number.isNaN(Date.parse(this.fieldValue)))) { this.editorError = '请选择今天或之后的有效日期。'; return }
+        this.editingMember.expiry = this.permanent ? '永久有效' : this.fieldValue
+        this.editingMember.isExpiring = !this.permanent && (Date.parse(this.fieldValue) - Date.parse(this.today)) <= 30 * 86400000
+      }
+      this.notice = `${this.editingMember.name} 的${this.editorMode === 'alias' ? '企业别名' : '有效期'}已更新到当前页面会话。`
+      this.$refs.memberEditor.close()
     },
     handleRemoveMember(member) {
-      console.log('Remove member:', member.name)
+      if (member.role === '企业管理员' && this.members.filter(item => item.role === '企业管理员' && item.organization !== '待接受邀请').length <= 1 && member.organization !== '待接受邀请') {
+        this.notice = '不能移除最后一位已加入企业的管理员。'
+        return
+      }
+      this.removingMember = member
+      this.$refs.removeDialog.showModal()
+    },
+    confirmRemoveMember() {
+      if (!this.removingMember) return
+      const member = this.removingMember
+      if (member.role === '企业管理员' && member.organization !== '待接受邀请' && this.members.filter(item => item.role === '企业管理员' && item.organization !== '待接受邀请').length <= 1) {
+        this.notice = '不能移除最后一位已加入企业的管理员。'
+        this.$refs.removeDialog.close()
+        return
+      }
+      this.members = this.members.filter(item => item !== member)
+      this.currentPage = Math.min(this.currentPage, this.totalPages)
+      this.notice = `${member.name} 已从当前原型列表移除。`
+      this.$refs.removeDialog.close()
+      this.removingMember = null
     }
   }
 }
 </script>
+
+<style scoped>
+dialog::backdrop { background: rgb(0 0 0 / 40%); }
+</style>

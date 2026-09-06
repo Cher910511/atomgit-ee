@@ -32,13 +32,17 @@
           <IssueList />
         </template>
         <template v-else-if="currentCategory === 'kanban'">
-          <KanbanDetail
+          <KeepAlive><KanbanDetail
             v-if="selectedKanban"
+            :key="selectedKanban.id"
             :kanban-id="selectedKanban.id"
             :kanban-name="selectedKanban.name"
+            :kanban-status="selectedKanban.status"
+            :board-names="kanbanNames"
+            @update-board="Object.assign(selectedKanban, $event)"
             @back="selectedKanban = null"
-          />
-          <KanbanList v-else @select-kanban="handleSelectKanban" />
+          /></KeepAlive>
+          <KanbanList v-show="!selectedKanban" @names-change="kanbanNames = $event" @select-kanban="handleSelectKanban" />
         </template>
         <template v-else-if="currentCategory === 'pull_requests'">
           <PullRequestList />
@@ -120,6 +124,7 @@ export default {
     return {
       currentCategory: this.initialCategory,
       selectedKanban: null,
+      kanbanNames: [],
       showResourceAlert: true,
       showSystemAlert: true,
       selectedTemplate: { name: 'AI Agent 编程实战环境模板', tplId: 'tpl-3a2b6457' }

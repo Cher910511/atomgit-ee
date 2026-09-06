@@ -2,6 +2,7 @@
   <div class="space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-500">
     <!-- Global Alerts -->
     <GlobalAlerts page-name="webhook-management" />
+    <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
 
     <!-- Header -->
     <div class="flex items-center justify-between px-2">
@@ -36,7 +37,7 @@
       </div>
 
       <!-- Table -->
-      <table class="w-full text-left border-collapse">
+      <div class="overflow-x-auto"><table class="w-full text-left border-collapse">
         <tbody>
           <tr 
             v-for="hook in paginatedHooks" 
@@ -57,7 +58,7 @@
               </div>
             </td>
             <td class="px-6 py-5 text-right align-top">
-              <div class="flex items-center justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div class="flex items-center justify-end gap-3 whitespace-nowrap">
                 <button 
                   class="text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition"
                   @click="handleEdit(hook)"
@@ -68,7 +69,7 @@
                   class="text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition"
                   @click="handleTest(hook)"
                 >
-                  测试推送
+                  模拟测试
                 </button>
                 <button 
                   class="text-slate-400 hover:text-red-500 transition-colors p-1"
@@ -90,7 +91,7 @@
             </td>
           </tr>
         </tbody>
-      </table>
+      </table></div>
 
       <!-- Pagination -->
       <div v-if="totalPages > 1" class="px-6 py-4 bg-slate-50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -126,6 +127,17 @@
         </div>
       </div>
     </div>
+    <dialog ref="editor" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-xl max-h-[85vh] overflow-y-auto" aria-labelledby="webhook-editor-title">
+      <form @submit.prevent="saveWebhook" class="space-y-5">
+        <h2 id="webhook-editor-title" class="ds-section-title">{{ editingId ? '编辑 Webhook' : '添加 Webhook' }}</h2>
+        <p class="text-sm text-fg-2">配置事件订阅与接收地址。原型仅在本次页面会话保存，不发送网络请求。</p>
+        <label class="block text-sm">接收地址<input v-model="draft.url" autofocus required type="url" maxlength="2048" placeholder="https://example.com/webhook" class="ds-input w-full mt-2" /></label>
+        <fieldset><legend class="text-sm mb-3">订阅事件</legend><div class="grid grid-cols-2 gap-3"><label v-for="event in eventOptions" :key="event" class="flex items-center gap-2 text-sm"><input v-model="draft.events" type="checkbox" :value="event" />{{ event === '*' ? '全部事件' : event }}</label></div></fieldset>
+        <label class="flex items-center gap-2 text-sm"><input v-model="draft.active" type="checkbox" />启用此 Webhook</label>
+        <p v-if="formError" role="alert" class="text-sm text-danger">{{ formError }}</p>
+        <div class="flex justify-end gap-3"><button type="button" class="ds-btn ds-btn-ghost" @click="$refs.editor.close()">取消</button><button type="submit" class="ds-btn ds-btn-primary">保存</button></div>
+      </form>
+    </dialog>
   </div>
 </template>
 
@@ -140,6 +152,8 @@ export default {
   data() {
     return {
       searchQuery: '',
+      notice: '', formError: '', editingId: null, draft: { url: '', events: [], active: true },
+      eventOptions: ['push', 'pull_request', 'issues', 'note', 'release', 'merge_request', '*'],
       currentPage: 1,
       pageSize: 5,
       items: [
@@ -192,7 +206,7 @@ export default {
     filteredHooks() {
       if (!this.searchQuery) return this.items
       return this.items.filter(item => 
-        item.url.toLowerCase().includes(this.searchQuery.toLowerCase())
+        item.url.toLowerCase().includes(this.searchQuery.trim().toLowerCase())
       )
     },
     totalPages() {
@@ -211,20 +225,45 @@ export default {
   },
   methods: {
     handleAddWebhook() {
-      console.log('Add Webhook')
+      this.editingId = null
+      this.draft = { url: '', events: ['push'], active: true }
+      this.formError = ''
+      this.$refs.editor.showModal()
     },
     handleEdit(hook) {
-      console.log('Edit Webhook', hook.id)
+      this.editingId = hook.id
+      this.draft = { url: hook.url, events: [...hook.events], active: hook.active }
+      this.formError = ''
+      this.$refs.editor.showModal()
+    },
+    saveWebhook() {
+      const url = this.draft.url.trim()
+      let parsed
+      try { parsed = new URL(url) } catch { this.formError = '请输入有效的接收地址。'; return }
+      if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) { this.formError = '地址必须使用 HTTP 或 HTTPS，且不能包含用户名或密码。'; return }
+      if (!this.draft.events.length) { this.formError = '请至少选择一个订阅事件。'; return }
+      if (this.items.some(item => item.id !== this.editingId && item.url === url)) { this.formError = '该接收地址已存在。'; return }
+      const values = { url, active: this.draft.active, events: this.draft.events.includes('*') ? ['*'] : [...this.draft.events] }
+      if (this.editingId) Object.assign(this.items.find(item => item.id === this.editingId), values)
+      else this.items.unshift({ ...values, id: Math.max(0, ...this.items.map(item => item.id)) + 1, createdAt: new Date().toLocaleDateString('sv-SE') })
+      this.searchQuery = ''
+      this.currentPage = 1
+      this.notice = 'Webhook 配置已保存到当前页面会话。'
+      this.$refs.editor.close()
     },
     handleTest(hook) {
-      console.log('Test Webhook', hook.id)
-      alert(`已发送测试事件到 ${hook.url}`)
+      this.notice = hook.active ? `模拟测试完成：已构造 ${hook.events.join('、')} 事件，未向接收地址发送请求。` : '此 Webhook 已停用，请先启用后再模拟测试。'
     },
     handleDelete(hook) {
       if (confirm('确认删除此 Webhook 吗？')) {
         this.items = this.items.filter(i => i.id !== hook.id)
+        this.currentPage = Math.max(1, Math.min(this.currentPage, Math.ceil(this.items.length / this.pageSize)))
       }
     }
   }
 }
 </script>
+
+<style scoped>
+dialog::backdrop { background: rgb(0 0 0 / 40%); }
+</style>

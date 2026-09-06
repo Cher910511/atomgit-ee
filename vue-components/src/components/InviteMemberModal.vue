@@ -99,6 +99,7 @@
                   <option value="1year">1 年</option>
                   <option value="custom">自定义日期...</option>
                 </select>
+                <label v-if="form.expiry === 'custom'" class="block text-sm text-fg mt-3">到期日期<input v-model="customDate" type="date" :min="today" class="ds-input w-full mt-2" /></label>
                 <div class="absolute right-4 top-3.5 pointer-events-none">
                   <span class="material-icons-round text-slate-400">expand_more</span>
                 </div>
@@ -145,6 +146,7 @@ export default {
   emits: ['close', 'submit'],
   data() {
     return {
+      customDate: '', today: new Date().toLocaleDateString('sv-SE'),
       form: {
         identifier: '',
         role: 'developer',
@@ -160,12 +162,13 @@ export default {
   },
   computed: {
     isValid() {
-      return this.form.identifier.trim().length > 0
+      return this.form.identifier.trim().length > 0 && (this.form.expiry !== 'custom' || (/^\d{4}-\d{2}-\d{2}$/.test(this.customDate) && this.customDate >= this.today))
     }
   },
   watch: {
     show(newVal) {
       if (newVal) {
+        this.customDate = ''
         // Reset form when opened
         this.form = {
           identifier: '',
@@ -177,7 +180,15 @@ export default {
   },
   methods: {
     handleSubmit() {
-      this.$emit('submit', { ...this.form, type: this.type })
+      if (!this.isValid) return
+      let expiry = this.form.expiry
+      if (expiry === 'custom') expiry = this.customDate
+      else if (expiry !== 'forever') {
+        const date = new Date()
+        date.setDate(date.getDate() + { '30days': 30, '90days': 90, '180days': 180, '1year': 365 }[expiry])
+        expiry = date.toLocaleDateString('sv-SE')
+      }
+      this.$emit('submit', { ...this.form, identifier: this.form.identifier.trim(), expiry, type: this.type })
       this.$emit('close')
     }
   }

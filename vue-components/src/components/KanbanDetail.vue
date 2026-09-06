@@ -1,266 +1,127 @@
 <template>
-  <main class="flex-1 flex flex-col p-4 md:px-6 md:py-4 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
-    <!-- Header with Back Button and Title -->
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <button
-          @click="$emit('back')"
-          class="text-slate-400 hover:text-slate-900 dark:text-slate-500 dark:hover:text-slate-300 transition-colors"
-        >
-          <span class="material-icons-round text-lg">arrow_back</span>
-        </button>
-        <div class="h-6 w-6 rounded bg-red-100 dark:bg-red-900/50 flex items-center justify-center text-red-600 dark:text-red-400 text-xs font-bold">看板</div>
-        <h1 class="text-lg font-semibold text-slate-900 dark:text-white">{{ kanbanName }}</h1>
-        <span class="text-slate-400 text-xs px-2 py-0.5 border border-slate-200 dark:border-slate-700 rounded-full bg-slate-50 dark:bg-slate-800">企业级</span>
+  <main class="min-w-0 space-y-5">
+    <div class="flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" aria-label="返回看板列表" class="ds-btn ds-btn-icon" @click="$emit('back')"><span class="material-icons-round">arrow_back</span></button>
+        <h1 class="text-2xl font-semibold text-fg break-words">{{ kanbanName }}</h1>
+        <span v-if="kanbanStatus === 'closed'" class="ds-badge">已关闭</span>
       </div>
-      <div class="flex items-center gap-3">
-        <div class="relative">
-          <span class="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-            <span class="material-icons-round text-slate-400 text-sm">search</span>
-          </span>
-          <input
-            class="pl-8 pr-4 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded shadow-sm focus:ring-1 focus:ring-primary dark:text-slate-300 w-64 transition-all"
-            placeholder="搜下 / 快速开启搜索"
-            type="text"
-          />
-          <div class="absolute inset-y-0 right-0 pr-2 flex items-center pointer-events-none">
-            <span class="text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-400 px-1 rounded border border-slate-200 dark:border-slate-600">/</span>
-          </div>
-        </div>
-        <button class="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center gap-1 text-xs border border-slate-200 dark:border-slate-700 rounded px-3 py-1.5 bg-white dark:bg-slate-800 shadow-sm transition-all hover:bg-slate-50 dark:hover:bg-slate-700">
-          <span class="material-icons-round text-sm">settings</span> 看板设置
-        </button>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="ds-btn ds-btn-ghost" @click="openSettings">看板设置</button>
+        <button type="button" class="ds-btn ds-btn-primary" :disabled="kanbanStatus === 'closed'" @click="openTask()">新建工作项</button>
       </div>
     </div>
-
-    <!-- View Switcher -->
-    <div class="flex flex-col gap-3">
-      <div class="flex items-center justify-between border-b border-border-light dark:border-border-dark pb-3">
-        <div class="flex items-center gap-1 overflow-x-auto">
-          <button
-            v-for="view in views"
-            :key="view.id"
-            @click="activeView = view.id"
-            :class="[
-              'flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap',
-              activeView === view.id
-                ? 'text-primary bg-blue-50 dark:bg-blue-900/30 border border-blue-200 dark:border-blue-800'
-                : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-            ]"
-          >
-            <span class="material-icons-round text-sm">{{ view.icon }}</span>
-            {{ view.label }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Filters Row -->
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div class="relative">
-            <button class="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded shadow-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">
-              全部事项 <span class="material-icons-round text-sm">expand_more</span>
-            </button>
-          </div>
-          <div class="relative">
-            <button class="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded shadow-sm text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">
-              我的项目 <span class="material-icons-round text-sm">expand_more</span>
-            </button>
-          </div>
-          <div class="relative ml-2">
-            <span class="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-              <span class="material-icons-round text-slate-400 text-sm">filter_alt</span>
-            </span>
-            <input
-              class="pl-8 pr-4 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded focus:ring-1 focus:ring-primary dark:text-slate-300 w-64 placeholder-slate-500"
-              placeholder="输入关键词筛选表格"
-              type="text"
-            />
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button v-for="icon in ['filter_list', 'swap_vert', 'more_horiz']" :key="icon" class="p-1.5 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-slate-700">
-            <span class="material-icons-round text-lg">{{ icon }}</span>
-          </button>
-        </div>
-      </div>
+    <p class="text-sm text-fg-2">{{ description || '管理当前看板的工作项、负责人和交付状态。' }}</p>
+    <p class="text-xs text-fg-3">修改仅在本次看板会话内保存，离开看板栏目或刷新后重置。{{ kanbanStatus === 'closed' ? '已关闭看板仅供查看，可在看板设置中重新开启。' : '' }}</p>
+    <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
+    <div class="flex gap-2 overflow-x-auto" aria-label="看板视图">
+      <button v-for="view in views" :key="view.id" type="button" class="ds-btn shrink-0" :class="activeView === view.id ? 'ds-btn-primary' : 'ds-btn-ghost'" :aria-pressed="activeView === view.id" @click="activeView = view.id">
+        <span class="material-icons-round" aria-hidden="true">{{ view.icon }}</span>{{ view.label }}
+      </button>
     </div>
-
-    <!-- Data Grid Table -->
-    <div class="bg-white dark:bg-slate-800 border border-border-light dark:border-border-dark rounded-lg shadow-sm overflow-visible flex-1 flex flex-col relative z-0">
-      <!-- Grid Header -->
-      <div class="grid grid-cols-[40px_minmax(300px,3fr)_120px_200px_200px_150px_1fr] bg-slate-50 dark:bg-slate-900/50 border-b border-border-light dark:border-border-dark text-xs font-semibold text-slate-500 dark:text-slate-400 sticky top-0 z-10 transition-colors">
-        <div class="p-3 flex items-center justify-center">
-          <input class="rounded border-slate-300 text-primary focus:ring-primary bg-transparent" type="checkbox" />
-        </div>
-        <div class="p-3 flex items-center">标题</div>
-        <div class="p-3 flex items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">负责人 <span class="material-icons-round text-sm ml-1 text-slate-400">unfold_more</span></div>
-        <div class="p-3 flex items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">标签 <span class="material-icons-round text-sm ml-1 text-slate-400">unfold_more</span></div>
-        
-        <!-- Date Filter Column with Dropdown -->
-        <div class="relative p-3 flex items-center cursor-pointer transition-colors"
-             :class="showDateFilter ? 'bg-white dark:bg-slate-800 shadow-inner text-primary' : 'hover:bg-slate-100 dark:hover:bg-slate-800'"
-             @click="showDateFilter = !showDateFilter">
-          创建时间 
-          <span class="material-icons-round text-sm ml-1" :class="showDateFilter ? 'text-primary' : 'text-slate-400'">filter_alt</span>
-          
-          <!-- Date Filter Dropdown -->
-          <div v-if="showDateFilter" 
-               class="absolute top-full left-0 mt-2 w-[480px] bg-white dark:bg-slate-800 rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 z-50 flex flex-col animate-in fade-in zoom-in-95 duration-200"
-               @click.stop>
-            <div class="flex border-b border-slate-100 dark:border-slate-700">
-              <button class="flex-1 py-2.5 text-center text-xs font-semibold text-primary border-b-2 border-primary">创建时间</button>
-              <button class="flex-1 py-2.5 text-center text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">更新时间</button>
-              <button class="flex-1 py-2.5 text-center text-xs font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">截止时间</button>
-            </div>
-            <div class="p-4 flex gap-4">
-              <div class="w-24 flex flex-col gap-1 border-r border-slate-100 dark:border-slate-700 pr-2">
-                <button v-for="range in dateRanges" :key="range" 
-                        class="text-left px-2 py-1.5 text-xs rounded transition-colors"
-                        :class="range === '今天' ? 'text-primary bg-blue-50 dark:bg-blue-900/30 font-semibold' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700'">
-                  {{ range }}
-                </button>
-              </div>
-              <div class="flex-1 flex flex-col gap-3 text-slate-900 dark:text-slate-200">
-                <div class="flex items-center gap-2">
-                  <div class="flex-1">
-                    <label class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">开始日期</label>
-                    <input class="w-full text-xs border border-slate-200 dark:border-slate-600 rounded p-1.5 dark:bg-slate-700 dark:text-white focus:ring-1 focus:ring-primary outline-none transition-all" type="date" value="2024-05-01"/>
-                  </div>
-                  <span class="text-slate-400 mt-4">-</span>
-                  <div class="flex-1">
-                    <label class="block text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">结束日期</label>
-                    <input class="w-full text-xs border border-slate-200 dark:border-slate-600 rounded p-1.5 dark:bg-slate-700 dark:text-white focus:ring-1 focus:ring-primary outline-none transition-all" type="date"/>
-                  </div>
-                </div>
-                <div class="text-[10px] text-slate-400 italic">
-                  筛选 2024-05-01 之后的创建记录
-                </div>
-              </div>
-            </div>
-            <div class="p-3 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-100 dark:border-slate-700 flex justify-between rounded-b-lg">
-              <button class="px-3 py-1.5 text-xs text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors">重置</button>
-              <button class="px-4 py-1.5 text-xs bg-slate-900 dark:bg-primary hover:opacity-90 text-white rounded shadow-sm font-semibold transition-all">查询确认</button>
-            </div>
-          </div>
-        </div>
-        
-        <div class="p-3 flex items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">所属项目 <span class="material-icons-round text-sm ml-1 text-slate-400">unfold_more</span></div>
-        <div class="p-3 flex items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">筛选条件</div>
-      </div>
-
-      <!-- Grid Body -->
-      <div class="overflow-y-auto flex-1 text-[13px]">
-        <div
-          v-for="item in tasks"
-          :key="item.id"
-          class="grid grid-cols-[40px_minmax(300px,3fr)_120px_200px_200px_150px_1fr] border-b border-border-light dark:border-border-dark hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group"
-        >
-          <div class="p-3 flex items-start justify-center pt-4">
-            <input class="rounded border-slate-300 text-primary focus:ring-primary bg-transparent" type="checkbox" />
-          </div>
-          <div class="p-3 pr-6">
-            <div class="flex items-center gap-2 mb-1 text-xs">
-              <span class="material-icons-round text-base" :class="item.typeColor">{{ item.typeIcon }}</span>
-              <span class="text-slate-400 font-medium tracking-tight">#{{ item.id }}</span>
-            </div>
-            <a class="text-slate-900 dark:text-slate-100 font-semibold hover:text-primary transition-colors line-clamp-2 leading-relaxed" href="#" @click.prevent>
-              {{ item.title }}
-            </a>
-            <div v-if="item.subtasks" class="mt-1.5 flex items-center gap-2 text-slate-400">
-              <span class="material-icons-round text-xs">subdirectory_arrow_right</span>
-              <span class="text-[10px] font-bold uppercase tracking-wider">子任务: {{ item.subtasks.done }}/{{ item.subtasks.total }} 完成</span>
-            </div>
-          </div>
-          <div class="p-3 flex items-start pt-4">
-            <div v-if="item.assignees" class="flex -space-x-2">
-              <img v-for="(avatar, idx) in item.assignees" :key="idx" 
-                   :alt="'负责人 ' + (idx + 1)" 
-                   class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-800 shadow-sm" 
-                   :src="avatar" 
-              />
-              <div v-if="item.extraAssignees" class="w-6 h-6 rounded-full border-2 border-white dark:border-slate-800 bg-slate-200 dark:bg-slate-600 flex items-center justify-center text-[10px] text-slate-600 dark:text-slate-300 font-bold">
-                +{{ item.extraAssignees }}
-              </div>
-            </div>
-            <div v-else-if="item.team" class="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 rounded px-1.5 py-0.5 text-[10px] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 font-bold uppercase">
-              <span class="material-icons-round text-[10px]">group</span> Team
-            </div>
-          </div>
-          <div class="p-3 flex flex-wrap gap-1.5 items-start pt-4 content-start">
-            <span v-for="tag in item.tags" :key="tag.name"
-                  :class="[
-                    'px-2 py-0.5 rounded-full text-[10px] font-bold border transition-colors',
-                    tag.classes
-                  ]">
-              {{ tag.name }}
-            </span>
-          </div>
-          <div class="p-3 text-slate-500 dark:text-slate-400 pt-4 leading-tight">
-            <div class="font-medium text-slate-600 dark:text-slate-300">{{ item.date }}</div>
-            <div class="text-[10px] opacity-60">{{ item.time }}</div>
-          </div>
-          <div class="p-3 flex items-start pt-4 gap-1.5 text-slate-600 dark:text-slate-400 overflow-hidden">
-            <span class="material-icons-round text-sm opacity-50 shrink-0">folder</span>
-            <span class="truncate font-medium">{{ item.projectPath }}</span>
-          </div>
-          <div class="p-3 pt-4 flex items-center justify-between">
-            <span :class="['px-2 py-0.5 rounded border text-[10px] font-bold shadow-sm transition-colors', item.statusClasses]">
-              {{ item.status }}
-            </span>
-            <button class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-primary transition-all p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700">
-              <span class="material-icons-round text-base">edit</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Footer / Pagination -->
-      <div class="border-t border-border-light dark:border-border-dark p-3 flex items-center justify-center bg-slate-50 dark:bg-slate-900/50 rounded-b-lg">
-        <nav class="flex items-center gap-1 text-[11px] font-bold text-slate-600 dark:text-slate-400">
-          <button class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-30 transition-colors flex items-center gap-0.5">
-            <span class="material-icons-round text-sm">chevron_left</span> 上一页
-          </button>
-          <button class="w-6 h-6 flex items-center justify-center rounded bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm">1</button>
-          <button class="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">2</button>
-          <button class="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">3</button>
-          <span class="px-1 text-slate-400">...</span>
-          <button class="w-6 h-6 flex items-center justify-center rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">100</button>
-          <button class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-0.5">
-            下一页 <span class="material-icons-round text-sm">chevron_right</span>
-          </button>
-        </nav>
-      </div>
+    <div class="ds-card p-4 flex flex-wrap items-end gap-3">
+      <label class="flex-1 min-w-[180px] text-sm">搜索工作项<input v-model="query" class="ds-input mt-2" placeholder="标题、编号、负责人或标签" /></label>
+      <label class="text-sm">事项状态<select v-model="statusFilter" class="ds-input mt-2"><option value="">全部事项</option><option v-for="status in statuses" :key="status">{{ status }}</option></select></label>
+      <label class="text-sm">所属项目<select v-model="projectFilter" class="ds-input mt-2"><option value="">全部项目</option><option v-for="project in projects" :key="project">{{ project }}</option></select></label>
+      <label class="text-sm">排序<select v-model="sortOrder" class="ds-input mt-2"><option value="created-desc">创建时间从新到旧</option><option value="created-asc">创建时间从旧到新</option><option value="updated-desc">最近更新</option><option value="title">标题排序</option></select></label>
+      <button type="button" class="ds-btn ds-btn-ghost" @click="openDateFilter">日期筛选{{ dateFilter.from || dateFilter.to ? ' · 已启用' : '' }}</button>
+      <button type="button" class="ds-btn ds-btn-ghost" @click="resetFilters">重置筛选</button>
+      <button type="button" class="ds-btn ds-btn-ghost" @click="exportTasks">导出当前结果</button>
     </div>
+    <p class="text-sm text-fg-2">匹配 {{ filteredTasks.length }} 项，共 {{ tasks.length }} 项。{{ dateSummary }}</p>
+    <div v-if="selectedIds.length" class="ds-card p-4 flex flex-wrap items-center gap-3 text-sm">
+      <span>已选择 {{ selectedIds.length }} 项</span>
+      <label>批量状态<select v-model="bulkStatus" class="ds-input mt-2"><option v-for="status in statuses" :key="status">{{ status }}</option></select></label>
+      <button type="button" class="ds-btn ds-btn-primary" :disabled="kanbanStatus === 'closed'" @click="applyBulkStatus">应用状态</button>
+      <button type="button" class="ds-btn ds-btn-ghost" @click="selectedIds = []">取消选择</button>
+    </div>
+    <p v-if="!filteredTasks.length" class="ds-card p-8 text-center text-fg-2">{{ tasks.length ? '没有符合条件的工作项，请调整筛选。' : '此看板暂无工作项。' }}</p>
+    <div v-if="activeView === 'table' && filteredTasks.length" class="ds-card overflow-x-auto">
+      <table class="w-full min-w-[1040px] text-left text-sm">
+        <thead><tr class="bg-surface-2 text-fg-2">
+          <th class="p-3"><input type="checkbox" aria-label="选择当前筛选的全部工作项" :checked="allSelected" :indeterminate.prop="selectedIds.length > 0 && !allSelected" @change="toggleAll($event.target.checked)" /></th>
+          <th class="p-3">标题</th><th class="p-3">负责人</th><th class="p-3">标签</th><th class="p-3">创建时间</th><th class="p-3">所属项目</th><th class="p-3">状态与操作</th>
+        </tr></thead>
+        <tbody><tr v-for="item in paginatedTasks" :key="item.id" class="border-t border-border">
+          <td class="p-3"><input v-model="selectedIds" type="checkbox" :value="item.id" :aria-label="`选择工作项 ${item.id}`" /></td>
+          <td class="p-3 min-w-[260px]"><span class="text-xs text-fg-3">#{{ item.id }}</span><button type="button" class="block text-left text-primary font-medium mt-1" @click="openTask(item)">{{ item.title }}</button><p v-if="item.subtasks" class="text-xs text-fg-3 mt-1">子任务 {{ item.subtasks.done }}／{{ item.subtasks.total }} 完成</p></td>
+          <td class="p-3">{{ item.owner }}</td>
+          <td class="p-3"><div class="flex flex-wrap gap-1"><span v-for="tag in item.labels" :key="tag" class="ds-badge">{{ tag }}</span></div></td>
+          <td class="p-3 whitespace-nowrap text-fg-2">{{ item.createdAt.slice(0, 10) }}</td>
+          <td class="p-3 text-fg-2">{{ item.projectPath }}</td>
+          <td class="p-3"><span :class="statusClass(item.status)">{{ item.status }}</span><button type="button" class="ds-btn ds-btn-ghost mt-2" @click="openTask(item)">{{ kanbanStatus === 'closed' ? '查看' : '编辑' }}</button></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div v-if="activeView === 'table' && filteredTasks.length" class="flex justify-center items-center gap-3 text-sm">
+      <button type="button" class="ds-btn ds-btn-ghost" :disabled="currentPage === 1" @click="currentPage--">上一页</button>
+      <span>第 {{ currentPage }}／{{ totalPages }} 页</span>
+      <button type="button" class="ds-btn ds-btn-ghost" :disabled="currentPage === totalPages" @click="currentPage++">下一页</button>
+    </div>
+    <div v-if="activeView === 'analytics'" class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <button v-for="stat in statusStats" :key="stat.status" type="button" class="ds-card p-6 text-left" @click="statusFilter = statusFilter === stat.status ? '' : stat.status">
+        <span class="text-sm text-fg-2">{{ stat.status }}</span><span class="block text-3xl ds-num my-3 text-fg">{{ stat.count }}</span>
+        <span class="block h-2 rounded bg-surface-2 overflow-hidden"><span class="block h-full bg-primary" :style="{ width: stat.percent + '%' }"></span></span>
+        <span class="block text-xs text-fg-3 mt-2">占当前结果 {{ stat.percent }}％ · 点击筛选</span>
+      </button>
+    </div>
+    <div v-if="activeView === 'users' || activeView === 'labels'" class="grid lg:grid-cols-2 gap-4">
+      <p class="text-xs text-fg-3 lg:col-span-2">一项工作可属于多个{{ activeView === 'users' ? '负责人' : '标签' }}组，各组数量可能重叠。</p>
+      <section v-for="group in taskGroups" :key="group.name" class="ds-card p-5 space-y-3">
+        <h2 class="font-semibold text-fg">{{ group.name }} <span class="text-fg-3 ds-num">{{ group.tasks.length }}</span></h2>
+        <button v-for="item in group.tasks" :key="item.id" type="button" class="block w-full text-left border-t border-border py-3 text-sm text-primary" @click="openTask(item)">#{{ item.id }} {{ item.title }} <span :class="statusClass(item.status)">{{ item.status }}</span></button>
+      </section>
+    </div>
+    <div v-if="activeView === 'text'" class="space-y-4">
+      <article v-for="item in filteredTasks" :key="item.id" class="ds-card p-6 space-y-3">
+        <button type="button" class="text-primary font-semibold text-left" @click="openTask(item)">#{{ item.id }} {{ item.title }}</button>
+        <p class="text-sm text-fg-2">{{ item.owner }} · {{ item.projectPath }} · {{ item.status }}</p>
+        <p class="text-sm text-fg whitespace-pre-wrap">{{ item.description || '暂无工作项描述。' }}</p>
+      </article>
+    </div>
+    <dialog ref="taskEditor" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-xl max-h-[85vh] overflow-y-auto" aria-labelledby="kanban-task-title">
+      <form class="space-y-4" @submit.prevent="saveTask">
+        <h2 id="kanban-task-title" class="ds-section-title">{{ taskDraft.id ? '工作项详情' : '新建工作项' }}</h2>
+        <fieldset :disabled="kanbanStatus === 'closed'" class="space-y-4">
+          <label class="block text-sm">工作项标题<input v-model="taskDraft.title" autofocus required maxlength="200" class="ds-input mt-2" /></label>
+          <label class="block text-sm">负责人<input v-model="taskDraft.owner" maxlength="100" class="ds-input mt-2" placeholder="未分配，多人用逗号分隔" /></label>
+          <label class="block text-sm">项目路径<input v-model="taskDraft.projectPath" required maxlength="160" class="ds-input mt-2" placeholder="namespace/project" /></label>
+          <label class="block text-sm">工作项状态<select v-model="taskDraft.status" class="ds-input mt-2"><option v-for="status in statuses" :key="status">{{ status }}</option></select></label>
+          <label class="block text-sm">标签<input v-model="taskDraft.labelsInput" maxlength="500" class="ds-input mt-2" placeholder="多个标签用逗号分隔" /></label>
+          <label class="block text-sm">截止日期<input v-model="taskDraft.dueDate" type="date" class="ds-input mt-2" /></label>
+          <label class="block text-sm">工作项描述<textarea v-model="taskDraft.description" maxlength="2000" rows="4" class="ds-input mt-2 h-auto py-2"></textarea></label>
+        </fieldset>
+        <p v-if="editorError" role="alert" class="text-sm text-danger">{{ editorError }}</p>
+        <div class="flex justify-end gap-3"><button type="button" class="ds-btn ds-btn-ghost" @click="$refs.taskEditor.close()">{{ kanbanStatus === 'closed' ? '关闭' : '取消' }}</button><button v-if="kanbanStatus !== 'closed'" type="submit" class="ds-btn ds-btn-primary">保存工作项</button></div>
+      </form>
+    </dialog>
+    <dialog ref="dateEditor" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg max-h-[85vh] overflow-y-auto" aria-labelledby="kanban-date-title">
+      <form class="space-y-4" @submit.prevent="applyDateFilter">
+        <h2 id="kanban-date-title" class="ds-section-title">日期筛选</h2>
+        <label class="block text-sm">日期字段<select v-model="dateDraft.field" autofocus class="ds-input mt-2"><option value="createdAt">创建时间</option><option value="updatedAt">更新时间</option><option value="dueDate">截止时间</option></select></label>
+        <div class="flex flex-wrap gap-2"><button v-for="range in dateRanges" :key="range" type="button" class="ds-btn ds-btn-ghost" @click="setDateRange(range)">{{ range }}</button></div>
+        <label class="block text-sm">开始日期<input v-model="dateDraft.from" type="date" class="ds-input mt-2" /></label>
+        <label class="block text-sm">结束日期<input v-model="dateDraft.to" type="date" class="ds-input mt-2" /></label>
+        <p v-if="dateError" role="alert" class="text-sm text-danger">{{ dateError }}</p>
+        <div class="flex flex-wrap justify-end gap-2"><button type="button" class="ds-btn ds-btn-ghost" @click="dateDraft.from = ''; dateDraft.to = ''">清空日期</button><button type="button" class="ds-btn ds-btn-ghost" @click="$refs.dateEditor.close()">取消</button><button type="submit" class="ds-btn ds-btn-primary">应用日期筛选</button></div>
+      </form>
+    </dialog>
+    <dialog ref="settingsEditor" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg max-h-[85vh] overflow-y-auto" aria-labelledby="kanban-settings-title">
+      <form class="space-y-4" @submit.prevent="saveSettings">
+        <h2 id="kanban-settings-title" class="ds-section-title">看板设置</h2>
+        <label class="block text-sm">看板名称<input v-model="boardDraft.name" autofocus required maxlength="100" class="ds-input mt-2" /></label>
+        <label class="block text-sm">看板描述<textarea v-model="boardDraft.description" maxlength="500" class="ds-input mt-2 h-24 py-2"></textarea></label>
+        <label class="block text-sm">默认视图<select v-model="boardDraft.defaultView" class="ds-input mt-2"><option v-for="view in views" :key="view.id" :value="view.id">{{ view.label }}</option></select></label>
+        <label class="block text-sm">看板状态<select v-model="boardDraft.status" class="ds-input mt-2"><option value="open">开启</option><option value="closed">关闭</option></select></label>
+        <p v-if="settingsError" role="alert" class="text-sm text-danger">{{ settingsError }}</p>
+        <div class="flex justify-end gap-3"><button type="button" class="ds-btn ds-btn-ghost" @click="$refs.settingsEditor.close()">取消</button><button type="submit" class="ds-btn ds-btn-primary">保存看板设置</button></div>
+      </form>
+    </dialog>
   </main>
 </template>
 
 <script>
-export default {
-  name: 'KanbanDetail',
-  props: {
-    kanbanId: {
-      type: [String, Number],
-      default: 1
-    },
-    kanbanName: {
-      type: String,
-      default: '这是一个企业看板名称'
-    }
-  },
-  data() {
-    return {
-      activeView: 'table',
-      showDateFilter: false,
-      dateRanges: ['今天', '昨天', '近7天', '近30天', '自定义范围'],
-      views: [
-        { id: 'table', label: '数据表格视图', icon: 'table_chart' },
-        { id: 'analytics', label: '数据分布统计视图', icon: 'bar_chart' },
-        { id: 'users', label: '用户视图', icon: 'people' },
-        { id: 'labels', label: '标签分组', icon: 'label' },
-        { id: 'text', label: '文本视图', icon: 'description' }
-      ],
-      tasks: [
+const seedTasks = [
         {
           id: 223,
           typeIcon: 'check_circle_outline',
@@ -350,7 +211,197 @@ export default {
           statusClasses: 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800'
         }
       ]
+
+function localDate(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+export default {
+  name: 'KanbanDetail',
+  props: {
+    kanbanId: { type: [String, Number], default: 1 },
+    kanbanName: { type: String, default: '企业看板' },
+    kanbanStatus: { type: String, default: 'open' },
+    boardNames: { type: Array, default: () => [] }
+  },
+  emits: ['back', 'update-board'],
+  data() {
+    const owners = ['设计负责人, 设计协作成员 A, 设计协作成员 B', '前端负责人', 'Frontend Team', '后端负责人', '文档负责人']
+    const tasks = Number(this.kanbanId) === 1 ? seedTasks.map((task, index) => ({
+      ...task,
+      owner: owners[index],
+      labels: task.tags.map(tag => tag.name),
+      description: '',
+      dueDate: '',
+      createdAt: `20${task.date.replaceAll('/', '-')}T${task.time}:00`,
+      updatedAt: `20${task.date.replaceAll('/', '-')}T${task.time}:00`
+    })) : []
+    return {
+      tasks, query: '', statusFilter: '', projectFilter: '', sortOrder: 'created-desc',
+      activeView: 'table', defaultView: 'table', description: '', notice: '',
+      currentPage: 1, pageSize: 5, selectedIds: [], bulkStatus: '完成',
+      statuses: ['待办', '进行中', '完成', '已取消'],
+      dateFilter: { field: 'createdAt', from: '', to: '' },
+      dateDraft: {}, dateError: '', taskDraft: {}, editorError: '', boardDraft: {}, settingsError: '',
+      dateRanges: ['今天', '昨天', '近7天', '近30天'],
+      views: [
+        { id: 'table', label: '数据表格视图', icon: 'table_chart' },
+        { id: 'analytics', label: '数据分布统计视图', icon: 'bar_chart' },
+        { id: 'users', label: '用户视图', icon: 'people' },
+        { id: 'labels', label: '标签分组', icon: 'label' },
+        { id: 'text', label: '文本视图', icon: 'description' }
+      ]
+    }
+  },
+  computed: {
+    projects() { return [...new Set(this.tasks.map(task => task.projectPath))].sort() },
+    filteredTasks() {
+      const query = this.query.trim().toLowerCase()
+      return this.tasks.filter(task => {
+        const text = `${task.id} ${task.title} ${task.owner} ${task.projectPath} ${task.labels.join(' ')}`.toLowerCase()
+        const date = (task[this.dateFilter.field] || '').slice(0, 10)
+        return (!query || text.includes(query)) &&
+          (!this.statusFilter || task.status === this.statusFilter) &&
+          (!this.projectFilter || task.projectPath === this.projectFilter) &&
+          (!this.dateFilter.from || date >= this.dateFilter.from) &&
+          (!this.dateFilter.to || (date && date <= this.dateFilter.to))
+      }).sort((a, b) => {
+        if (this.sortOrder === 'title') return a.title.localeCompare(b.title, 'zh-CN')
+        if (this.sortOrder === 'created-asc') return a.createdAt.localeCompare(b.createdAt)
+        const field = this.sortOrder === 'updated-desc' ? 'updatedAt' : 'createdAt'
+        return b[field].localeCompare(a[field])
+      })
+    },
+    totalPages() { return Math.max(1, Math.ceil(this.filteredTasks.length / this.pageSize)) },
+    paginatedTasks() { return this.filteredTasks.slice((this.currentPage - 1) * this.pageSize, this.currentPage * this.pageSize) },
+    allSelected() { return this.filteredTasks.length > 0 && this.filteredTasks.every(task => this.selectedIds.includes(task.id)) },
+    dateSummary() {
+      if (!this.dateFilter.from && !this.dateFilter.to) return ''
+      return `${{ createdAt: '创建时间', updatedAt: '更新时间', dueDate: '截止时间' }[this.dateFilter.field]}：${this.dateFilter.from || '不限'} 至 ${this.dateFilter.to || '不限'}`
+    },
+    statusStats() {
+      return this.statuses.map(status => {
+        const count = this.filteredTasks.filter(task => task.status === status).length
+        return { status, count, percent: this.filteredTasks.length ? Math.round(count / this.filteredTasks.length * 100) : 0 }
+      })
+    },
+    taskGroups() {
+      const groups = new Map()
+      this.filteredTasks.forEach(task => {
+        const names = this.activeView === 'users' ? task.owner.split(',').map(name => name.trim()) : task.labels.length ? task.labels : ['未标记']
+        names.forEach(name => {
+          if (!groups.has(name)) groups.set(name, [])
+          groups.get(name).push(task)
+        })
+      })
+      return [...groups].sort(([a], [b]) => a.localeCompare(b, 'zh-CN')).map(([name, tasks]) => ({ name, tasks }))
+    }
+  },
+  watch: {
+    filteredTasks(items) {
+      this.currentPage = 1
+      const visible = new Set(items.map(task => task.id))
+      this.selectedIds = this.selectedIds.filter(id => visible.has(id))
+    }
+  },
+  methods: {
+    statusClass(status) {
+      return 'ds-badge ' + ({ '完成': 'ds-badge-success', '进行中': 'ds-badge-primary', '待办': 'ds-badge-warning' }[status] || '')
+    },
+    resetFilters() {
+      this.query = ''; this.statusFilter = ''; this.projectFilter = ''
+      this.dateFilter = { field: 'createdAt', from: '', to: '' }
+      this.selectedIds = []
+    },
+    openTask(item = null) {
+      if (!item && this.kanbanStatus === 'closed') return
+      this.taskDraft = item ? { ...item, labelsInput: item.labels.join(', ') } : {
+        id: null, title: '', owner: '', projectPath: '', status: '待办', labelsInput: '', description: '', dueDate: ''
+      }
+      this.editorError = ''
+      this.$refs.taskEditor.showModal()
+    },
+    saveTask() {
+      if (this.kanbanStatus === 'closed') { this.editorError = '看板已关闭，请先重新开启。'; return }
+      const title = this.taskDraft.title.trim(), projectPath = this.taskDraft.projectPath.trim()
+      if (!title || title.length > 200 || !projectPath || projectPath.length > 160 || /\s/.test(projectPath)) { this.editorError = '请输入有效标题及不含空格的项目路径。'; return }
+      const labels = [...new Set(this.taskDraft.labelsInput.split(/[,，]/).map(label => label.trim()).filter(Boolean))]
+      if (labels.length > 20 || labels.some(label => label.length > 50)) { this.editorError = '最多填写 20 个标签，每个标签不超过 50 个字符。'; return }
+      const now = new Date(), timestamp = `${localDate(now)}T${now.toTimeString().slice(0, 8)}`
+      const saved = {
+        title, projectPath, labels,
+        owner: [...new Set(this.taskDraft.owner.split(/[,，]/).map(name => name.trim()).filter(Boolean))].join(', ') || '未分配',
+        status: this.taskDraft.status, dueDate: this.taskDraft.dueDate,
+        description: this.taskDraft.description.trim(), updatedAt: timestamp
+      }
+      if (this.taskDraft.id) Object.assign(this.tasks.find(task => task.id === this.taskDraft.id), saved)
+      else {
+        this.tasks.unshift({ ...saved, id: Math.max(0, ...this.tasks.map(task => task.id)) + 1, createdAt: timestamp })
+        this.resetFilters()
+      }
+      this.notice = `已保存工作项「${title}」，仅影响当前看板。`
+      this.$emit('update-board', { updatedAt: '刚刚' })
+      this.$refs.taskEditor.close()
+    },
+    toggleAll(checked) { this.selectedIds = checked ? this.filteredTasks.map(task => task.id) : [] },
+    applyBulkStatus() {
+      if (this.kanbanStatus === 'closed' || !this.selectedIds.length) return
+      const ids = new Set(this.selectedIds), now = new Date()
+      this.tasks.forEach(task => { if (ids.has(task.id)) { task.status = this.bulkStatus; task.updatedAt = `${localDate(now)}T${now.toTimeString().slice(0, 8)}` } })
+      this.notice = `已将 ${ids.size} 项工作状态更新为「${this.bulkStatus}」。`
+      this.selectedIds = []
+      this.$emit('update-board', { updatedAt: '刚刚' })
+    },
+    openDateFilter() {
+      this.dateDraft = { ...this.dateFilter }; this.dateError = ''
+      this.$refs.dateEditor.showModal()
+    },
+    setDateRange(range) {
+      const end = new Date(), start = new Date()
+      if (range === '昨天') { start.setDate(start.getDate() - 1); end.setDate(end.getDate() - 1) }
+      else if (range === '近7天') start.setDate(start.getDate() - 6)
+      else if (range === '近30天') start.setDate(start.getDate() - 29)
+      this.dateDraft.from = localDate(start); this.dateDraft.to = localDate(end); this.dateError = ''
+    },
+    applyDateFilter() {
+      if (this.dateDraft.from && this.dateDraft.to && this.dateDraft.from > this.dateDraft.to) { this.dateError = '开始日期不能晚于结束日期。'; return }
+      this.dateFilter = { ...this.dateDraft }
+      this.$refs.dateEditor.close()
+    },
+    openSettings() {
+      this.boardDraft = { name: this.kanbanName, status: this.kanbanStatus, description: this.description, defaultView: this.defaultView }
+      this.settingsError = ''
+      this.$refs.settingsEditor.showModal()
+    },
+    saveSettings() {
+      const name = this.boardDraft.name.trim()
+      if (!name || name.length > 100) { this.settingsError = '请输入 1～100 个字符的看板名称。'; return }
+      if (name.toLowerCase() !== this.kanbanName.toLowerCase() && this.boardNames.some(existing => existing.toLowerCase() === name.toLowerCase())) { this.settingsError = '该看板名称已存在。'; return }
+      this.description = this.boardDraft.description.trim()
+      this.defaultView = this.boardDraft.defaultView
+      this.activeView = this.defaultView
+      this.$emit('update-board', { name, status: this.boardDraft.status, updatedAt: '刚刚' })
+      this.notice = '已保存看板设置。'
+      this.$refs.settingsEditor.close()
+    },
+    exportTasks() {
+      if (!this.filteredTasks.length) { this.notice = '当前没有可导出的工作项。'; return }
+      const quote = value => {
+        const text = String(value ?? '')
+        return '"' + (/^[=+\-@]/.test(text.trimStart()) ? "'" + text : text).replaceAll('"', '""') + '"'
+      }
+      const rows = [['编号', '标题', '负责人', '状态', '项目', '标签', '创建时间', '更新时间', '截止日期'], ...this.filteredTasks.map(task => [task.id, task.title, task.owner, task.status, task.projectPath, task.labels.join(', '), task.createdAt, task.updatedAt, task.dueDate])]
+      const url = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(row => row.map(quote).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.href = url; link.download = `kanban-${this.kanbanId}.csv`; link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 0)
+      this.notice = `已导出当前筛选的 ${this.filteredTasks.length} 项工作。`
     }
   }
 }
+
 </script>
+
+<style scoped>
+dialog { margin: auto !important; }
+</style>

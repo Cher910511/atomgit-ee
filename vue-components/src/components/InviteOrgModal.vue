@@ -1,16 +1,9 @@
 <template>
-  <Transition
-    enter-active-class="transition-all duration-200 ease-out"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition-all duration-150 ease-in"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0"
-  >
-    <div
-      v-if="show"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm"
-      style="min-height: 100vh; min-height: 100dvh; margin: 0 !important;"
+    <dialog
+      ref="dialog"
+      class="ds-card text-fg p-0 w-[calc(100%_-_2rem)] max-w-lg max-h-[90vh] overflow-y-auto"
+      aria-labelledby="link-org-title"
+      @cancel.prevent="$emit('close')"
       @click.self="$emit('close')"
     >
       <Transition
@@ -29,12 +22,13 @@
           <!-- Header -->
           <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-surface-dark">
             <div>
-              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h3 id="link-org-title" class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
                 关联已有组织
               </h3>
               <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Link Existing Organization</p>
             </div>
             <button
+              aria-label="关闭关联组织"
               class="text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl p-2 transition-all"
               @click="$emit('close')"
             >
@@ -53,6 +47,9 @@
                 <span class="absolute left-4 top-3.5 material-icons-round text-slate-400 text-lg">search</span>
                 <input 
                   v-model="searchQuery"
+                  autofocus
+                  aria-label="搜索待关联组织"
+                  @input="selectedOrg = null; showDropdown = true"
                   @focus="showDropdown = true"
                   type="text" 
                   placeholder="搜索组织名称或 ID" 
@@ -65,11 +62,11 @@
                 v-if="showDropdown && filteredOrgs.length > 0"
                 class="absolute left-0 right-0 top-full mt-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-10 overflow-hidden max-h-48 overflow-y-auto custom-scrollbar"
               >
-                <div 
+                <button type="button"
                   v-for="org in filteredOrgs" 
                   :key="org.id"
                   @click="selectOrg(org)"
-                  class="px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer flex items-center justify-between group transition-colors"
+                  class="w-full text-left px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer flex items-center justify-between group transition-colors"
                   :class="selectedOrg?.id === org.id ? 'bg-primary/5' : ''"
                 >
                   <div class="flex items-center gap-3">
@@ -82,8 +79,9 @@
                     </div>
                   </div>
                   <span v-if="selectedOrg?.id === org.id" class="material-icons-round text-primary text-lg">check_circle</span>
-                </div>
+                </button>
               </div>
+              <p v-if="showDropdown && !filteredOrgs.length" class="text-sm text-fg-2">未找到匹配的组织。</p>
             </div>
 
             <!-- Role Select -->
@@ -92,6 +90,7 @@
               <div class="relative">
                 <select
                   v-model="role"
+                  aria-label="冲突角色处理策略"
                   class="w-full appearance-none pl-4 pr-10 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer"
                 >
                   <option value="member">成员 (Member)</option>
@@ -117,6 +116,7 @@
           </div>
 
           <!-- Footer -->
+          <p v-if="error" role="alert" class="px-6 pb-4 text-sm text-danger">{{ error }}</p>
           <div class="bg-slate-50 dark:bg-slate-800/50 px-6 py-4 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800 mt-auto">
             <button
               class="rounded-xl px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-black uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
@@ -135,14 +135,14 @@
           </div>
         </div>
       </Transition>
-    </div>
-  </Transition>
+    </dialog>
 </template>
 
 <script>
 export default {
   name: 'InviteOrgModal',
   props: {
+    error: { type: String, default: '' },
     show: Boolean
   },
   emits: ['close', 'submit'],
@@ -153,18 +153,18 @@ export default {
       selectedOrg: null,
       role: 'member',
       mockOrgs: [
-        { id: 101, name: 'AI Research Lab', slug: 'ai-lab', initials: 'AI' },
-        { id: 102, name: 'Mobile App Team', slug: 'mobile-team', initials: 'MO' },
-        { id: 103, name: 'Design System', slug: 'design-sys', initials: 'DS' }
+        { id: 101, name: 'AI Research Lab', slug: 'ai-lab', initials: 'AI', members: [{ name: 'AI Lab Admin', email: 'admin@ai-lab.example', role: 'admin' }] },
+        { id: 102, name: 'Mobile App Team', slug: 'mobile-team', initials: 'MO', members: [{ name: 'Mobile Admin', email: 'admin@mobile.example', role: 'admin' }] },
+        { id: 103, name: 'Design System', slug: 'design-sys', initials: 'DS', members: [{ name: 'Design Admin', email: 'admin@design.example', role: 'admin' }] }
       ]
     }
   },
   computed: {
     filteredOrgs() {
-      if (!this.searchQuery) return this.mockOrgs
+      const query = this.searchQuery.trim().toLowerCase()
+      if (!query) return this.mockOrgs
       return this.mockOrgs.filter(org => 
-        org.name.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
-        org.slug.toLowerCase().includes(this.searchQuery.toLowerCase())
+        org.name.toLowerCase().includes(query) || org.slug.toLowerCase().includes(query) || String(org.id).includes(query)
       )
     },
     isValid() {
@@ -173,6 +173,7 @@ export default {
   },
   watch: {
     show(newVal) {
+      this.$nextTick(() => { if (newVal) this.$refs.dialog.showModal(); else this.$refs.dialog.close() })
       if (newVal) {
         this.searchQuery = ''
         this.selectedOrg = null
@@ -199,17 +200,18 @@ export default {
       }
     },
     handleSubmit() {
+      if (!this.isValid) return
       this.$emit('submit', { 
         org: this.selectedOrg, 
         role: this.role 
       })
-      this.$emit('close')
     }
   }
 }
 </script>
 
 <style scoped>
+dialog { margin: auto !important; }
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }

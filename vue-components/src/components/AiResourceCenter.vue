@@ -22,9 +22,8 @@
       <div v-if="activeCategory === 'tokens'" class="max-w-[1920px] mx-auto p-8"><TokenManagement /></div>
       <div v-else class="max-w-[1920px] mx-auto p-8 space-y-8">
         <div v-if="notice" class="rounded-xl bg-violet-50 dark:bg-violet-900/20 px-4 py-3 text-sm font-bold text-violet-700 dark:text-violet-300">{{ notice }}</div>
-        <header class="relative overflow-hidden rounded-3xl bg-slate-950 text-white px-9 py-8 shadow-xl">
-          <div class="absolute -right-12 -top-20 w-80 h-80 rounded-full bg-violet-500/20 blur-3xl"></div><div class="absolute right-44 -bottom-24 w-64 h-64 rounded-full bg-blue-500/20 blur-3xl"></div>
-          <div class="relative flex flex-col xl:flex-row xl:items-end justify-between gap-6"><div><div class="text-[10px] font-black text-violet-300 uppercase tracking-[0.25em] mb-3">Enterprise AI Control Plane</div><h1 class="text-3xl font-black text-white" style="margin-bottom: 8px; -webkit-text-fill-color: white; background: none;">{{ pageTitle }}</h1><p class="text-slate-300 font-medium max-w-3xl" style="margin-bottom: 0;">{{ pageDescription }}</p></div><button class="px-5 py-3 rounded-xl bg-white text-slate-900 text-xs font-black flex items-center gap-2 self-start" @click="notice = `${createLabel}流程已打开，可继续配置名称、权限范围和责任团队。`"><span class="material-icons-round text-base">add</span>{{ createLabel }}</button></div>
+        <header class="ds-card p-6 md:p-8">
+          <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-6"><div><div class="text-xs font-semibold text-primary mb-3">企业 AI 资源</div><h1 class="text-2xl font-semibold text-fg mb-2">{{ pageTitle }}</h1><p class="text-fg-2 max-w-3xl mb-0">{{ pageDescription }}</p></div><button class="ds-btn ds-btn-primary self-start" @click="openCreate"><span class="material-icons-round">add</span>{{ createLabel }}</button></div>
         </header>
 
         <section v-if="activeCategory === 'overview'" class="space-y-7">
@@ -36,13 +35,33 @@
         </section>
 
         <section v-else-if="activeCategory !== 'policies'" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden">
-          <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-4"><div class="relative"><span class="material-icons-round absolute left-3 top-2.5 text-slate-400 text-lg">search</span><input v-model="query" class="w-80 max-w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" :placeholder="`搜索${pageTitle}`" /></div><div class="flex gap-2"><button class="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold">所有团队</button><button class="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold">状态</button></div></div>
-          <div class="divide-y divide-slate-100 dark:divide-slate-700"><article v-for="item in filteredItems" :key="item.name" class="px-6 py-5 flex flex-col lg:flex-row lg:items-center gap-5 hover:bg-slate-50 dark:hover:bg-slate-700/30"><div class="w-11 h-11 rounded-xl bg-violet-50 dark:bg-violet-900/30 text-violet-600 flex items-center justify-center flex-shrink-0"><span class="material-icons-round">{{ currentIcon }}</span></div><div class="flex-1 min-w-0"><div class="flex items-center gap-3"><h3 class="text-base font-black truncate" style="margin-bottom: 0;">{{ item.name }}</h3><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black">{{ item.status }}</span></div><p class="text-xs text-slate-500 mt-2" style="margin-bottom: 0;">{{ item.description }}</p></div><div class="grid grid-cols-2 md:grid-cols-3 gap-8 text-xs min-w-[360px]"><div><span class="block text-slate-400 mb-1">责任团队</span><strong>{{ item.owner }}</strong></div><div><span class="block text-slate-400 mb-1">{{ item.metricLabel }}</span><strong>{{ item.metric }}</strong></div><div><span class="block text-slate-400 mb-1">最近更新</span><strong>{{ item.updated }}</strong></div></div><button class="p-2 text-slate-400 hover:text-primary"><span class="material-icons-round">more_horiz</span></button></article></div>
+          <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-4"><div class="relative"><span class="material-icons-round absolute left-3 top-2.5 text-slate-400 text-lg">search</span><input v-model="query" class="w-80 max-w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" :placeholder="`搜索${pageTitle}`" /></div><div class="flex flex-wrap gap-2"><select v-model="ownerFilter" aria-label="责任团队" class="ds-input"><option value="">所有团队</option><option v-for="owner in owners" :key="owner">{{ owner }}</option></select><select v-model="statusFilter" aria-label="资源状态" class="ds-input"><option value="">所有状态</option><option v-for="status in statuses" :key="status">{{ status }}</option></select><button class="ds-btn ds-btn-ghost" @click="resetFilters">重置</button></div></div>
+          <div class="divide-y divide-slate-100 dark:divide-slate-700"><article v-for="item in filteredItems" :key="item.name" class="px-6 py-5 flex flex-col lg:flex-row lg:items-center gap-5 hover:bg-slate-50 dark:hover:bg-slate-700/30"><div class="w-11 h-11 rounded-xl bg-violet-50 dark:bg-violet-900/30 text-violet-600 flex items-center justify-center flex-shrink-0"><span class="material-icons-round">{{ currentIcon }}</span></div><div class="flex-1 min-w-0"><div class="flex items-center gap-3"><button class="text-base font-semibold text-primary text-left break-words" @click="openDetail(item)">{{ item.name }}</button><span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black">{{ item.status }}</span></div><p class="text-xs text-slate-500 mt-2" style="margin-bottom: 0;">{{ item.description }}</p></div><div class="grid grid-cols-2 md:grid-cols-3 gap-8 text-xs min-w-0 lg:min-w-[320px]"><div><span class="block text-slate-400 mb-1">责任团队</span><strong>{{ item.owner }}</strong></div><div><span class="block text-slate-400 mb-1">{{ item.metricLabel }}</span><strong>{{ item.metric }}</strong></div><div><span class="block text-slate-400 mb-1">最近更新</span><strong>{{ item.updated }}</strong></div></div><button class="ds-btn ds-btn-ghost" @click="openEdit(item)">编辑</button></article><p v-if="!filteredItems.length" class="p-10 text-center text-fg-2">没有符合条件的资源，请调整筛选条件或创建资源。</p></div>
         </section>
 
-        <section v-else class="grid grid-cols-1 xl:grid-cols-2 gap-6"><div v-for="policy in policies" :key="policy.title" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-7 shadow-sm"><div class="flex justify-between"><span class="material-icons-round text-violet-600">{{ policy.icon }}</span><span class="text-[10px] font-black text-emerald-600 bg-emerald-50 rounded-full px-2.5 py-1">已启用</span></div><h3 class="text-lg font-black mt-5">{{ policy.title }}</h3><p class="text-sm text-slate-500">{{ policy.description }}</p><div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-500">{{ policy.coverage }}</div></div></section>
+        <section v-else class="grid grid-cols-1 xl:grid-cols-2 gap-6"><div v-for="policy in policies" :key="policy.title" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-7 shadow-sm"><div class="flex justify-between"><span class="material-icons-round text-violet-600">{{ policy.icon }}</span><span class="text-[10px] font-black text-emerald-600 bg-emerald-50 rounded-full px-2.5 py-1">{{ policy.status || '已启用' }}</span></div><h3 class="text-lg font-black mt-5">{{ policy.title }}</h3><p class="text-sm text-slate-500">{{ policy.description }}</p><div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-500">{{ policy.coverage }}</div></div></section>
       </div>
     </main>
+    <dialog ref="createDialog" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg max-h-[85vh] overflow-y-auto" aria-labelledby="ai-create-title">
+      <form @submit.prevent="saveResource" class="space-y-5">
+        <h2 id="ai-create-title" class="ds-section-title">{{ editingItem ? '编辑资源' : createLabel }}</h2>
+        <p class="text-sm text-fg-2">配置资源基本信息，保存为草稿后可继续完善。当前更改仅保留在本次页面会话中。</p>
+        <label v-if="activeCategory === 'overview'" class="block text-sm">资源类型<select v-model="draft.category" class="ds-input w-full mt-2"><option value="knowledge">企业知识库</option><option value="skills">Skill</option><option value="mcp">MCP 服务</option></select></label>
+        <label class="block text-sm">名称<input v-model="draft.name" autofocus required maxlength="80" class="ds-input w-full mt-2" /></label>
+        <label class="block text-sm">责任团队<input v-model="draft.owner" required maxlength="60" class="ds-input w-full mt-2" /></label>
+        <label class="block text-sm">用途说明<textarea v-model="draft.description" required maxlength="500" rows="3" class="ds-input w-full mt-2"></textarea></label>
+        <label class="block text-sm">可见范围<select v-model="draft.visibility" class="ds-input w-full mt-2"><option>仅责任团队</option><option>企业内可见</option></select></label>
+        <p v-if="formError" role="alert" class="text-sm text-danger">{{ formError }}</p>
+        <div class="flex justify-end gap-3"><button type="button" class="ds-btn ds-btn-ghost" @click="$refs.createDialog.close()">取消</button><button type="submit" class="ds-btn ds-btn-primary">{{ editingItem ? '保存修改' : '保存草稿' }}</button></div>
+      </form>
+    </dialog>
+    <dialog ref="detailDialog" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-xl max-h-[85vh] overflow-y-auto" aria-labelledby="ai-detail-title">
+      <template v-if="selectedItem">
+        <div class="flex justify-between items-start gap-4"><h2 id="ai-detail-title" class="ds-section-title break-words">{{ selectedItem.name }}</h2><button autofocus class="ds-btn ds-btn-ghost" @click="$refs.detailDialog.close()">关闭</button></div>
+        <p class="text-fg-2 my-5">{{ selectedItem.description }}</p>
+        <dl class="grid grid-cols-2 gap-6 text-sm"><div><dt class="text-fg-3">责任团队</dt><dd>{{ selectedItem.owner }}</dd></div><div><dt class="text-fg-3">状态</dt><dd>{{ selectedItem.status }}</dd></div><div><dt class="text-fg-3">可见范围</dt><dd>{{ selectedItem.visibility || '未配置' }}</dd></div><div><dt class="text-fg-3">最近更新</dt><dd>{{ selectedItem.updated }}</dd></div><div><dt class="text-fg-3">{{ selectedItem.metricLabel }}</dt><dd class="ds-num">{{ selectedItem.metric }}</dd></div></dl>
+      </template>
+    </dialog>
   </div>
 </template>
 
@@ -53,7 +72,7 @@ export default {
   name: 'AiResourceCenter', components: { TokenManagement },
   data() {
     return {
-      activeCategory: 'overview', query: '', notice: '',
+      activeCategory: 'overview', query: '', notice: '', draft: {}, formError: '', ownerFilter: '', statusFilter: '', editingItem: null, selectedItem: null,
       resourceItems: [{ id: 'overview', name: 'AI 资源概览', icon: 'space_dashboard' }, { id: 'knowledge', name: '企业知识库', icon: 'library_books', count: 18 }, { id: 'skills', name: 'Skills 管理', icon: 'psychology', count: 42 }, { id: 'mcp', name: 'MCP 服务', icon: 'hub', count: 16 }],
       governanceItems: [{ id: 'tokens', name: 'Token 管理', icon: 'key' }, { id: 'policies', name: '访问与使用策略', icon: 'policy' }],
       overviewCards: [{ id: 'knowledge', label: '企业知识库', value: '18', note: '92.4 万条可检索文档', icon: 'library_books', color: 'bg-blue-50 text-blue-600' }, { id: 'skills', label: 'Skills', value: '42', note: '31 个已通过企业审核', icon: 'psychology', color: 'bg-violet-50 text-violet-600' }, { id: 'mcp', label: 'MCP 服务', value: '16', note: '14 个服务运行正常', icon: 'hub', color: 'bg-emerald-50 text-emerald-600' }, { id: 'tokens', label: '活跃 Token', value: '128', note: '9 个将于 30 天内到期', icon: 'key', color: 'bg-amber-50 text-amber-600' }],
@@ -68,12 +87,55 @@ export default {
     }
   },
   computed: {
+    owners() { return [...new Set((this.datasets[this.activeCategory] || []).map(item => item.owner))] },
+    statuses() { return [...new Set((this.datasets[this.activeCategory] || []).map(item => item.status))] },
     mobileItems() { return [...this.resourceItems, ...this.governanceItems] },
     pageTitle() { return { overview: 'AI 资源概览', knowledge: '企业知识库', skills: 'Skills 管理', mcp: 'MCP 服务', policies: '访问与使用策略' }[this.activeCategory] },
     pageDescription() { return { overview: '统一管理企业 AI 所需的知识、能力、工具与机器凭据。', knowledge: '集中配置知识源、同步状态、可见范围与检索质量。', skills: '沉淀、审核和发布可被 AI 助手复用的企业工作流。', mcp: '统一注册 MCP 服务，控制工具权限、健康状态和调用证据。', policies: '对 AI 资源的访问、高风险操作、数据使用和成本进行统一治理。' }[this.activeCategory] },
     createLabel() { return { overview: '添加 AI 资源', knowledge: '新建知识库', skills: '创建 Skill', mcp: '注册 MCP 服务', policies: '新建策略' }[this.activeCategory] },
     currentIcon() { return { knowledge: 'library_books', skills: 'psychology', mcp: 'hub' }[this.activeCategory] },
-    filteredItems() { return (this.datasets[this.activeCategory] || []).filter(item => `${item.name}${item.owner}${item.description}`.toLowerCase().includes(this.query.toLowerCase())) }
+    filteredItems() { return (this.datasets[this.activeCategory] || []).filter(item => (!this.ownerFilter || item.owner === this.ownerFilter) && (!this.statusFilter || item.status === this.statusFilter) && `${item.name}${item.owner}${item.description}`.toLowerCase().includes(this.query.trim().toLowerCase())) }
+  },
+  watch: { activeCategory() { this.resetFilters() } },
+  methods: {
+    resetFilters() { this.query = ''; this.ownerFilter = ''; this.statusFilter = '' },
+    openDetail(item) { this.selectedItem = item; this.$nextTick(() => this.$refs.detailDialog.showModal()) },
+    openEdit(item) {
+      this.editingItem = item
+      this.draft = { ...item, category: this.activeCategory, visibility: item.visibility || '仅责任团队' }
+      this.formError = ''
+      this.$refs.createDialog.showModal()
+    },
+    openCreate() {
+      this.editingItem = null
+      this.draft = { category: this.activeCategory === 'overview' ? 'knowledge' : this.activeCategory, name: '', owner: '', description: '', visibility: '仅责任团队' }
+      this.formError = ''
+      this.$refs.createDialog.showModal()
+    },
+    saveResource() {
+      const { category, visibility } = this.draft
+      const name = this.draft.name.trim()
+      const owner = this.draft.owner.trim()
+      const description = this.draft.description.trim()
+      if (!name || !owner || !description) { this.formError = '请填写名称、责任团队和用途说明，不能只包含空格。'; return }
+      const items = category === 'policies' ? this.policies : this.datasets[category]
+      if (items.some(item => item !== this.editingItem && (item.name || item.title).toLowerCase() === name.toLowerCase())) { this.formError = '同类资源已存在该名称，请使用其他名称。'; return }
+      if (this.editingItem) {
+        Object.assign(this.editingItem, { name, owner, description, visibility, updated: '刚刚' })
+      } else if (category === 'policies') {
+        items.unshift({ title: name, description, icon: 'policy', status: '草稿', coverage: `责任团队：${owner} · ${visibility} · 尚未启用` })
+      } else {
+        items.unshift({ name, owner, description, visibility, status: '草稿', metricLabel: category === 'knowledge' ? '文档数' : '调用次数', metric: '0', updated: '刚刚' })
+      }
+      this.activeCategory = category
+      this.resetFilters()
+      this.notice = this.editingItem ? `「${name}」已更新。` : `「${name}」已保存为草稿。`
+      this.$refs.createDialog.close()
+    }
   }
 }
 </script>
+
+<style scoped>
+dialog::backdrop { background: rgb(0 0 0 / 40%); }
+</style>

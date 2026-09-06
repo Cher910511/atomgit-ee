@@ -1,6 +1,6 @@
 <template>
   <div class="bg-surface border-b border-border sticky z-40 h-[52px] overflow-x-auto" style="top: var(--ds-header-h);">
-    <div class="layout-container flex h-full gap-7 min-w-max">
+    <div class="layout-container navigation-content flex h-full gap-7 min-w-max">
         <a
           v-for="item in navItems"
           :key="item.id"
@@ -56,3 +56,9 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+@media (max-width: 767px) {
+  .navigation-content { padding-left: 16px; padding-right: 16px; }
+}
+</style>

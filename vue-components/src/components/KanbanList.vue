@@ -6,6 +6,7 @@
         <span class="material-icons-round text-slate-400 text-xl">search</span>
       </div>
       <input
+        v-model="query"
         type="text"
         class="focus:ring-primary focus:border-primary block w-full pl-10 pr-4 py-3 sm:text-sm border-slate-300 dark:border-slate-700 dark:bg-surface-dark dark:text-white rounded-lg transition-all shadow-sm placeholder-slate-400"
         placeholder="搜索看板..."
@@ -31,18 +32,18 @@
           <span :class="[
             'px-1.5 py-0.5 rounded-md text-xs font-semibold',
             activeTab === tab.id ? 'bg-slate-100 dark:bg-slate-600' : 'bg-transparent text-slate-400'
-          ]">{{ tab.count }}</span>
+          ]">{{ tab.id === 'all' ? kanbans.length : kanbans.filter(item => item.status === tab.id).length }}</span>
         </button>
       </div>
 
       <!-- Actions -->
       <div class="flex items-center gap-3">
-        <button class="flex items-center space-x-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
+        <button @click="sortByName = !sortByName" class="flex items-center space-x-1.5 text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white px-3 py-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
           <span class="material-icons-round text-base">sort</span>
-          <span>排序</span>
+          <span>{{ sortByName ? '按名称排序' : '默认排序' }}</span>
         </button>
         <div class="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-1 hidden sm:block"></div>
-        <button class="btn btn-primary !py-1.5 !px-4 !text-xs !rounded-full shadow-sm">
+        <button class="ds-btn ds-btn-primary" @click="newName = ''; formError = ''; $refs.createDialog.showModal()">
           <span class="material-icons-round text-sm">add</span>
           新建看板
         </button>
@@ -95,33 +96,27 @@
         </div>
         
         <!-- Hover Actions -->
-        <div class="hidden group-hover:flex items-center space-x-1 absolute right-4 top-3 bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700 rounded-md p-1 z-10">
-          <button class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all rounded" @click.stop="handleClose(kanban)" title="关闭看板">
-            <span class="material-icons-round text-lg">close</span>
+        <div class="flex items-center space-x-1 absolute right-4 top-3 bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700 rounded-md p-1 z-10">
+          <button class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all rounded" @click.stop="handleClose(kanban)" :title="kanban.status === 'open' ? '关闭看板' : '重新开启'">
+            <span class="material-icons-round text-lg">{{ kanban.status === 'open' ? 'close' : 'refresh' }}</span>
           </button>
-          <button class="p-1 text-slate-400 hover:text-blue-500 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all rounded" title="预览">
+          <button class="p-1 text-slate-400 hover:text-blue-500 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all rounded" title="预览" @click.stop="$emit('select-kanban', kanban)">
             <span class="material-icons-round text-lg">visibility</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- Pagination -->
-    <div class="mt-8 flex justify-center pb-4">
-      <nav aria-label="Pagination" class="flex items-center space-x-1">
-        <button class="relative inline-flex items-center px-3 py-2 text-xs font-bold text-slate-500 bg-white dark:bg-surface-dark dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
-          <span class="material-icons-round text-sm">chevron_left</span> 上一页
-        </button>
-        <button class="z-10 bg-primary text-white relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md shadow-sm">1</button>
-        <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md transition-all">2</button>
-        <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hidden md:inline-flex relative items-center px-4 py-2 text-xs font-bold rounded-md transition-all">3</button>
-        <span class="relative inline-flex items-center px-4 py-2 text-xs font-bold text-slate-400 bg-transparent">...</span>
-        <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hidden md:inline-flex relative items-center px-4 py-2 text-xs font-bold rounded-md transition-all">100</button>
-        <button class="relative inline-flex items-center px-3 py-2 text-xs font-bold text-slate-500 bg-white dark:bg-surface-dark dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
-          下一页 <span class="material-icons-round text-sm">chevron_right</span>
-        </button>
-      </nav>
-    </div>
+    <p v-if="!filteredKanbans.length" class="ds-card p-8 text-center text-fg-2">没有符合条件的看板。</p>
+    <p class="text-sm text-fg-3 text-center">共 {{ filteredKanbans.length }} 个看板</p>
+    <dialog ref="createDialog" aria-labelledby="kanban-create-title" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg">
+      <form @submit.prevent="createKanban" class="space-y-5">
+        <h2 id="kanban-create-title" class="ds-section-title">新建看板</h2>
+        <label class="block text-sm">看板名称<input v-model="newName" autofocus required maxlength="80" class="ds-input w-full mt-2" /></label>
+        <p v-if="formError" role="alert" class="text-danger text-sm">{{ formError }}</p>
+        <div class="flex justify-end gap-3"><button type="button" class="ds-btn ds-btn-ghost" @click="$refs.createDialog.close()">取消</button><button class="ds-btn ds-btn-primary" type="submit">创建</button></div>
+      </form>
+    </dialog>
     
     <p class="text-center text-[11px] font-bold text-slate-400 mt-12 mb-4 uppercase tracking-widest">AtomGit Enterprise · © 2024</p>
   </div>
@@ -130,9 +125,11 @@
 <script>
 export default {
   name: 'KanbanList',
+  emits: ['select-kanban', 'names-change'],
   data() {
     return {
       activeTab: 'open',
+      query: '', sortByName: false, newName: '', formError: '',
       tabs: [
         { id: 'open', label: '开启中', count: 895 },
         { id: 'closed', label: '已关闭', count: 96 },
@@ -180,15 +177,34 @@ export default {
     }
   },
   computed: {
+    kanbanNames() { return this.kanbans.map(kanban => kanban.name) },
     filteredKanbans() {
-      if (this.activeTab === 'all') return this.kanbans
-      return this.kanbans.filter(k => k.status === this.activeTab)
+      const items = this.kanbans.filter(k => (this.activeTab === 'all' || k.status === this.activeTab) && k.name.toLowerCase().includes(this.query.trim().toLowerCase()))
+      return this.sortByName ? items.sort((a, b) => a.name.localeCompare(b.name, 'zh-CN')) : items
     }
+  },
+  watch: {
+    kanbanNames: { immediate: true, handler(names) { this.$emit('names-change', names) } }
   },
   methods: {
     handleClose(kanban) {
-      console.log('Close kanban:', kanban.id)
+      kanban.status = kanban.status === 'open' ? 'closed' : 'open'
+      kanban.updatedAt = '刚刚'
+    },
+    createKanban() {
+      const name = this.newName.trim()
+      if (!name) { this.formError = '请输入看板名称。'; return }
+      if (this.kanbans.some(item => item.name.toLowerCase() === name.toLowerCase())) { this.formError = '该看板名称已存在。'; return }
+      this.kanbans.unshift({ id: Math.max(0, ...this.kanbans.map(item => item.id)) + 1, name, icon: 'view_kanban', colorClass: 'bg-surface-2 text-primary', updatedAt: '刚刚', status: 'open' })
+      this.activeTab = 'open'
+      this.query = ''
+      this.$refs.createDialog.close()
     }
   }
 }
 </script>
+
+<style scoped>
+dialog { margin: auto !important; }
+dialog::backdrop { background: rgb(0 0 0 / 40%); }
+</style>

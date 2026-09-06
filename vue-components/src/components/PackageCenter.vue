@@ -49,31 +49,46 @@
         <section v-if="['npm', 'maven', 'docker', 'all'].includes(activeType)" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden">
           <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
             <div><h2 class="text-lg font-black text-slate-900 dark:text-white" style="margin-bottom: 2px;">{{ activeTitle }}</h2><p class="text-xs text-slate-500" style="margin-bottom: 0;">默认按最近更新排序，可下钻到版本、SBOM 与依赖方。</p></div>
-            <button class="px-4 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300" @click="notice = '可按责任团队、风险等级和更新时间筛选制品。'"><span class="material-icons-round text-sm align-middle mr-1">tune</span>筛选</button>
+            <button class="ds-btn ds-btn-ghost" :aria-expanded="showFilters" @click="showFilters = !showFilters"><span class="material-icons-round text-sm">tune</span>筛选</button>
+          </div>
+          <div v-if="showFilters" class="p-4 flex flex-wrap items-center gap-4 border-b border-border bg-surface">
+            <label class="text-sm text-fg-2">责任团队 <select v-model="ownerFilter" class="ds-input"><option value="">全部团队</option><option v-for="owner in owners" :key="owner">{{ owner }}</option></select></label>
+            <label class="text-sm text-fg-2">风险 <select v-model="riskFilter" class="ds-input"><option value="">全部风险</option><option>安全</option><option>待处理</option></select></label>
+            <button class="ds-btn ds-btn-ghost" @click="ownerFilter = ''; riskFilter = ''; query = ''">重置</button>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
               <thead class="bg-slate-50 dark:bg-slate-900/40 text-[10px] uppercase tracking-widest text-slate-400"><tr><th class="px-6 py-4">制品</th><th class="px-6 py-4">类型</th><th class="px-6 py-4">最新版本</th><th class="px-6 py-4">责任团队</th><th class="px-6 py-4">依赖仓库</th><th class="px-6 py-4">风险</th><th class="px-6 py-4">更新时间</th></tr></thead>
               <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-                <tr v-for="pkg in filteredPackages" :key="pkg.name" class="hover:bg-slate-50 dark:hover:bg-slate-700/40 cursor-pointer" @click="notice = `${pkg.name} · ${pkg.version}：版本、SBOM 与依赖方详情已选中。`">
-                  <td class="px-6 py-5"><div class="font-black text-slate-900 dark:text-white">{{ pkg.name }}</div><div class="text-xs text-slate-400 mt-1">{{ pkg.scope }}</div></td>
+                <tr v-for="pkg in filteredPackages" :key="pkg.name" class="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                  <td class="px-6 py-5"><button class="font-semibold text-primary text-left" @click="openDetail(pkg)">{{ pkg.name }}</button><div class="text-xs text-slate-400 mt-1">{{ pkg.scope }}</div></td>
                   <td class="px-6 py-5"><span class="px-2.5 py-1 rounded-lg text-[10px] font-black" :class="typeClass(pkg.type)">{{ pkg.type }}</span></td>
                   <td class="px-6 py-5 font-mono font-bold">{{ pkg.version }}</td><td class="px-6 py-5">{{ pkg.owner }}</td><td class="px-6 py-5 font-black">{{ pkg.repos }}</td>
                   <td class="px-6 py-5"><span :class="pkg.risk === '安全' ? 'text-emerald-600' : 'text-amber-600'" class="font-bold">{{ pkg.risk }}</span></td><td class="px-6 py-5 text-slate-500">{{ pkg.updated }}</td>
                 </tr>
+                <tr v-if="!filteredPackages.length"><td colspan="7" class="p-12 text-center text-fg-2">没有符合条件的制品，请调整搜索或筛选条件。</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
         <section v-else class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-          <div v-for="policy in policies" :key="policy.title" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-7 shadow-sm">
+          <div v-for="policy in visiblePolicies" :key="policy.title" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-7 shadow-sm">
             <div class="flex items-start justify-between"><div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-primary flex items-center justify-center"><span class="material-icons-round">{{ policy.icon }}</span></div><span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black">已启用</span></div>
             <h3 class="text-lg font-black mt-5">{{ policy.title }}</h3><p class="text-sm text-slate-500">{{ policy.description }}</p><div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-700 text-xs font-bold text-slate-500">{{ policy.coverage }}</div>
           </div>
         </section>
       </div>
     </main>
+    <dialog ref="detailDialog" aria-labelledby="package-detail-title" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-2xl max-h-[85vh] overflow-y-auto">
+      <template v-if="selectedPackage">
+        <div class="flex items-start justify-between gap-4"><h2 id="package-detail-title" class="ds-section-title break-all">{{ selectedPackage.name }}</h2><button autofocus class="ds-btn ds-btn-ghost" aria-label="关闭制品详情" @click="$refs.detailDialog.close()">关闭</button></div>
+        <p class="text-fg-2 mt-2">当前版本与发布信息</p>
+        <dl class="grid grid-cols-2 gap-6 my-6 text-sm"><div v-for="field in detailFields" :key="field.label"><dt class="text-fg-3 mb-1">{{ field.label }}</dt><dd class="text-fg break-words">{{ field.value }}</dd></div></dl>
+        <div class="ds-alert-warning" v-if="selectedPackage.risk !== '安全'">该制品存在待处理风险，请联系责任团队完成审查后再使用。</div>
+        <p class="text-sm text-fg-3 mt-4">当前为示例制品数据，版本历史、SBOM 明细与依赖仓库清单尚未接入。</p>
+      </template>
+    </dialog>
   </div>
 </template>
 
@@ -82,7 +97,7 @@ export default {
   name: 'PackageCenter',
   data() {
     return {
-      activeType: 'all', query: '', notice: '',
+      activeType: 'all', query: '', notice: '', showFilters: false, ownerFilter: '', riskFilter: '', selectedPackage: null,
       packageTypes: [{ id: 'all', name: '全部制品', icon: 'inventory_2', count: 426 }, { id: 'npm', name: 'npm Packages', icon: 'javascript', count: 186 }, { id: 'maven', name: 'Maven Packages', icon: 'coffee', count: 142 }, { id: 'docker', name: 'Docker Images', icon: 'layers', count: 98 }],
       governanceItems: [{ id: 'sources', name: '来源与白名单', icon: 'check_circle' }, { id: 'retention', name: '保留与清理策略', icon: 'auto_delete' }],
       stats: [{ label: '制品总数', value: '426', note: '本月新增 38', icon: 'inventory_2', tone: 'text-emerald-600' }, { label: '占用存储', value: '1.86 TB', note: '预算使用 72%', icon: 'storage', tone: 'text-amber-600' }, { label: '高危漏洞', value: '7', note: '4 个制品待升级', icon: 'security', tone: 'text-red-500' }, { label: '受信发布者', value: '24', note: '覆盖 91% 下载', icon: 'verified_user', tone: 'text-emerald-600' }],
@@ -91,10 +106,20 @@ export default {
     }
   },
   computed: {
+    owners() { return [...new Set(this.packages.map(pkg => pkg.owner))] },
+    visiblePolicies() { return this.activeType === 'retention' ? this.policies.filter(policy => policy.icon === 'auto_delete') : this.policies.filter(policy => policy.icon !== 'auto_delete') },
+    detailFields() { const pkg = this.selectedPackage; return pkg ? [{ label: '类型', value: pkg.type }, { label: '最新版本', value: pkg.version }, { label: '责任团队', value: pkg.owner }, { label: '所属空间', value: pkg.scope }, { label: '依赖仓库数', value: pkg.repos }, { label: '风险状态', value: pkg.risk }, { label: '最近更新', value: pkg.updated }] : [] },
     mobileItems() { return [...this.packageTypes, ...this.governanceItems] },
     activeTitle() { return this.packageTypes.find(item => item.id === this.activeType)?.name || '全部制品' },
-    filteredPackages() { return this.packages.filter(pkg => (this.activeType === 'all' || pkg.type.toLowerCase() === this.activeType) && `${pkg.name}${pkg.owner}${pkg.version}`.toLowerCase().includes(this.query.toLowerCase())) }
+    filteredPackages() { return this.packages.filter(pkg => (this.activeType === 'all' || pkg.type.toLowerCase() === this.activeType) && (!this.ownerFilter || pkg.owner === this.ownerFilter) && (!this.riskFilter || pkg.risk === this.riskFilter) && `${pkg.name}${pkg.owner}${pkg.version}`.toLowerCase().includes(this.query.trim().toLowerCase())) }
   },
-  methods: { typeClass(type) { return { npm: 'bg-red-50 text-red-600', Maven: 'bg-orange-50 text-orange-600', Docker: 'bg-blue-50 text-blue-600' }[type] } }
+  methods: {
+    openDetail(pkg) { this.selectedPackage = pkg; this.$nextTick(() => this.$refs.detailDialog.showModal()) },
+    typeClass(type) { return { npm: 'bg-red-50 text-red-600', Maven: 'bg-orange-50 text-orange-600', Docker: 'bg-blue-50 text-blue-600' }[type] }
+  }
 }
 </script>
+
+<style scoped>
+dialog::backdrop { background: rgb(0 0 0 / 40%); }
+</style>

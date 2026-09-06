@@ -1,16 +1,9 @@
 <template>
-  <Transition
-    enter-active-class="transition-all duration-200 ease-out"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition-all duration-150 ease-in"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0"
-  >
-    <div
-      v-if="show"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm"
-      style="min-height: 100vh; min-height: 100dvh; margin: 0 !important;"
+    <dialog
+      ref="dialog"
+      class="ds-card text-fg p-0 w-[calc(100%_-_2rem)] max-w-lg max-h-[90vh] overflow-y-auto"
+      aria-labelledby="new-org-title"
+      @cancel.prevent="$emit('close')"
       @click.self="$emit('close')"
     >
       <Transition
@@ -29,12 +22,13 @@
           <!-- Header -->
           <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-surface-dark">
             <div>
-              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h3 id="new-org-title" class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
                 添加组织
               </h3>
               <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Create New Organization</p>
             </div>
             <button
+              aria-label="关闭添加组织"
               class="text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl p-2 transition-all"
               @click="$emit('close')"
             >
@@ -51,6 +45,9 @@
               </label>
               <input 
                 v-model="form.name"
+                autofocus
+                aria-label="组织名称"
+                maxlength="100"
                 type="text" 
                 placeholder="例如：技术研发中心" 
                 class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
@@ -68,13 +65,15 @@
                 </span>
                 <input 
                   v-model="form.slug"
+                  aria-label="组织标识"
+                  maxlength="100"
                   type="text" 
                   placeholder="tech-center" 
                   class="flex-1 px-4 py-3 bg-slate-50 dark:bg-slate-800 border-none text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
                 >
               </div>
               <p class="text-[10px] text-slate-400 dark:text-slate-500 px-1">
-                仅支持小写字母、数字和连字符，设置后不可修改。
+                仅支持小写字母、数字和连字符，连字符不能在首尾或连续出现，设置后不可修改。
               </p>
             </div>
 
@@ -83,6 +82,8 @@
               <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">组织描述</label>
               <textarea 
                 v-model="form.description"
+                maxlength="500"
+                aria-label="组织描述"
                 rows="3" 
                 placeholder="请输入组织简介..." 
                 class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
@@ -120,6 +121,7 @@
           </div>
 
           <!-- Footer -->
+          <p v-if="error" role="alert" class="px-6 pb-4 text-sm text-danger">{{ error }}</p>
           <div class="bg-slate-50 dark:bg-slate-800/50 px-6 py-4 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800 mt-auto">
             <button
               class="rounded-xl px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-black uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
@@ -138,14 +140,14 @@
           </div>
         </div>
       </Transition>
-    </div>
-  </Transition>
+    </dialog>
 </template>
 
 <script>
 export default {
   name: 'NewOrgModal',
   props: {
+    error: { type: String, default: '' },
     show: {
       type: Boolean,
       default: false
@@ -164,11 +166,12 @@ export default {
   },
   computed: {
     isValid() {
-      return this.form.name.trim().length > 0 && this.form.slug.trim().length > 0
+      return this.form.name.trim().length > 0 && this.form.name.trim().length <= 100 && this.form.slug.trim().length <= 100 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(this.form.slug.trim())
     }
   },
   watch: {
     show(newVal) {
+      this.$nextTick(() => { if (newVal) this.$refs.dialog.showModal(); else this.$refs.dialog.close() })
       if (newVal) {
         this.form = {
           name: '',
@@ -187,14 +190,15 @@ export default {
   },
   methods: {
     handleSubmit() {
+      if (!this.isValid) return
       this.$emit('submit', { ...this.form })
-      this.$emit('close')
     }
   }
 }
 </script>
 
 <style scoped>
+dialog { margin: auto !important; }
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
 }

@@ -1,14 +1,15 @@
 <template>
-  <div class="flex flex-1 overflow-hidden bg-background-light dark:bg-background-dark">
+  <div class="flex flex-col lg:flex-row flex-1 overflow-hidden bg-background-light dark:bg-background-dark">
     <!-- Sidebar -->
     <SettingsSidebar 
       :active-category="currentCategory"
+      :org-count="orgCount"
       @category-change="handleCategoryChange"
     />
     
     <!-- Main Content Area -->
-    <main class="flex-1 overflow-y-auto custom-scrollbar relative">
-      <div class="max-w-[1920px] mx-auto p-12 h-full">
+    <main class="flex-1 min-w-0 overflow-y-auto custom-scrollbar relative">
+      <div class="max-w-[1920px] mx-auto p-4 sm:p-6 xl:p-12 h-full">
         <!-- Render current category component -->
         <template v-if="currentCategory === 'basic_info'">
           <BasicSettings />
@@ -18,9 +19,6 @@
         </template>
         <template v-else-if="currentCategory === 'roles'">
           <RoleManagement />
-        </template>
-        <template v-else-if="currentCategory === 'orgs'">
-          <OrgManagement />
         </template>
         <template v-else-if="currentCategory === 'runners'">
           <RunnerManagement />
@@ -54,7 +52,7 @@
         </template>
         
         <!-- Placeholder for other categories -->
-        <template v-else>
+        <template v-else-if="currentCategory !== 'orgs'">
           <div class="flex flex-col items-center justify-center h-full py-20 text-center">
             <div class="w-32 h-32 bg-slate-100 dark:bg-slate-800 rounded-xl flex items-center justify-center mb-10 shadow-inner group">
               <span class="material-icons-round text-5xl text-slate-300 group-hover:text-primary transition-colors duration-500">construction</span>
@@ -69,6 +67,7 @@
             </button>
           </div>
         </template>
+        <KeepAlive><OrgManagement v-if="currentCategory === 'orgs'" @count-change="orgCount = $event" /></KeepAlive>
       </div>
     </main>
   </div>
@@ -118,7 +117,8 @@ export default {
   },
   data() {
     return {
-      currentCategory: this.initialCategory
+      currentCategory: this.initialCategory,
+      orgCount: null
     }
   },
   watch: {

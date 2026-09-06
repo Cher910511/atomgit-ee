@@ -1,5 +1,6 @@
 <template>
   <div class="basic-settings space-y-6">
+    <p v-if="message" :role="hasError ? 'alert' : 'status'" class="ds-card p-4 text-sm" :class="hasError ? 'text-danger' : 'text-fg-2'">{{ message }}</p>
     <!-- Header -->
     <div class="mb-8">
       <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">企业信息</h1>
@@ -31,7 +32,7 @@
                 更换 Logo
               </button>
               <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">支持 JPG, PNG 格式，最大 2MB。</p>
-              <input type="file" ref="fileInput" class="hidden" @change="handleFileChange" accept="image/*" />
+              <input type="file" ref="fileInput" class="hidden" @change="handleFileChange" accept="image/jpeg,image/png" />
             </div>
           </div>
         </div>
@@ -114,9 +115,12 @@
         </div>
 
       <!-- Footer -->
-      <div class="px-8 py-5 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 flex justify-end">
+      <div class="px-8 py-5 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 flex flex-wrap items-center justify-end gap-3">
+        <span class="text-sm text-fg-3 mr-auto">{{ isDirty ? '有未保存的更改' : '没有未保存的更改' }}</span>
+        <button class="ds-btn ds-btn-ghost" :disabled="!isDirty" @click="discardChanges">取消更改</button>
         <button 
-          class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+          class="ds-btn ds-btn-primary"
+          :disabled="!isDirty"
           @click="saveSettings"
         >
           保存更改
@@ -129,8 +133,12 @@
 <script>
 export default {
   name: 'BasicSettings',
+  created() { this.savedData = { ...this.formData } },
+  beforeUnmount() { this.previewUrls.forEach(url => URL.revokeObjectURL(url)) },
+  computed: { isDirty() { return JSON.stringify(this.formData) !== JSON.stringify(this.savedData) } },
   data() {
     return {
+      savedData: null, message: '', hasError: false, previewUrls: [],
       formData: {
         name: 'AtomGit Code Hosting',
         logo: null,
@@ -147,15 +155,36 @@ export default {
     },
     handleFileChange(event) {
       const file = event.target.files[0]
+      event.target.value = ''
       if (file) {
-        // Create preview URL
-        this.formData.logo = URL.createObjectURL(file)
+        if (!['image/jpeg', 'image/png'].includes(file.type) || file.size > 2 * 1024 * 1024) {
+          this.hasError = true
+          this.message = '请选择不超过 2MB 的 JPG 或 PNG 图片。'
+          return
+        }
+        const url = URL.createObjectURL(file)
+        this.previewUrls.push(url)
+        this.formData.logo = url
+        this.message = ''
       }
     },
+    discardChanges() { this.formData = { ...this.savedData }; this.message = '已恢复到本页最近保存的内容。'; this.hasError = false },
     saveSettings() {
-      // Logic would go here
-      console.log('Saving Basic Settings:', this.formData)
-      alert('保存成功')
+      const draft = Object.fromEntries(Object.entries(this.formData).map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value]))
+      this.hasError = true
+      if (!draft.name || draft.name.length > 100) { this.message = '企业名称不能为空，且不能超过 100 个字符。'; return }
+      if (draft.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email)) { this.message = '请输入有效的联系邮箱。'; return }
+      if (draft.website) {
+        try {
+          const url = new URL(draft.website.includes('://') ? draft.website : `https://${draft.website}`)
+          if (url.protocol !== 'https:' || url.username || url.password || /\s/.test(draft.website)) throw new Error('invalid')
+          draft.website = url.href.replace(/^https:\/\//, '').replace(/\/$/, '')
+        } catch { this.message = '请输入有效的 HTTPS 官方网址。'; return }
+      }
+      this.formData = { ...draft }
+      this.savedData = { ...draft }
+      this.hasError = false
+      this.message = '企业资料已保存到当前页面会话，尚未同步到服务器。'
     }
   }
 }
