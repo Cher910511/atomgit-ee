@@ -57,13 +57,14 @@ export default {
     },
     modelValue: {
       type: Boolean,
-      default: true
+      default: undefined // 不设默认值：未传时走非受控模式，由 internalShow 作为单一数据源
     }
   },
   emits: ['update:modelValue', 'close'],
   data() {
     return {
-      internalShow: this.modelValue
+      // 非受控模式下的内部显示状态；受控模式下随 modelValue 同步
+      internalShow: this.modelValue !== undefined ? this.modelValue : true
     }
   },
   computed: {

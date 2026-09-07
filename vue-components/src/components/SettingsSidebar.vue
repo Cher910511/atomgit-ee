@@ -16,7 +16,7 @@
             @click.prevent="$emit('category-change', item.id)"
             :class="[
               activeCategory === item.id
-                ? 'bg-slate-900 text-white shadow-xl shadow-slate-200 dark:shadow-slate-900/20 active:scale-95 active'
+                ? 'ds-nav-selected active'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800',
               'group flex items-center justify-between px-4 py-3.5 text-sm font-bold rounded-xl transition-all no-underline'
             ]"
@@ -24,7 +24,7 @@
             <div class="flex items-center">
               <span
                 class="material-icons-round mr-3 text-xl"
-                :class="activeCategory === item.id ? 'text-white' : 'text-slate-400 group-hover:text-slate-500'"
+                :class="activeCategory === item.id ? 'text-primary' : 'text-slate-400 group-hover:text-slate-500'"
               >
                 {{ item.icon }}
               </span>
@@ -34,7 +34,7 @@
               v-if="item.id === 'orgs' ? orgCount !== null : item.count"
               :class="[
                 'text-[10px] px-1.5 py-0.5 rounded-lg font-black',
-                activeCategory === item.id ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
+                activeCategory === item.id ? 'ds-nav-count' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
               ]"
             >
               {{ item.id === 'orgs' ? orgCount : item.count }}

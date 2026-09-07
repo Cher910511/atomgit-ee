@@ -8,6 +8,13 @@
 
     <!-- Main Content Area -->
     <main class="flex-1 overflow-y-auto custom-scrollbar relative">
+      <!-- 移动端分类切换（与 DataSidebar 的分类保持双向同步） -->
+      <div class="lg:hidden px-6 pt-6">
+        <select :value="currentCategory" @change="handleCategoryChange($event.target.value)" class="ds-input" aria-label="数据中心分类">
+          <option v-for="item in navItems" :key="item.id" :value="item.id">{{ item.name }}</option>
+        </select>
+      </div>
+
       <div class="max-w-[1920px] mx-auto p-8 min-h-full">
         <!-- Render current category component -->
         <template v-if="currentCategory === 'traffic'">
@@ -32,7 +39,7 @@
             <p class="text-slate-500 mt-2 font-medium">我们正在接入更多维度的数据源，为您提供全方位的企业研发洞察。</p>
             <button 
               @click="currentCategory = 'traffic'"
-              class="mt-8 px-6 py-3 bg-primary text-white rounded-xl text-xs font-black uppercase tracking-widest shadow-lg shadow-primary/20 transition-all hover:-translate-y-1 active:scale-95"
+              class="ds-btn-primary mt-8 px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg transition-all hover:-translate-y-1 active:scale-95"
             >
               返回流量与用户分析
             </button>
@@ -71,7 +78,14 @@ export default {
   },
   data() {
     return {
-      currentCategory: this.initialCategory
+      currentCategory: this.initialCategory,
+      // 移动端下拉选项：与 DataSidebar 的分类保持一致
+      navItems: [
+        { id: 'traffic', name: '流量与用户' },
+        { id: 'efficiency', name: '生产与效能' },
+        { id: 'ecology', name: '贡献与生态' },
+        { id: 'cost', name: '资源与成本' }
+      ]
     }
   },
   watch: {
@@ -104,7 +118,6 @@ export default {
   methods: {
     handleCategoryChange(categoryId) {
       this.currentCategory = categoryId
-      console.log('Data category changed to:', categoryId)
     }
   }
 }

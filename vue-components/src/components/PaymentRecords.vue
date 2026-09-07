@@ -25,7 +25,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-          <tr v-for="(record, index) in paymentRecords" :key="index" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
+          <tr v-for="record in paymentRecords" :key="record.transactionId" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
             <td class="px-8 py-6">
               <span class="text-sm font-bold text-slate-900 dark:text-white">{{ record.date }}</span>
             </td>
@@ -60,17 +60,11 @@
         </tbody>
       </table>
 
-      <!-- Pagination -->
+      <!-- 数据统计（示例记录不足一页，无需分页控件，仅展示真实条数） -->
       <div class="px-8 py-6 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-          显示 <span class="text-slate-900 dark:text-white">{{ paymentRecords.length }}</span> 条，共 <span class="text-slate-900 dark:text-white">{{ totalRecords }}</span> 条记录
+          共 <span class="text-slate-900 dark:text-white">{{ paymentRecords.length }}</span> 条记录
         </p>
-        <div class="flex items-center gap-2">
-          <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-300 text-[10px] font-black opacity-50 cursor-not-allowed">‹</button>
-          <button class="w-8 h-8 rounded-lg bg-primary text-white text-[10px] font-black shadow-lg shadow-primary/20">1</button>
-          <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">2</button>
-          <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">›</button>
-        </div>
       </div>
     </div>
 
@@ -94,7 +88,6 @@ export default {
   },
   data() {
     return {
-      totalRecords: 25,
       paymentRecords: [
         {
           date: '2023-10-05 14:30:22',

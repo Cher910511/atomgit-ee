@@ -18,15 +18,15 @@
             <div class="relative group">
               <div class="w-24 h-24 rounded-full bg-gray-100 dark:bg-gray-800 border-2 border-dashed border-gray-300 dark:border-gray-600 flex items-center justify-center overflow-hidden">
                 <img v-if="formData.logo" :src="formData.logo" alt="Logo Preview" class="w-full h-full object-cover" />
-                <span v-else class="material-icons-outlined text-4xl text-gray-300 dark:text-gray-600">business</span>
+                <span v-else class="material-icons-round text-4xl text-gray-300 dark:text-gray-600" aria-hidden="true">business</span>
               </div>
               <div class="absolute inset-0 bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer" @click="triggerFileUpload">
-                <span class="material-icons-outlined text-white">edit</span>
+                <span class="material-icons-round text-white" aria-hidden="true">edit</span>
               </div>
             </div>
             <div>
               <button 
-                class="px-4 py-2 bg-white dark:bg-surface-dark border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-md shadow-sm text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                class="px-4 py-2 bg-white dark:bg-surface-dark border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 rounded-md shadow-sm text-sm font-medium hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
                 @click="triggerFileUpload"
               >
                 更换 Logo
@@ -46,7 +46,7 @@
               type="text" 
               id="ent-name" 
               v-model="formData.name"
-              class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-2 px-3 transition-colors"
+              class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary sm:text-sm py-2 px-3 transition-colors"
             />
           </div>
 
@@ -61,7 +61,7 @@
                 type="text" 
                 id="ent-website" 
                 v-model="formData.website"
-                class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white pl-16 py-2 px-3 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm transition-colors"
+                class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white pl-16 py-2 px-3 shadow-sm focus:border-primary focus:ring-primary sm:text-sm transition-colors"
                 placeholder="www.example.com"
               />
             </div>
@@ -72,13 +72,13 @@
             <label class="block text-sm font-medium text-gray-900 dark:text-white mb-1" for="ent-email">联系邮箱</label>
             <div class="relative rounded-md shadow-sm">
               <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <span class="material-icons-outlined text-gray-400 text-sm">email</span>
+                <span class="material-icons-round text-gray-400 text-sm" aria-hidden="true">email</span>
               </div>
               <input 
                 type="email" 
                 id="ent-email" 
                 v-model="formData.email"
-                class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white pl-10 py-2 px-3 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm transition-colors"
+                class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white pl-10 py-2 px-3 shadow-sm focus:border-primary focus:ring-primary sm:text-sm transition-colors"
               />
             </div>
           </div>
@@ -90,7 +90,7 @@
                 id="ent-desc" 
                 v-model="formData.description"
                 rows="3"
-                class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm py-2 px-3 transition-colors resizing-none"
+                class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary sm:text-sm py-2 px-3 transition-colors resizing-none"
                 placeholder="简要介绍您的企业..."
               ></textarea>
             </div>
@@ -101,13 +101,13 @@
             <label class="block text-sm font-medium text-gray-900 dark:text-white mb-1" for="ent-address">联系地址</label>
             <div class="relative rounded-md shadow-sm">
                <div class="absolute top-3 left-3 flex items-center pointer-events-none">
-                  <span class="material-icons-outlined text-gray-400 text-sm">place</span>
+                  <span class="material-icons-round text-gray-400 text-sm" aria-hidden="true">place</span>
                 </div>
               <textarea 
                 id="ent-address" 
                 v-model="formData.address"
                 rows="2"
-                class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white pl-10 py-2 px-3 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm transition-colors resizing-none"
+                class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white pl-10 py-2 px-3 shadow-sm focus:border-primary focus:ring-primary sm:text-sm transition-colors resizing-none"
               ></textarea>
             </div>
           </div>

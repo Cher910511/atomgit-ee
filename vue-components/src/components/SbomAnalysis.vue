@@ -18,7 +18,7 @@
             @click="viewMode = 'table'"
             :class="[
               'px-4 py-2 rounded-lg text-xs font-black transition-all flex items-center gap-2 uppercase tracking-widest',
-              viewMode === 'table' ? 'bg-white dark:bg-slate-700 text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+              viewMode === 'table' ? 'ds-nav-selected shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             ]"
           >
             <span class="material-icons-round text-sm">table_rows</span>
@@ -28,14 +28,14 @@
             @click="viewMode = 'tree'"
             :class="[
               'px-4 py-2 rounded-lg text-xs font-black transition-all flex items-center gap-2 uppercase tracking-widest',
-              viewMode === 'tree' ? 'bg-white dark:bg-slate-700 text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+              viewMode === 'tree' ? 'ds-nav-selected shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             ]"
           >
             <span class="material-icons-round text-sm">account_tree</span>
             依赖树
           </button>
         </div>
-        <button class="flex items-center justify-center px-5 py-3 text-[10px] font-black text-white bg-slate-900 dark:bg-slate-700 rounded-xl hover:shadow-xl transition-all active:scale-95 shadow-md uppercase tracking-[0.2em]">
+        <button class="ds-btn-primary flex items-center justify-center px-5 py-3 text-[10px] font-black rounded-xl hover:shadow-xl transition-all active:scale-95 shadow-md uppercase tracking-[0.2em]">
           <span class="material-icons-round text-lg mr-2">download</span>
           导出 SPDX
         </button>
@@ -121,7 +121,7 @@
               <td class="px-8 py-6 text-right">
                 <button 
                   @click="openDetail(comp)"
-                  class="text-[10px] font-black text-primary hover:text-primary-dark transition-colors uppercase tracking-widest flex items-center justify-end gap-1 ml-auto group/btn"
+                  class="text-[10px] font-black text-primary hover:text-primary-fg transition-colors uppercase tracking-widest flex items-center justify-end gap-1 ml-auto group/btn"
                 >
                   查看详情
                   <span class="material-icons-round text-sm group-hover/btn:translate-x-1 transition-transform">chevron_right</span>
@@ -137,7 +137,7 @@
             Showing <span class="text-slate-900 dark:text-white">{{ components.length }}</span> of <span class="text-slate-900 dark:text-white">56</span> Components Found
           </p>
           <div class="flex items-center gap-2">
-            <button class="w-8 h-8 rounded-lg bg-primary text-white text-[10px] font-black shadow-lg shadow-primary/20">1</button>
+            <button class="ds-nav-selected w-8 h-8 rounded-lg text-[10px] font-black shadow-lg">1</button>
             <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">2</button>
             <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all font-mono">...</button>
           </div>
@@ -170,9 +170,11 @@
       ></div>
       
       <!-- Transformable Content Area -->
+      <!-- 内容层 pointer-events-none，让拖拽空白处的事件穿透到画布容器上触发平移；
+           内部节点元素单独加 pointer-events-auto 恢复点击/拖拽 -->
       <div 
         ref="canvasContent"
-        class="absolute inset-0 pointer-events-auto"
+        class="absolute inset-0 pointer-events-none"
         :style="{ 
           transform: `translate(${canvasX}px, ${canvasY}px) scale(${canvasZoom})`,
           transformOrigin: '0 0',
@@ -197,7 +199,7 @@
           
           <!-- Root Node -->
           <div 
-            class="absolute select-none"
+            class="absolute select-none pointer-events-auto"
             :style="{ 
               top: rootNode.y + (rootNode.offsetY || 0) + 'px', 
               left: rootNode.x + (rootNode.offsetX || 0) + 'px',
@@ -221,7 +223,7 @@
           <div 
             v-for="node in visibleNodes" 
             :key="node.id" 
-            class="absolute select-none"
+            class="absolute select-none pointer-events-auto"
             :style="{ 
               top: node.y  + 'px', 
               left: node.x + 'px',
@@ -330,7 +332,7 @@
               <span class="material-icons-round text-sm">download</span>
               导出列表
             </button>
-            <button @click="showProjectsModal = false" class="flex-1 py-3 bg-slate-900 dark:bg-slate-700 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-slate-900/20 active:scale-95 transition-all">关闭窗口</button>
+            <button @click="showProjectsModal = false" class="ds-btn-ghost flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg active:scale-95 transition-all">关闭窗口</button>
           </div>
         </div>
       </div>
@@ -692,6 +694,13 @@ export default {
       const zoomSpeed = 0.001
       const delta = -event.deltaY
       const newZoom = Math.min(Math.max(0.5, this.canvasZoom + delta * zoomSpeed), 2)
+      // 以鼠标位置为缩放原点：保持光标下的画布点在缩放前后位置不变
+      const rect = this.$refs.canvasContainer.getBoundingClientRect()
+      const mx = event.clientX - rect.left
+      const my = event.clientY - rect.top
+      const scale = newZoom / this.canvasZoom
+      this.canvasX = mx - (mx - this.canvasX) * scale
+      this.canvasY = my - (my - this.canvasY) * scale
       this.canvasZoom = newZoom
     },
     startNodeDrag(event, nodeId) {

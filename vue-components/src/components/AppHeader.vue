@@ -33,7 +33,7 @@
 
       <!-- Action Buttons -->
       <div class="header-actions flex shrink-0 items-center gap-1 sm:gap-2 lg:gap-4">
-        <button class="ds-btn ds-btn-dark create-project-button" aria-label="新建项目" @click="handleCreateProject">
+        <button class="ds-btn ds-btn-primary create-project-button" aria-label="新建项目" @click="handleCreateProject">
           <span class="material-icons-round">add</span><span class="hidden lg:inline">新建项目</span>
         </button>
         <div class="hidden lg:block h-5 w-px bg-border"></div>

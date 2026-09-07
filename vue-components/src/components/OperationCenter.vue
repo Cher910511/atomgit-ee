@@ -8,6 +8,15 @@
 
     <!-- Main Content Area -->
     <main class="flex-1 overflow-y-auto custom-scrollbar relative">
+      <!-- 移动端分类切换（与 OperationSidebar 的分类保持双向同步） -->
+      <div class="lg:hidden px-6 pt-6">
+        <select :value="currentCategory" @change="handleCategoryChange($event.target.value)" class="ds-input" aria-label="运营中心分类">
+          <optgroup v-for="section in mobileSections" :key="section.title" :label="section.title">
+            <option v-for="item in section.items" :key="item.id" :value="item.id">{{ item.name }}</option>
+          </optgroup>
+        </select>
+      </div>
+
       <div class="max-w-[1920px] mx-auto p-8 min-h-full">
         <!-- Render current category component -->
         <template v-if="currentCategory === 'traffic'">
@@ -86,10 +95,19 @@ export default {
       currentCategory: 'traffic'
     }
   },
+  computed: {
+    // 移动端下拉选项：与 OperationSidebar 的分组保持一致
+    mobileSections() {
+      return [
+        { title: '社区洞察 · Insights', items: ['traffic', 'ecology'] },
+        { title: '激励体系 · Incentives', items: ['points', 'user_points', 'gift_management', 'fulfillment'] },
+        { title: '荣誉体系 · Recognition', items: ['medals'] }
+      ]
+    }
+  },
   methods: {
     handleCategoryChange(categoryId) {
       this.currentCategory = categoryId
-      console.log('Operation category changed to:', categoryId)
     }
   }
 }

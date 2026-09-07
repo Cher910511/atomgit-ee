@@ -23,14 +23,14 @@
           :class="[
             'flex items-center space-x-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all',
             activeTab === tab.id
-              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-900/5 dark:ring-slate-500/20'
+              ? 'ds-nav-selected shadow-sm'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50'
           ]"
         >
           <span>{{ tab.label }}</span>
           <span :class="[
             'px-1.5 py-0.5 rounded-md text-xs font-semibold',
-            activeTab === tab.id ? 'bg-slate-100 dark:bg-slate-600' : 'bg-transparent text-slate-400'
+            activeTab === tab.id ? 'ds-nav-count' : 'bg-transparent text-slate-400'
           ]">{{ tab.count }}</span>
         </button>
       </div>
@@ -123,7 +123,7 @@
         <button class="relative inline-flex items-center px-3 py-2 text-xs font-bold text-slate-500 bg-white dark:bg-surface-dark dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
           <span class="material-icons-round text-sm">chevron_left</span> 上一页
         </button>
-        <button class="z-10 bg-primary text-white relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md shadow-sm">1</button>
+        <button class="ds-nav-selected z-10 relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md shadow-sm">1</button>
         <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md transition-all">2</button>
         <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hidden md:inline-flex relative items-center px-4 py-2 text-xs font-bold rounded-md transition-all">3</button>
         <span class="relative inline-flex items-center px-4 py-2 text-xs font-bold text-slate-400 bg-transparent">...</span>

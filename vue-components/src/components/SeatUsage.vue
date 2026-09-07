@@ -91,7 +91,7 @@ export default {
   props: {
     usedSeats: {
       type: Number,
-      default: 428
+      default: 440 // 与默认 stats 分项合计一致（380 + 48 + 12 = 440）
     },
     totalSeats: {
       type: Number,
@@ -108,16 +108,17 @@ export default {
   },
   computed: {
     usagePercentage() {
-      return ((this.usedSeats / this.totalSeats) * 100).toFixed(1)
+      // 显式 Number() 转换，避免字符串比较；toFixed 返回字符串需再转数值
+      return Number((Number(this.usedSeats) / Number(this.totalSeats) * 100).toFixed(1))
     },
     remainingSeats() {
-      return this.totalSeats - this.usedSeats
+      return Number(this.totalSeats) - Number(this.usedSeats)
     },
     statusLabel() {
-      const percentage = this.usagePercentage
-      if (percentage < 70) return 'OK'
-      if (percentage < 90) return 'WARN'
-      return 'FULL'
+      // 阈值口径统一：>= 85% 预警（WARN），>= 100% 满（FULL）
+      if (this.usagePercentage >= 100) return 'FULL'
+      if (this.usagePercentage >= 85) return 'WARN'
+      return 'OK'
     }
   },
   methods: {

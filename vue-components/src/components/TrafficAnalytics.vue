@@ -14,7 +14,7 @@
           </span>
         </div>
         <div class="flex items-center gap-4">
-          <ViewSelector :selected-view="internalSelectedView" @change="handleViewChange" />
+          <ViewSelector :selected-view="selectedView" @change="handleViewChange" />
           <div class="w-px h-8 bg-slate-200 dark:bg-slate-800"></div>
           <div>
             <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight" style="margin-bottom: 0px;">
@@ -39,7 +39,7 @@
         <!-- Export Button (Only in Detail) -->
         <button 
           v-if="viewMode === 'detail'"
-          class="flex items-center gap-2 px-5 py-2.5 bg-slate-900 dark:bg-slate-700 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:shadow-lg transition-all active:scale-95"
+          class="ds-btn-primary flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest hover:shadow-lg transition-all active:scale-95"
         >
           <span class="material-icons-round text-sm">download</span>
           导出数据
@@ -212,7 +212,7 @@
               <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] font-black text-slate-500 tracking-widest">2023-10-01 ~ 10-30</span>
             </h3>
             <div class="flex items-center gap-4 bg-slate-50 dark:bg-slate-900/50 p-1 rounded-xl border border-slate-100 dark:border-slate-800">
-              <button v-for="metric in metrics" :key="metric.id" @click="activeMetric = metric.id" :class="['px-4 py-2 rounded-lg text-xs font-black transition-all flex items-center gap-2', activeMetric === metric.id ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm' : 'text-slate-400 hover:text-slate-600']">
+              <button v-for="metric in metrics" :key="metric.id" @click="activeMetric = metric.id" :class="['px-4 py-2 rounded-lg text-xs font-black transition-all flex items-center gap-2', activeMetric === metric.id ? 'ds-nav-selected shadow-sm' : 'text-slate-400 hover:text-slate-600']">
                 <span class="w-2.5 h-2.5 rounded-full" :class="metric.color"></span>
                 {{ metric.name }}
               </button>
@@ -340,7 +340,7 @@
               <button class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-white transition-all disabled:opacity-30" disabled>
                 <span class="material-icons-round text-sm">chevron_left</span>
               </button>
-              <button class="w-8 h-8 rounded-lg flex items-center justify-center text-white bg-slate-900 dark:bg-primary shadow-lg shadow-primary/20 text-xs font-black">1</button>
+              <button class="ds-nav-selected w-8 h-8 rounded-lg flex items-center justify-center shadow-lg text-xs font-black">1</button>
               <button class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 transition-all text-xs font-black">2</button>
               <button class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 border border-slate-200 dark:border-slate-700 hover:bg-white transition-all">
                 <span class="material-icons-round text-sm">chevron_right</span>
@@ -419,7 +419,6 @@ export default {
       viewMode: 'overview', // 'overview' or 'detail'
       activeMetric: 'pv',
       activeDetailType: 'trend', // 'trend', 'geo', 'stack'
-      internalSelectedView: this.selectedView || { id: 'enterprise', label: '全企业视图 (Enterprise)', orgId: 'enterprise' },
       mainStats: [
         { 
           label: '浏览量 (PV)', 
@@ -486,20 +485,12 @@ export default {
   },
   methods: {
     handleViewChange(view) {
-      this.internalSelectedView = view
+      // 全局视图状态由父组件统一持有，这里仅上报变更
       this.$emit('view-change', view)
     },
     openDetail(type) {
       this.activeDetailType = type
       this.viewMode = 'detail'
-    }
-  },
-  watch: {
-    selectedView: {
-      handler(newVal) {
-        if (newVal) this.internalSelectedView = newVal
-      },
-      deep: true
     }
   }
 }

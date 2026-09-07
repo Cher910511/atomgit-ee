@@ -93,6 +93,7 @@
               <template v-if="issue.assignees && issue.assignees.length">
                 <span class="w-1 h-1 rounded-full bg-border-strong"></span>
                 <div class="flex -space-x-1.5 overflow-hidden">
+                  <!-- 列表项仅含头像 URL、无唯一业务字段，且为纯静态展示不增删排序，故保留 index 作为 key -->
                   <img
                     v-for="(assignee, idx) in issue.assignees.slice(0, 3)"
                     :key="idx"
@@ -126,7 +127,7 @@
         <button class="ds-btn ds-btn-ghost" style="height: 32px; padding: 0 12px; font-size: var(--ds-text-sm);">
           <span class="material-icons-round" style="font-size: 16px;">chevron_left</span> 上一页
         </button>
-        <button class="ds-btn ds-btn-primary" style="height: 32px; padding: 0 14px; font-size: var(--ds-text-sm);">1</button>
+        <button class="ds-nav-selected ds-btn" style="height: 32px; padding: 0 14px; font-size: var(--ds-text-sm);">1</button>
         <button class="ds-btn ds-btn-ghost" style="height: 32px; padding: 0 14px; font-size: var(--ds-text-sm);">2</button>
         <button class="ds-btn ds-btn-ghost hidden md:inline-flex" style="height: 32px; padding: 0 14px; font-size: var(--ds-text-sm);">3</button>
         <span class="relative inline-flex items-center px-3 py-2 font-bold text-fg-3" style="font-size: var(--ds-text-sm);">...</span>
@@ -153,11 +154,6 @@ export default {
     return {
       showAlert: true,
       activeTab: 'open',
-      tabs: [
-        { id: 'open', label: '开启中', count: 65 },
-        { id: 'closed', label: '已关闭', count: 56 },
-        { id: 'all', label: '全部', count: 121 }
-      ],
       dimensionFilters: ['所属组织', '所属项目', '负责人', 'Label'],
       issues: [
         {
@@ -197,7 +193,7 @@ export default {
         {
           id: 3,
           title: '[Bug] Heatmap in some Size show a blank space at left top',
-          status: 'resolved',
+          status: 'closed',
           repo: 'csdn / jupyter-notebook',
           number: 1,
           labels: [
@@ -232,6 +228,21 @@ export default {
     }
   },
   computed: {
+    /* tabs 计数由 issues 实际数据动态统计，保证与列表一致 */
+    tabCounts() {
+      return {
+        open: this.issues.filter(i => i.status === 'open').length,
+        closed: this.issues.filter(i => i.status === 'closed').length,
+        all: this.issues.length
+      }
+    },
+    tabs() {
+      return [
+        { id: 'open', label: '开启中', count: this.tabCounts.open },
+        { id: 'closed', label: '已关闭', count: this.tabCounts.closed },
+        { id: 'all', label: '全部', count: this.tabCounts.all }
+      ]
+    },
     filteredIssues() {
       if (this.activeTab === 'all') return this.issues
       return this.issues.filter(i => i.status === this.activeTab)
@@ -239,12 +250,12 @@ export default {
   },
   methods: {
     statusIcon(status) {
-      if (status === 'resolved') return 'check_circle'
+      if (status === 'closed') return 'check_circle'
       return 'adjust'
     },
     statusColorClass(status) {
-      /* DS 语义：开启=success，已解决=primary（原 purple 已并入品牌色） */
-      if (status === 'resolved') return 'text-primary'
+      /* DS 语义：开启=success，已关闭=primary（原 purple 已并入品牌色） */
+      if (status === 'closed') return 'text-primary'
       return 'text-success'
     },
     labelClasses(color) {

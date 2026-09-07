@@ -1,146 +1,113 @@
 <template>
-  <Transition
-    enter-active-class="transition-all duration-200 ease-out"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition-all duration-150 ease-in"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0"
+  <!-- 角色编辑/新建弹窗：使用公共 BaseModal 组件承载 -->
+  <BaseModal
+    :show="show"
+    :title="isEdit ? '编辑角色权限' : '新建自定义角色'"
+    width="max-w-2xl"
+    @close="$emit('close')"
   >
-    <div
-      v-if="show"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm"
-      style="min-height: 100vh; min-height: 100dvh; margin: 0 !important;"
-      @click.self="$emit('close')"
-    >
-      <Transition
-        enter-active-class="transition-all duration-200 ease-out"
-        enter-from-class="opacity-0 scale-95 translate-y-4"
-        enter-to-class="opacity-100 scale-100 translate-y-0"
-        leave-active-class="transition-all duration-150 ease-in"
-        leave-from-class="opacity-100 scale-100 translate-y-0"
-        leave-to-class="opacity-0 scale-95 translate-y-4"
-      >
-        <div
-          v-if="show"
-          class="bg-white dark:bg-surface-dark w-full max-w-2xl rounded-xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
-          @click.stop
-        >
-          <!-- Header -->
-          <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-surface-dark sticky top-0 z-10">
-            <div>
-              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                {{ isEdit ? '编辑角色权限' : '新建自定义角色' }}
-              </h3>
-              <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Role Configuration</p>
-            </div>
-            <button
-              class="text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl p-2 transition-all"
-              @click="$emit('close')"
-            >
-              <span class="material-icons-round text-xl">close</span>
-            </button>
-          </div>
+    <!-- Body -->
+    <div class="p-6 space-y-6 overflow-y-auto custom-scrollbar max-h-[70vh]">
+      <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Role Configuration</p>
+      <!-- Basic Info -->
+      <div class="space-y-4">
+        <div class="space-y-2">
+          <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">角色名称</label>
+          <input
+            v-model="form.name"
+            type="text"
+            placeholder="例如：Release Manager"
+            class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+          />
+        </div>
+        <div class="space-y-2">
+          <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">角色描述</label>
+          <textarea
+            v-model="form.description"
+            rows="2"
+            placeholder="简要描述该角色的职责和权限范围..."
+            class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
+          ></textarea>
+        </div>
+      </div>
 
-          <!-- Body -->
-          <div class="p-6 space-y-6 overflow-y-auto custom-scrollbar">
-            <!-- Basic Info -->
-            <div class="space-y-4">
-              <div class="space-y-2">
-                <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">角色名称</label>
-                <input
-                  v-model="form.name"
-                  type="text"
-                  placeholder="例如：Release Manager"
-                  class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                />
-              </div>
-              <div class="space-y-2">
-                <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">角色描述</label>
-                <textarea
-                  v-model="form.description"
-                  rows="2"
-                  placeholder="简要描述该角色的职责和权限范围..."
-                  class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all resize-none"
-                ></textarea>
-              </div>
-            </div>
-
-            <!-- Permission Matrix -->
-            <div class="space-y-4">
-              <div class="flex items-center justify-between">
-                <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">权限配置</label>
-                <button 
-                  class="text-xs font-bold text-primary hover:text-primary-dark transition-colors"
-                  @click="selectAllPermissions"
-                >
-                  全选
-                </button>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div 
-                  v-for="(group, groupKey) in permissionGroups" 
-                  :key="groupKey"
-                  class="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-800/30"
-                >
-                  <h4 class="text-sm font-black text-slate-900 dark:text-white mb-3 flex items-center gap-2">
-                    <span class="material-icons-round text-base text-slate-400">{{ group.icon }}</span>
-                    {{ group.label }}
-                  </h4>
-                  <div class="space-y-2">
-                    <label 
-                      v-for="perm in group.items" 
-                      :key="perm.key"
-                      class="flex items-start gap-3 cursor-pointer group/item"
-                    >
-                      <div class="relative flex items-center mt-0.5">
-                        <input 
-                          type="checkbox" 
-                          v-model="form.permissions" 
-                          :value="perm.key"
-                          class="peer appearance-none w-4 h-4 rounded border border-slate-300 dark:border-slate-600 checked:bg-primary checked:border-primary transition-all cursor-pointer"
-                        />
-                        <span class="material-icons-round absolute inset-0 text-white text-xs opacity-0 peer-checked:opacity-100 pointer-events-none">check</span>
-                      </div>
-                      <div>
-                        <span class="text-sm font-bold text-slate-700 dark:text-slate-300 group-hover/item:text-slate-900 dark:group-hover/item:text-white transition-colors block leading-tight">
-                          {{ perm.label }}
-                        </span>
-                        <span class="text-[10px] text-slate-400 dark:text-slate-500 block mt-0.5">{{ perm.desc }}</span>
-                      </div>
-                    </label>
-                  </div>
+      <!-- Permission Matrix -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">权限配置</label>
+          <button 
+            class="text-xs font-bold text-primary hover:text-primary-fg transition-colors"
+            @click="selectAllPermissions"
+          >
+            全选
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div 
+            v-for="(group, groupKey) in permissionGroups" 
+            :key="groupKey"
+            class="border border-slate-200 dark:border-slate-700 rounded-xl p-4 bg-slate-50/50 dark:bg-slate-800/30"
+          >
+            <h4 class="text-sm font-black text-slate-900 dark:text-white mb-3 flex items-center gap-2">
+              <span class="material-icons-round text-base text-slate-400">{{ group.icon }}</span>
+              {{ group.label }}
+            </h4>
+            <div class="space-y-2">
+              <label 
+                v-for="perm in group.items" 
+                :key="perm.key"
+                class="flex items-start gap-3 cursor-pointer group/item"
+              >
+                <div class="relative flex items-center mt-0.5">
+                  <input 
+                    type="checkbox" 
+                    v-model="form.permissions" 
+                    :value="perm.key"
+                    class="peer appearance-none w-4 h-4 rounded border border-slate-300 dark:border-slate-600 checked:bg-primary checked:border-primary transition-all cursor-pointer"
+                  />
+                  <span class="material-icons-round absolute inset-0 text-white text-xs opacity-0 peer-checked:opacity-100 pointer-events-none">check</span>
                 </div>
-              </div>
+                <div>
+                  <span class="text-sm font-bold text-slate-700 dark:text-slate-300 group-hover/item:text-slate-900 dark:group-hover/item:text-white transition-colors block leading-tight">
+                    {{ perm.label }}
+                  </span>
+                  <span class="text-[10px] text-slate-400 dark:text-slate-500 block mt-0.5">{{ perm.desc }}</span>
+                </div>
+              </label>
             </div>
-          </div>
-
-          <!-- Footer -->
-          <div class="bg-slate-50 dark:bg-slate-800/50 px-6 py-4 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800 mt-auto">
-            <button
-              class="rounded-xl px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-black uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
-              @click="$emit('close')"
-            >
-              取消
-            </button>
-            <button
-              class="rounded-xl px-6 py-3 bg-primary text-white text-sm font-black uppercase tracking-widest shadow-xl shadow-primary/20 hover:bg-primary-dark transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              :disabled="!isValid"
-              @click="handleSubmit"
-            >
-              <span class="material-icons-round text-lg">save</span>
-              {{ isEdit ? '保存修改' : '创建角色' }}
-            </button>
           </div>
         </div>
-      </Transition>
+      </div>
     </div>
-  </Transition>
+
+    <!-- Footer：放入 BaseModal 的 footer 插槽 -->
+    <template #footer>
+      <button
+        class="rounded-xl px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-black uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
+        @click="$emit('close')"
+      >
+        取消
+      </button>
+      <button
+        class="ds-btn-primary rounded-xl px-6 py-3 text-sm font-black uppercase tracking-widest shadow-xl transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        :disabled="!isValid"
+        @click="handleSubmit"
+      >
+        <span class="material-icons-round text-lg">save</span>
+        {{ isEdit ? '保存修改' : '创建角色' }}
+      </button>
+    </template>
+  </BaseModal>
 </template>
 
 <script>
+import BaseModal from './BaseModal.vue'
+
 export default {
   name: 'RoleEditModal',
+  components: {
+    BaseModal
+  },
   props: {
     show: {
       type: Boolean,
@@ -211,8 +178,8 @@ export default {
           this.form = {
             name: this.roleData.name,
             description: this.roleData.description,
-            // Mock permissions for edit mode
-            permissions: ['repo.read', 'repo.write', 'ci.run'] 
+            // 编辑模式：回填角色真实权限，避免被 mock 数据覆盖
+            permissions: [...(this.roleData.permissions || [])]
           }
         } else {
           this.form = {

@@ -87,7 +87,7 @@
                 </div>
               </td>
               <td class="px-8 py-6">
-                <div class="flex items-center gap-2 group/link">
+                <div class="flex items-center gap-2 group/link cursor-pointer" @click.stop="openProjectsModal(cve)">
                   <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover/row:bg-primary/10 group-hover/row:text-primary transition-colors">
                     <span class="material-icons-round text-sm">reorder</span>
                   </div>
@@ -105,7 +105,7 @@
               </td>
               <td class="px-8 py-6 text-right">
                 <div class="flex items-center justify-end gap-2" @click.stop>
-                  <button v-if="cve.score >= 7" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:shadow-lg hover:shadow-blue-500/20 transition-all shadow-sm">
+                  <button v-if="cve.score >= 7" class="ds-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:shadow-lg transition-all shadow-sm">
                     <span class="material-icons-round text-xs">auto_awesome</span>
                     AI 修复建议
                   </button>
@@ -153,7 +153,7 @@
           
           <!-- Modal Body -->
           <div class="p-6 overflow-y-auto custom-scrollbar space-y-3">
-             <div v-for="p in impactProjects" :key="p.name" class="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-2xl border border-transparent hover:border-slate-100 dark:hover:border-slate-700 flex items-center gap-4 group transition-all cursor-pointer">
+             <div v-for="p in (selectedCve.projects || impactProjects)" :key="p.name" class="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-2xl border border-transparent hover:border-slate-100 dark:hover:border-slate-700 flex items-center gap-4 group transition-all cursor-pointer">
               <div class="w-12 h-12 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700 flex items-center justify-center text-slate-400 group-hover:text-primary group-hover:border-primary/20 transition-all">
                 <span class="material-icons-round text-xl">folder</span>
               </div>
@@ -171,7 +171,7 @@
               <span class="material-icons-round text-sm">download</span>
               导出 CSV 清单
             </button>
-            <button @click="showProjectsModal = false" class="flex-1 py-4 bg-slate-900 dark:bg-slate-700 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-slate-900/20 active:scale-95 transition-all">确认关闭</button>
+            <button @click="showProjectsModal = false" class="ds-btn-ghost flex-1 py-4 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg active:scale-95 transition-all">确认关闭</button>
           </div>
         </div>
       </div>
@@ -285,6 +285,12 @@ export default {
     openDetail(cve) {
       this.selectedCve = cve
       this.showDetail = true
+    },
+    // 打开该 CVE 的「全部关联项目清单」Modal
+    openProjectsModal(cve) {
+      this.selectedCve = cve
+      this.showDetail = false
+      this.showProjectsModal = true
     }
   },
   watch: {

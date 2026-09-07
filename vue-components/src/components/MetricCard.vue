@@ -30,7 +30,7 @@
       </div>
     </div>
     <div class="flex justify-between pt-4 border-t border-border">
-      <div v-for="(stat, index) in stats" :key="index" :class="index > 0 ? 'text-right' : ''">
+      <div v-for="(stat, index) in stats" :key="stat.label" :class="index > 0 ? 'text-right' : ''">
         <span class="ds-stat-label block mb-1">
           {{ stat.label }}
         </span>

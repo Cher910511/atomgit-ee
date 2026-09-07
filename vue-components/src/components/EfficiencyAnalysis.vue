@@ -194,12 +194,16 @@ export default {
     initialView: {
       type: String,
       default: null
+    },
+    // 视图选择器当前选中项，由父组件（PipelineCenter 等）统一管理
+    selectedView: {
+      type: Object,
+      default: () => ({ id: 'enterprise', label: '全企业视图 (Enterprise)', orgId: 'enterprise' })
     }
   },
   data() {
     return {
-      currentView: this.initialView || 'overview', // 'overview' or 'detail'
-      selectedView: { id: 'enterprise', label: '全企业视图 (Enterprise)', orgId: 'enterprise' }
+      currentView: this.initialView || 'overview' // 'overview' or 'detail'
     }
   },
   watch: {
@@ -220,11 +224,10 @@ export default {
   },
   methods: {
     handleViewChange(view) {
-      this.selectedView = view
       // In a real app, you would fetch new data here based on the selected view
+      this.$emit('view-change', view)
     },
     openDetail(type) {
-      console.log('Opening detail for:', type)
       this.currentView = 'detail'
     }
   }

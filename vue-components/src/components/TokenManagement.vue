@@ -2,13 +2,15 @@
   <div class="space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-500">
     <!-- Global Alerts -->
     <GlobalAlerts page-name="token-management" />
+    <!-- 页面级提示（替代原生 confirm 后的操作反馈） -->
+    <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
 
     <div class="space-y-6">
       <!-- Header -->
       <div class="flex items-center justify-between">
         <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">企业 Token 管理</h1>
         <button 
-          class="px-5 py-2.5 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-lg text-sm font-black flex items-center gap-2 hover:bg-slate-800 dark:hover:bg-slate-100 transition-all shadow-md active:scale-95"
+          class="ds-btn-primary px-5 py-2.5 rounded-lg text-sm font-black flex items-center gap-2 transition-all shadow-md active:scale-95"
           @click="openCreateModal"
         >
           <span class="material-icons-round text-lg">add</span>
@@ -76,7 +78,7 @@
                 拒绝
               </button>
               <button 
-                class="flex-1 md:flex-none px-4 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded-lg text-sm font-bold shadow-md shadow-green-500/20 transition-all active:scale-95"
+                class="ds-btn-primary flex-1 md:flex-none px-4 py-1.5 rounded-lg text-sm font-bold shadow-md transition-all active:scale-95"
                 @click="openApproveModal(req)"
               >
                 通过并签发
@@ -144,6 +146,16 @@
       @close="showModal = false"
       @submit="handleModalSubmit"
     />
+
+    <!-- 删除/拒绝确认弹窗（组件内原生 dialog，替代原生 confirm，autofocus 在取消侧） -->
+    <dialog ref="confirmDialog" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg" aria-labelledby="token-confirm-title">
+      <h2 id="token-confirm-title" class="ds-section-title">{{ confirmAction === 'reject' ? '拒绝申请' : '撤销 Token' }}</h2>
+      <p class="my-5 text-sm text-fg-2">{{ confirmMessage }}</p>
+      <div class="flex justify-end gap-3">
+        <button autofocus class="ds-btn ds-btn-ghost" @click="$refs.confirmDialog.close()">取消</button>
+        <button class="ds-btn ds-btn-primary" @click="confirmActionRun">确认</button>
+      </div>
+    </dialog>
   </div>
 </template>
 
@@ -163,6 +175,13 @@ export default {
       showModal: false,
       modalMode: 'create',
       selectedRequest: {},
+      // 页面级提示（role="status"），由 noticeTimer 自动消失
+      notice: '',
+      noticeTimer: null,
+      // 组件内确认弹窗状态（替代原生 confirm）
+      confirmAction: '', // 'reject' | 'revoke'
+      confirmMessage: '',
+      confirmTarget: null,
       pendingRequests: [
         { id: 101, name: 'CI Pipeline Access', applicant: 'DevOps Bot', purpose: 'Jenkins 构建', date: '2 mins ago' },
         { id: 102, name: 'Audit Log Export', applicant: 'Security Team', purpose: 'Daily Logs', date: '1 hour ago' }
@@ -172,6 +191,10 @@ export default {
         { id: 202, name: 'Test Runner Key', prefix: 'atk_1a2b', expiresIn: 180 }
       ]
     }
+  },
+  beforeUnmount() {
+    // 组件销毁时清理提示定时器，避免内存泄漏
+    if (this.noticeTimer) clearTimeout(this.noticeTimer)
   },
   methods: {
     openCreateModal() {
@@ -185,17 +208,40 @@ export default {
       this.showModal = true
     },
     handleReject(req) {
-      if(confirm(`确认拒绝 ${req.name} 的申请吗？`)) {
-        this.pendingRequests = this.pendingRequests.filter(r => r.id !== req.id)
-      }
+      // 拒绝确认改为组件内原生 dialog（不用原生 confirm）
+      this.confirmAction = 'reject'
+      this.confirmTarget = req
+      this.confirmMessage = `确认拒绝 ${req.name} 的申请吗？`
+      this.$refs.confirmDialog.showModal()
     },
     handleRevoke(token) {
-      if(confirm(`确认撤销 Token ${token.name} 吗？此操作不可恢复。`)) {
-        this.activeTokens = this.activeTokens.filter(t => t.id !== token.id)
-      }
+      // 撤销确认改为组件内原生 dialog（不用原生 confirm）
+      this.confirmAction = 'revoke'
+      this.confirmTarget = token
+      this.confirmMessage = `确认撤销 Token ${token.name} 吗？此操作不可恢复。`
+      this.$refs.confirmDialog.showModal()
     },
+    // 确认弹窗点击「确认」后执行对应操作
+    confirmActionRun() {
+      if (this.confirmAction === 'reject' && this.confirmTarget) {
+        this.pendingRequests = this.pendingRequests.filter(r => r.id !== this.confirmTarget.id)
+        this.showNotice(`已拒绝 ${this.confirmTarget.name} 的申请。`)
+      } else if (this.confirmAction === 'revoke' && this.confirmTarget) {
+        this.activeTokens = this.activeTokens.filter(t => t.id !== this.confirmTarget.id)
+        this.showNotice(`Token ${this.confirmTarget.name} 已撤销。`)
+      }
+      this.$refs.confirmDialog.close()
+      this.confirmTarget = null
+      this.confirmAction = ''
+    },
+    // 展示页面级提示并在 3 秒后自动消失（参照 ClaConfig 的 savedTip 模式）
+    showNotice(text) {
+      this.notice = text
+      if (this.noticeTimer) clearTimeout(this.noticeTimer)
+      this.noticeTimer = setTimeout(() => { this.notice = '' }, 3000)
+    },
+
     handleModalSubmit(data) {
-      console.log('Token Submitted', data, this.modalMode)
       if (this.modalMode === 'approve') {
         // Remove from pending, add to active
         this.pendingRequests = this.pendingRequests.filter(r => r.id !== this.selectedRequest.id)

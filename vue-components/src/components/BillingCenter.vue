@@ -16,8 +16,8 @@
         <template v-else-if="currentCategory === 'overview' && currentView === 'list'">
           <BillingOverview @view-detail="showBillDetail" />
         </template>
-        <template v-else-if="currentCategory === 'overview' && currentView === 'detail'">
-          <BillingDetail @back="currentView = 'list'" />
+        <template v-else-if="currentCategory === 'overview' && currentView === 'detail' && currentBill">
+          <BillingDetail :bill="currentBill" @back="currentView = 'list'" />
         </template>
         <template v-else-if="currentCategory === 'records'">
           <PaymentRecords />
@@ -39,7 +39,7 @@
             <p class="text-slate-500 mt-4 font-medium max-w-md mx-auto">我们正在优化财务结算流程，为您提供更清晰、更高效的账单管理体验。</p>
             <button 
               @click="currentCategory = 'overview'"
-              class="mt-12 px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-black rounded-xl text-[10px] font-black uppercase tracking-widest shadow-2xl transition-all hover:-translate-y-1 active:scale-95"
+              class="ds-btn-ghost mt-12 px-8 py-4 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-2xl transition-all hover:-translate-y-1 active:scale-95"
             >
               返回账单总览
             </button>
@@ -73,7 +73,8 @@ export default {
   data() {
     return {
       currentCategory: 'overview',
-      currentView: 'list' // 'list' or 'detail'
+      currentView: 'list', // 'list' or 'detail'
+      currentBill: null // 当前查看详情的账单对象（由 BillingOverview 传入）
     }
   },
   computed: {
@@ -91,11 +92,12 @@ export default {
     handleCategoryChange(categoryId) {
       this.currentCategory = categoryId
       this.currentView = 'list' // Reset to list view when changing category
-      console.log('Billing category changed to:', categoryId)
     },
     showBillDetail(bill) {
+      // 无入参时不允许进入详情视图，避免渲染硬编码假数据
+      if (!bill) return
+      this.currentBill = bill
       this.currentView = 'detail'
-      console.log('Viewing bill detail:', bill)
     }
   }
 }

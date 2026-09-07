@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-200 transition-colors duration-200 h-screen overflow-hidden flex flex-col">
+  <div class="bg-background-light dark:bg-background-dark text-slate-800 dark:text-slate-200 transition-colors duration-200 h-dvh overflow-hidden flex flex-col">
     <!-- Header -->
     <AppHeader
       :company-name="companyName"
@@ -37,33 +37,14 @@
         <div class="flex-1 border-b border-dashed border-slate-300 dark:border-slate-700 ml-3"></div>
       </div>
 
-      <!-- Alert Banners -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-8">
-        <AlertBanner
-          v-model="showResourceAlert"
-          type="warning"
-          title="资源告警"
-          icon="info"
-        >
-          您当前的存储使用量为 856GB (85%), 接近套餐限额。建议您尽快清理冗余数据或进行服务扩容。
-        </AlertBanner>
-
-        <AlertBanner
-          v-model="showMaintenanceAlert"
-          type="info"
-          title="系统维护公告"
-          icon="info"
-        >
-          AtomGit 将于本周五 22:00 进行例行更新维护, 预计耗时 30 分钟。期间 CI/CD 服务可能会出现短暂中断, 请提前安排任务。
-        </AlertBanner>
-      </div>
+      <!-- 全局告警（数据源与关闭机制统一走 useGlobalAlerts） -->
+      <GlobalAlerts page-name="dashboard" />
 
       <!-- Seat Usage -->
       <SeatUsage
         :used-seats="seatData.used"
         :total-seats="seatData.total"
         :stats="seatData.stats"
-        @manage-seats="handleManageSeats"
         @navigate-to-members="handleNavigateToMembers"
       />
 
@@ -130,28 +111,33 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from 'vue'
+
+// ---------- 首屏 dashboard 静态导入（首屏必需，保持同步加载） ----------
 import AppHeader from './components/AppHeader.vue'
 import MainNavigation from './components/MainNavigation.vue'
-import AlertBanner from './components/AlertBanner.vue'
+import GlobalAlerts from './components/GlobalAlerts.vue'
 import SeatUsage from './components/SeatUsage.vue'
 import DevMetrics from './components/DevMetrics.vue'
 import ResourcesSection from './components/ResourcesSection.vue'
-import ResourceCenter from './components/ResourceCenter.vue'
-import OperationCenter from './components/OperationCenter.vue'
-import PipelineCenter from './components/PipelineCenter.vue'
-import ComplianceCenter from './components/ComplianceCenter.vue'
-import BillingCenter from './components/BillingCenter.vue'
-import SettingsCenter from './components/SettingsCenter.vue'
-import PackageCenter from './components/PackageCenter.vue'
-import AiResourceCenter from './components/AiResourceCenter.vue'
 import DeveloperWorkspace from './components/DeveloperWorkspace.vue'
+
+// ---------- 中心视图异步导入（按需加载，减小主 chunk 体积） ----------
+const ResourceCenter = defineAsyncComponent(() => import('./components/ResourceCenter.vue'))
+const OperationCenter = defineAsyncComponent(() => import('./components/OperationCenter.vue'))
+const PipelineCenter = defineAsyncComponent(() => import('./components/PipelineCenter.vue'))
+const ComplianceCenter = defineAsyncComponent(() => import('./components/ComplianceCenter.vue'))
+const BillingCenter = defineAsyncComponent(() => import('./components/BillingCenter.vue'))
+const SettingsCenter = defineAsyncComponent(() => import('./components/SettingsCenter.vue'))
+const PackageCenter = defineAsyncComponent(() => import('./components/PackageCenter.vue'))
+const AiResourceCenter = defineAsyncComponent(() => import('./components/AiResourceCenter.vue'))
 
 export default {
   name: 'App',
   components: {
     AppHeader,
     MainNavigation,
-    AlertBanner,
+    GlobalAlerts,
     SeatUsage,
     DevMetrics,
     ResourcesSection,
@@ -174,8 +160,6 @@ export default {
       settingsCategory: 'members',
       resourceCategory: 'issues',
       pipelineCategory: 'logs',
-      showResourceAlert: true,
-      showMaintenanceAlert: true,
       actionMessage: '',
 
       seatData: {
@@ -299,12 +283,8 @@ export default {
     },
     handleNavChange(navId) {
       this.activeNav = navId
-      console.log('Nav changed to:', navId)
     },
 
-    handleManageSeats() {
-      this.handleNavigateToMembers()
-    },
     handleCustomDate() {
       this.actionMessage = '自定义时间范围已打开。'
     },

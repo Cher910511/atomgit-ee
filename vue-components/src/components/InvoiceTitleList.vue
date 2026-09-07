@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <!-- 页面级提示（替代原生 alert） -->
+    <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
     <!-- Header -->
     <div class="flex items-center justify-between px-2">
       <div class="flex items-center gap-4">
@@ -20,7 +22,7 @@
       </div>
       <button 
         @click="openModal()"
-        class="bg-primary text-white px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest hover:bg-primary-dark transition-all shadow-lg active:scale-95 flex items-center gap-2"
+        class="ds-btn-primary px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center gap-2"
       >
         <span class="material-icons-round text-lg">add</span>
         新建发票抬头
@@ -120,6 +122,9 @@ export default {
     return {
       showModal: false,
       editingTitle: null,
+      // 页面级提示（role="status"），由 noticeTimer 自动消失
+      notice: '',
+      noticeTimer: null,
       titles: [
         {
           id: 1,
@@ -154,6 +159,10 @@ export default {
       ]
     }
   },
+  beforeUnmount() {
+    // 组件销毁时清理提示定时器，避免内存泄漏
+    if (this.noticeTimer) clearTimeout(this.noticeTimer)
+  },
   methods: {
     openModal(title = null) {
       this.editingTitle = title ? { 
@@ -170,11 +179,18 @@ export default {
       this.showModal = true
     },
     handleSave(formData) {
-      console.log('Saved title:', formData)
       // Here you would call API to save
       this.showModal = false
-      alert('发票抬头已保存')
-    }
+      // 保存成功改为页面级提示（role="status"，自动消失）
+      this.showNotice('发票抬头已保存')
+    },
+    // 展示页面级提示并在 3 秒后自动消失（参照 ClaConfig 的 savedTip 模式）
+    showNotice(text) {
+      this.notice = text
+      if (this.noticeTimer) clearTimeout(this.noticeTimer)
+      this.noticeTimer = setTimeout(() => { this.notice = '' }, 3000)
+    },
+
   }
 }
 </script>

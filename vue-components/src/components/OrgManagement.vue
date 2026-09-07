@@ -125,6 +125,15 @@
       @close="showInviteModal = false"
       @submit="handleInviteOrg"
     />
+    <!-- 删除组织确认弹窗（原生 dialog，替代原生 confirm） -->
+    <dialog ref="removeDialog" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg" aria-labelledby="remove-org-title">
+      <h2 id="remove-org-title" class="ds-section-title">删除组织</h2>
+      <p class="my-5 text-sm text-fg-2">确认删除「{{ removingOrg?.name }}」的组织示例及其成员配置吗？此操作仅影响当前企业管理会话。</p>
+      <div class="flex justify-end gap-3">
+        <button autofocus class="ds-btn ds-btn-ghost" @click="$refs.removeDialog.close()">取消</button>
+        <button class="ds-btn ds-btn-primary text-danger" @click="confirmDeleteOrg">确认删除</button>
+      </div>
+    </dialog>
     <dialog ref="settingsEditor" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-xl max-h-[85vh] overflow-y-auto" aria-labelledby="org-settings-title">
       <form class="space-y-5" @submit.prevent="saveSettings">
         <h2 id="org-settings-title" class="ds-section-title">组织设置 · {{ activeOrg?.name }}</h2>
@@ -183,7 +192,7 @@ export default {
       showCreateModal: false,
       showInviteModal: false,
       notice: '', createError: '', inviteError: '', editorError: '',
-      activeOrg: null, settingsDraft: {}, membersDraft: [], memberSearch: '',
+      activeOrg: null, removingOrg: null, settingsDraft: {}, membersDraft: [], memberSearch: '',
       newMember: { name: '', email: '', role: 'member' },
       orgs: [
         {
@@ -311,10 +320,17 @@ export default {
       this.notice = `已保存「${this.activeOrg.name}」的 ${this.activeOrg.members.length} 位示例成员。`
     },
     handleDelete(org) {
-      if(confirm(`确认删除「${org.name}」的组织示例及其成员配置吗？此操作仅影响当前企业管理会话。`)) {
-        this.orgs = this.orgs.filter(o => o.id !== org.id)
-        this.notice = `已删除「${org.name}」的组织示例。`
-      }
+      // 原生 confirm 改为原生 <dialog> 确认弹窗
+      this.removingOrg = org
+      this.$refs.removeDialog.showModal()
+    },
+    confirmDeleteOrg() {
+      if (!this.removingOrg) return
+      const org = this.removingOrg
+      this.orgs = this.orgs.filter(o => o.id !== org.id)
+      this.$refs.removeDialog.close()
+      this.removingOrg = null
+      this.notice = `已删除「${org.name}」的组织示例。`
     }
   }
 }

@@ -15,7 +15,7 @@
     <p class="text-xs text-fg-3">修改仅在本次看板会话内保存，离开看板栏目或刷新后重置。{{ kanbanStatus === 'closed' ? '已关闭看板仅供查看，可在看板设置中重新开启。' : '' }}</p>
     <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
     <div class="flex gap-2 overflow-x-auto" aria-label="看板视图">
-      <button v-for="view in views" :key="view.id" type="button" class="ds-btn shrink-0" :class="activeView === view.id ? 'ds-btn-primary' : 'ds-btn-ghost'" :aria-pressed="activeView === view.id" @click="activeView = view.id">
+      <button v-for="view in views" :key="view.id" type="button" class="ds-btn shrink-0" :class="activeView === view.id ? 'ds-nav-selected' : 'ds-btn-ghost'" :aria-pressed="activeView === view.id" @click="activeView = view.id">
         <span class="material-icons-round" aria-hidden="true">{{ view.icon }}</span>{{ view.label }}
       </button>
     </div>

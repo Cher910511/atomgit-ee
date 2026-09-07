@@ -103,7 +103,7 @@
                  <button class="px-5 py-2 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-white dark:hover:bg-slate-700 transition-colors" @click="$emit('close')">
                     关闭
                  </button>
-                 <button class="px-5 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold shadow-sm hover:opacity-90 transition-colors flex items-center gap-2">
+                 <button class="ds-btn-primary px-5 py-2 rounded-lg text-sm font-bold shadow-sm hover:opacity-90 transition-colors flex items-center gap-2">
                     <span class="material-icons-outlined text-[18px]">refresh</span>
                     重新同步
                  </button>

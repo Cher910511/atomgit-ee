@@ -126,7 +126,7 @@
             <span class="material-icons-round">chevron_left</span>
           </button>
           <div class="flex items-center gap-1">
-            <button class="w-8 h-8 rounded-xl bg-primary text-white text-xs font-black shadow-lg shadow-primary/25">1</button>
+            <button class="ds-nav-selected w-8 h-8 rounded-xl text-xs font-black shadow-lg">1</button>
             <button class="w-8 h-8 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-black transition-all">2</button>
             <button class="w-8 h-8 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-black transition-all">3</button>
           </div>

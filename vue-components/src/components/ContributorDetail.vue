@@ -130,7 +130,7 @@
           <div class="heatmap-grid min-w-[700px] h-[160px] grid grid-rows-7 grid-flow-col gap-1">
             <div v-for="i in 364" :key="i" 
               class="w-full h-full rounded-sm hover:ring-2 ring-offset-1 ring-slate-300 dark:ring-slate-600 transition-all cursor-pointer" 
-              :class="getHeatmapColor(i)"
+              :class="heatmapColors[i - 1]"
               :title="'Contributions day ' + i">
             </div>
           </div>
@@ -202,7 +202,7 @@
       </div>
       <div class="p-6">
         <div class="relative pl-8 border-l border-slate-200 dark:border-slate-700 space-y-8">
-          <div v-for="(activity, index) in activities" :key="index" class="relative group">
+          <div v-for="activity in activities" :key="activity.ref" class="relative group">
             <span 
               class="absolute -left-[41px] flex h-6 w-6 items-center justify-center rounded-full ring-4 ring-white dark:ring-slate-800"
               :class="activity.iconBg"
@@ -242,6 +242,72 @@ export default {
   },
   data() {
     return {
+      // 预生成热力图颜色数组，避免模板内调用 Math.random() 导致每次重渲染闪烁
+      heatmapColors: Array.from({ length: 364 }, () => {
+        const random = Math.random()
+        if (random > 0.85) return 'bg-blue-800 dark:bg-blue-300'
+        if (random > 0.60) return 'bg-blue-600 dark:bg-blue-500'
+        if (random > 0.35) return 'bg-blue-400 dark:bg-blue-700'
+        if (random > 0.15) return 'bg-blue-200 dark:bg-blue-900/50'
+        return 'bg-slate-100 dark:bg-slate-700/50'
+      }),
+      // 本地贡献者映射表：按 contributorId 查找对应贡献者详情
+      contributorsMap: {
+        '88291': {
+          id: '88291',
+          name: 'Alex Chen',
+          role: '后端开发专家',
+          department: '云原生基础设施部',
+          joinDate: '2021-03-15',
+          languages: 'Go, Rust',
+          location: '杭州 HZ-2',
+          avatar: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCTV5Fq3Asmwu3aEa6RMrVV4CfP9WLI4i5h6UMzu_zdjuJViq0p7xag_Mo2NJAEW7T8ZO0pS08SkxfrJV8n44d3EshtnHCxNAqv1SavdiwqXW9A56ZeKfiaxDOGA5ythMJLmXI3apZxTMJ7GJVLNG5S1-RgyNRpVPuO2ADy52KqoGBQ-j9y9ifco8EoSR9QpFwYQZtr4BfNfkP3fbcxR-EOqUzEXY-YlVzRlZA-NQ089Unj2mZPdbYz7YZy8PCTP5MayB0V2bweGEdm',
+          stats: {
+            commits: '3,450',
+            commitsGrowth: '12%',
+            prRate: '92%',
+            prGrowth: '2.5%',
+            points: '12,500',
+            rankTop: '5%'
+          }
+        },
+        '102437': {
+          id: '102437',
+          name: 'Sarah Li',
+          role: '前端架构师',
+          department: '开发者体验部',
+          joinDate: '2020-07-01',
+          languages: 'TypeScript, Vue',
+          location: '北京 BJ-1',
+          avatar: '',
+          stats: {
+            commits: '2,180',
+            commitsGrowth: '8%',
+            prRate: '88%',
+            prGrowth: '1.8%',
+            points: '9,800',
+            rankTop: '12%'
+          }
+        },
+        '305116': {
+          id: '305116',
+          name: 'David Wang',
+          role: 'DevOps 工程师',
+          department: '效能工具部',
+          joinDate: '2022-01-10',
+          languages: 'Python, Shell',
+          location: '深圳 SZ-3',
+          avatar: '',
+          stats: {
+            commits: '1,560',
+            commitsGrowth: '15%',
+            prRate: '85%',
+            prGrowth: '3.2%',
+            points: '7,200',
+            rankTop: '18%'
+          }
+        }
+      },
       contributor: {
         id: '88291',
         name: 'Alex Chen',
@@ -302,15 +368,17 @@ export default {
       ]
     }
   },
+  created() {
+    // 根据 contributorId prop 查表渲染对应贡献者，未匹配时保留默认数据
+    this.loadContributor()
+  },
   methods: {
-    getHeatmapColor(index) {
-      // Simulate random heatmap data
-      const random = Math.random();
-      if (random > 0.85) return 'bg-blue-800 dark:bg-blue-300';
-      if (random > 0.60) return 'bg-blue-600 dark:bg-blue-500';
-      if (random > 0.35) return 'bg-blue-400 dark:bg-blue-700';
-      if (random > 0.15) return 'bg-blue-200 dark:bg-blue-900/50';
-      return 'bg-slate-100 dark:bg-slate-700/50';
+    loadContributor() {
+      const id = this.contributorId && String(this.contributorId).trim()
+      if (id && this.contributorsMap[id]) {
+        // 浅拷贝映射表数据，避免直接改动本地映射表
+        this.contributor = { ...this.contributorsMap[id], stats: { ...this.contributorsMap[id].stats } }
+      }
     }
   }
 }

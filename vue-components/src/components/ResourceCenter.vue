@@ -5,6 +5,15 @@
 
     <!-- Main Content -->
     <main class="flex-1 overflow-y-auto">
+      <!-- 移动端分类切换（与 ResourceSidebar 的分类保持双向同步） -->
+      <div v-if="!selectedKanban" class="lg:hidden px-6 pt-6">
+        <select :value="currentCategory" @change="handleCategoryChange($event.target.value)" class="ds-input" aria-label="资源中心分类">
+          <optgroup v-for="section in mobileSections" :key="section.title" :label="section.title">
+            <option v-for="item in section.items" :key="item.id" :value="item.id">{{ item.name }}</option>
+          </optgroup>
+        </select>
+      </div>
+
       <div v-if="!selectedKanban" class="px-6 pt-6 pb-2 space-y-3">
         <!-- Resource Alert -->
         <AlertBanner
@@ -144,6 +153,16 @@ export default {
     // 确保在组件挂载时也检查 initialCategory
     if (this.initialCategory) {
       this.currentCategory = this.initialCategory
+    }
+  },
+  computed: {
+    // 移动端下拉选项：与 ResourceSidebar 的分组保持一致
+    mobileSections() {
+      return [
+        { title: '资源中心 · Resources', items: ['issues', 'kanban', 'pull_requests', 'projects', 'milestones'] },
+        { title: '预警与治理 · Security', items: ['lfs', 'warning'] },
+        { title: 'CANNLab 配置管理 · CANNLab', items: ['cann_image', 'cann_template', 'cann_coretime', 'cann_whitelist'] }
+      ]
     }
   },
   methods: {

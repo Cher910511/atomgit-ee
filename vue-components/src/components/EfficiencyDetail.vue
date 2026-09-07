@@ -38,7 +38,7 @@
           </div>
         </div>
         <!-- Export Button -->
-        <button class="flex items-center gap-2 bg-primary hover:bg-red-700 text-white px-4 py-2.5 rounded-lg shadow-sm transition-colors font-medium text-sm">
+        <button class="ds-btn-primary flex items-center gap-2 px-4 py-2.5 rounded-lg shadow-sm transition-colors font-medium text-sm">
           <span class="material-icons-round text-lg">download</span>
           导出报表
         </button>
@@ -143,7 +143,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
-            <tr v-for="(row, index) in tableData" :key="index" class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors group">
+            <tr v-for="row in tableData" :key="row.date" class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors group">
               <td class="px-6 py-4 text-sm font-medium text-slate-900 dark:text-white">{{ row.date }}</td>
               <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-300 text-right font-mono">{{ row.codeLines }}</td>
               <td class="px-6 py-4 text-sm text-slate-600 dark:text-slate-300 text-right font-mono">{{ row.commits }}</td>
@@ -166,7 +166,7 @@
         </p>
         <div class="flex gap-2">
           <button class="px-3 py-1 text-sm border border-slate-200 dark:border-slate-700 rounded-md text-slate-500 disabled:opacity-50 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors" disabled="">上一页</button>
-          <button class="px-3 py-1 text-sm border border-slate-200 dark:border-slate-700 rounded-md bg-primary text-white border-primary transition-colors">1</button>
+          <button class="ds-nav-selected px-3 py-1 text-sm border rounded-md transition-colors">1</button>
           <button class="px-3 py-1 text-sm border border-slate-200 dark:border-slate-700 rounded-md text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">2</button>
           <button class="px-3 py-1 text-sm border border-slate-200 dark:border-slate-700 rounded-md text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">3</button>
           <span class="px-2 text-slate-400 flex items-center">...</span>

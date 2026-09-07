@@ -1,11 +1,14 @@
 <template>
   <div class="space-y-4 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <!-- 页面级提示（替代原生 alert） -->
+    <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
     <!-- Search Bar -->
     <div class="relative rounded-md shadow-sm">
       <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
         <span class="material-icons-round text-slate-400 text-xl">search</span>
       </div>
       <input
+        v-model="query"
         type="text"
         class="focus:ring-primary focus:border-primary block w-full pl-10 pr-4 py-3 sm:text-sm border-slate-300 dark:border-slate-700 dark:bg-surface-dark dark:text-white rounded-xl transition-all shadow-sm placeholder-slate-400"
         placeholder="搜索奖励行为、事件名称或规则描述..."
@@ -23,14 +26,14 @@
           :class="[
             'flex items-center space-x-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all',
             activeTab === tab.id
-              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-900/5 dark:ring-slate-500/20'
+              ? 'ds-nav-selected shadow-sm'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50'
           ]"
         >
           <span>{{ tab.label }}</span>
           <span :class="[
             'px-1.5 py-0.5 rounded-md text-xs font-semibold',
-            activeTab === tab.id ? 'bg-slate-100 dark:bg-slate-600' : 'bg-transparent text-slate-400'
+            activeTab === tab.id ? 'ds-nav-count' : 'bg-transparent text-slate-400'
           ]">{{ tab.count }}</span>
         </button>
       </div>
@@ -107,7 +110,7 @@
                 @click="rule.enabled = !rule.enabled"
                 :class="[
                   'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 shadow-sm',
-                  rule.enabled ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'
+                  rule.enabled ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
                 ]"
               >
                 <span 
@@ -120,11 +123,44 @@
             </div>
             
             <div class="flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-all duration-300">
-               <button class="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded transition-all">
+               <button 
+                @click="editRule(rule)"
+                class="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded transition-all"
+                title="编辑"
+              >
                 <span class="material-icons-round text-lg">edit</span>
               </button>
-              <button class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded transition-all">
+              <button 
+                @click="requestDeleteRule(rule)"
+                class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded transition-all"
+                title="删除"
+              >
                 <span class="material-icons-round text-lg">delete_outline</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 删除确认条（组件内确认） -->
+          <div 
+            v-if="pendingDeleteRule && pendingDeleteRule.id === rule.id"
+            class="mt-4 flex items-center justify-between bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-lg px-4 py-2.5"
+          >
+            <p class="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+              <span class="material-icons-round text-sm">warning_amber</span>
+              确认删除规则「{{ rule.event }}」吗？此操作不可恢复
+            </p>
+            <div class="flex items-center gap-2">
+              <button 
+                @click="cancelDeleteRule"
+                class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all"
+              >
+                取消
+              </button>
+              <button 
+                @click="confirmDeleteRule"
+                class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-500 text-white hover:bg-rose-600 transition-all"
+              >
+                确认删除
               </button>
             </div>
           </div>
@@ -138,7 +174,7 @@
         <button class="relative inline-flex items-center px-3 py-2 text-xs font-bold text-slate-500 bg-white dark:bg-surface-dark dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
           <span class="material-icons-round text-sm">chevron_left</span> 上一页
         </button>
-        <button class="z-10 bg-primary text-white relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md shadow-sm">1</button>
+        <button class="ds-nav-selected z-10 relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md shadow-sm">1</button>
         <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md transition-all">2</button>
         <button class="relative inline-flex items-center px-3 py-2 text-xs font-bold text-slate-500 bg-white dark:bg-surface-dark dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
           下一页 <span class="material-icons-round text-sm">chevron_right</span>
@@ -152,8 +188,8 @@
       <div class="bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-border-light dark:border-border-dark w-full max-w-lg overflow-hidden relative z-10 animate-in zoom-in-95 duration-200">
         <div class="px-6 py-4 border-b border-border-light dark:border-border-dark flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
           <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <span class="material-icons-round text-primary">add_circle</span>
-            新增激励规则
+            <span class="material-icons-round text-primary">{{ editingRuleId ? 'edit' : 'add_circle' }}</span>
+            {{ editingRuleId ? '编辑激励规则' : '新增激励规则' }}
           </h3>
           <button @click="closeModal" class="text-slate-400 hover:text-slate-500 dark:text-slate-500 dark:hover:text-slate-400 transition-colors">
             <span class="material-icons-round text-xl">close</span>
@@ -167,9 +203,16 @@
             <input 
               v-model="newRule.event"
               type="text" 
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
+              :class="[
+                'w-full px-4 py-2.5 rounded-xl border bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm',
+                ruleErrors.event ? 'border-red-400 ring-2 ring-red-100 dark:ring-red-900/30' : 'border-slate-200 dark:border-slate-700'
+              ]"
               placeholder="例如：提交高质量代码评论"
             />
+            <p v-if="ruleErrors.event" class="text-xs font-bold text-red-500 mt-1.5 flex items-center gap-1">
+              <span class="material-icons-round text-sm">error_outline</span>
+              {{ ruleErrors.event }}
+            </p>
           </div>
 
           <!-- Event Code -->
@@ -178,9 +221,16 @@
             <input 
               v-model="newRule.code"
               type="text" 
-              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm font-mono"
+              :class="[
+                'w-full px-4 py-2.5 rounded-xl border bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm font-mono',
+                ruleErrors.code ? 'border-red-400 ring-2 ring-red-100 dark:ring-red-900/30' : 'border-slate-200 dark:border-slate-700'
+              ]"
               placeholder="例如：code.comment.created"
             />
+            <p v-if="ruleErrors.code" class="text-xs font-bold text-red-500 mt-1.5 flex items-center gap-1">
+              <span class="material-icons-round text-sm">error_outline</span>
+              {{ ruleErrors.code }}
+            </p>
           </div>
 
           <!-- Points & Type -->
@@ -191,7 +241,10 @@
                 <input 
                   v-model="newRule.points"
                   type="number" 
-                  class="w-full pl-4 pr-12 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm"
+                  :class="[
+                    'w-full pl-4 pr-12 py-2.5 rounded-xl border bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm',
+                    ruleErrors.points ? 'border-red-400 ring-2 ring-red-100 dark:ring-red-900/30' : 'border-slate-200 dark:border-slate-700'
+                  ]"
                   placeholder="50"
                 />
                 <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
@@ -201,12 +254,17 @@
             </div>
             <div>
               <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">规则类型</label>
-              <select class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm appearance-none">
+              <select v-model="newRule.type" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm appearance-none">
                 <option>行为激励 (Earning)</option>
                 <option>惩罚扣除 (Penalty)</option>
               </select>
             </div>
           </div>
+
+          <p v-if="ruleErrors.points" class="text-xs font-bold text-red-500 -mt-3 flex items-center gap-1">
+            <span class="material-icons-round text-sm">error_outline</span>
+            {{ ruleErrors.points }}
+          </p>
 
           <!-- Limits -->
           <div>
@@ -229,7 +287,7 @@
           </button>
           <button 
             @click="saveRule"
-            class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold shadow-lg shadow-primary/20 transition-all flex items-center gap-2"
+            class="ds-btn-primary px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg transition-all flex items-center gap-2"
           >
             <span class="material-icons-round text-lg">save</span>
             保存规则
@@ -270,7 +328,7 @@
               <h4 class="text-sm font-bold text-slate-700 dark:text-slate-300">已配置的服务提供商 ({{ thirdPartyProviders.length }})</h4>
               <button 
                 @click="addNewProvider"
-                class="flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-white bg-primary hover:bg-primary-dark rounded-lg transition-all shadow-sm"
+                class="ds-btn-primary flex items-center gap-1 px-3 py-1.5 text-xs font-bold rounded-lg transition-all shadow-sm"
               >
                 <span class="material-icons-round text-sm">add</span>
                 添加提供商
@@ -334,7 +392,7 @@
                       @click="provider.active = !provider.active"
                       :class="[
                         'relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 shadow-sm',
-                        provider.active ? 'bg-emerald-500' : 'bg-slate-200 dark:bg-slate-700'
+                        provider.active ? 'bg-primary' : 'bg-slate-200 dark:bg-slate-700'
                       ]"
                     >
                       <span 
@@ -344,12 +402,27 @@
                         ]"
                       ></span>
                     </button>
-                    <button 
+                    <button
                       @click="deleteProvider(index)"
                       class="p-1.5 text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded transition-all"
                     >
                       <span class="material-icons-round text-lg">delete_outline</span>
                     </button>
+                  </div>
+                </div>
+
+                <!-- 删除确认条（组件内确认，替代原生 confirm） -->
+                <div
+                  v-if="providerDeleteIndex === index"
+                  class="mt-3 flex items-center justify-between bg-rose-50 dark:bg-rose-900/20 border border-rose-200 dark:border-rose-800 rounded-lg px-4 py-2.5"
+                >
+                  <p class="text-xs font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
+                    <span class="material-icons-round text-sm">warning_amber</span>
+                    确认删除此服务提供商配置吗？
+                  </p>
+                  <div class="flex items-center gap-2">
+                    <button @click="cancelDeleteProvider" class="px-3 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-all">取消</button>
+                    <button @click="confirmDeleteProvider" class="px-3 py-1 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-md transition-all">确认删除</button>
                   </div>
                 </div>
 
@@ -473,10 +546,13 @@
               </div>
             </div>
           </div>
+
+          <!-- 弹窗内内联校验错误（替代原生 alert） -->
+          <p v-if="thirdPartyError" role="alert" class="text-sm text-red-600 dark:text-red-400">{{ thirdPartyError }}</p>
         </div>
 
         <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-border-light dark:border-border-dark flex justify-end gap-3">
-          <button 
+          <button
             @click="closeThirdPartyModal"
             class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
           >
@@ -484,7 +560,7 @@
           </button>
           <button 
             @click="saveThirdPartyConfig"
-            class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold shadow-lg shadow-primary/20 transition-all flex items-center gap-2"
+            class="ds-btn-primary px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg transition-all flex items-center gap-2"
           >
             <span class="material-icons-round text-lg">save</span>
             保存配置
@@ -504,11 +580,21 @@ export default {
     return {
       showAddRuleModal: false,
       showThirdPartyModal: false,
+      query: '', // 搜索关键字
+      editingRuleId: null, // 当前编辑的规则 ID，null 表示新增模式
+      pendingDeleteRule: null, // 待确认删除的规则
+      ruleErrors: {}, // 表单内联校验错误
+      // 第三方兑换弹窗：内联校验错误 + 页面级提示（替代原生 alert）
+      thirdPartyError: '',
+      providerDeleteIndex: null, // 待确认删除的服务提供商索引（组件内确认）
+      notice: '',
+      noticeTimer: null,
       newRule: {
         event: '',
         code: '',
         points: '',
-        limits: ''
+        limits: '',
+        type: '行为激励 (Earning)'
       },
       activeTab: 'all',
       tabs: [
@@ -569,32 +655,128 @@ export default {
   },
   computed: {
     filteredRules() {
-      if (this.activeTab === 'all') return this.earningRules
-      return this.earningRules.filter(r => r.enabled === (this.activeTab === 'active'))
+      let result = this.earningRules
+      // 按 Tab 过滤启用状态
+      if (this.activeTab !== 'all') {
+        result = result.filter(r => r.enabled === (this.activeTab === 'active'))
+      }
+      // 按事件名称 / 事件代码 / 描述关键字过滤
+      const query = this.query.trim().toLowerCase()
+      if (query) {
+        result = result.filter(r =>
+          r.event.toLowerCase().includes(query) ||
+          (r.code || '').toLowerCase().includes(query) ||
+          (r.limits || []).some(l => l.toLowerCase().includes(query))
+        )
+      }
+      return result
     }
+  },
+  beforeUnmount() {
+    // 组件销毁时清理提示定时器，避免内存泄漏
+    if (this.noticeTimer) clearTimeout(this.noticeTimer)
   },
   methods: {
     closeModal() {
       this.showAddRuleModal = false
-      this.newRule = { event: '', code: '', points: '', limits: '' }
+      this.editingRuleId = null
+      this.ruleErrors = {}
+      this.newRule = { event: '', code: '', points: '', limits: '', type: '行为激励 (Earning)' }
+    },
+    // 编辑规则：回填现有弹窗表单
+    editRule(rule) {
+      this.editingRuleId = rule.id
+      this.ruleErrors = {}
+      this.newRule = {
+        event: rule.event,
+        code: rule.code,
+        points: rule.points,
+        limits: rule.limits ? rule.limits.join('\n') : '',
+        type: rule.type || '行为激励 (Earning)'
+      }
+      this.showAddRuleModal = true
     },
     saveRule() {
-      if (!this.newRule.event || !this.newRule.points) return // Simple validation
+      const errors = {}
 
-      const rule = {
-        id: this.earningRules.length + 1,
+      // 事件名称必填校验
+      if (!this.newRule.event || !this.newRule.event.trim()) {
+        errors.event = '请填写触发事件名称'
+      }
+      // 事件代码必填 + 唯一性校验
+      if (!this.newRule.code || !this.newRule.code.trim()) {
+        errors.code = '请填写事件代码 (Code)'
+      } else {
+        const code = this.newRule.code.trim()
+        const duplicated = this.earningRules.some(
+          r => r.code === code && r.id !== this.editingRuleId
+        )
+        if (duplicated) {
+          errors.code = '该事件代码已存在，请更换'
+        }
+      }
+      // 奖励数值必填且为正数
+      const points = parseInt(this.newRule.points)
+      if (!this.newRule.points || Number.isNaN(points) || points <= 0) {
+        errors.points = '请填写有效的奖励数值（大于 0 的整数）'
+      }
+
+      this.ruleErrors = errors
+      if (Object.keys(errors).length > 0) return
+
+      const ruleData = {
         event: this.newRule.event,
         code: this.newRule.code,
-        points: parseInt(this.newRule.points),
+        points,
         limits: this.newRule.limits.split('\n').filter(l => l.trim()),
-        enabled: true
+        type: this.newRule.type
       }
-      
-      this.earningRules.unshift(rule)
+
+      if (this.editingRuleId) {
+        // 编辑模式：写回源规则对象
+        const target = this.earningRules.find(r => r.id === this.editingRuleId)
+        if (target) Object.assign(target, ruleData)
+      } else {
+        // 新增模式
+        const rule = {
+          id: Date.now(),
+          ...ruleData,
+          enabled: true
+        }
+        this.earningRules.unshift(rule)
+      }
+
       this.closeModal()
     },
+    // 删除确认（组件内确认，不用原生 confirm）
+    requestDeleteRule(rule) {
+      this.pendingDeleteRule = rule
+    },
+    cancelDeleteRule() {
+      this.pendingDeleteRule = null
+    },
+    confirmDeleteRule() {
+      if (!this.pendingDeleteRule) return
+      const index = this.earningRules.findIndex(r => r.id === this.pendingDeleteRule.id)
+      if (index !== -1) {
+        this.earningRules.splice(index, 1)
+        // 删除成功改为页面级提示（替代 console.log）
+        this.showNotice(`规则「${this.pendingDeleteRule.event}」已删除`)
+      }
+      this.pendingDeleteRule = null
+    },
+    // 展示页面级提示并在 3 秒后自动消失（参照 ClaConfig 的 savedTip 模式）
+    showNotice(text) {
+      this.notice = text
+      if (this.noticeTimer) clearTimeout(this.noticeTimer)
+      this.noticeTimer = setTimeout(() => { this.notice = '' }, 3000)
+    },
+
     closeThirdPartyModal() {
       this.showThirdPartyModal = false
+      // 关闭弹窗时清空内联校验错误与删除确认状态
+      this.thirdPartyError = ''
+      this.providerDeleteIndex = null
     },
     addNewProvider() {
       const newProvider = {
@@ -616,24 +798,33 @@ export default {
       provider.expanded = !provider.expanded
     },
     deleteProvider(index) {
-      if (confirm('确认删除此服务提供商配置吗？')) {
-        this.thirdPartyProviders.splice(index, 1)
-      }
+      // 删除确认改为组件内确认条（不用原生 confirm）
+      this.providerDeleteIndex = index
+    },
+    cancelDeleteProvider() {
+      this.providerDeleteIndex = null
+    },
+    confirmDeleteProvider() {
+      if (this.providerDeleteIndex === null) return
+      this.thirdPartyProviders.splice(this.providerDeleteIndex, 1)
+      this.providerDeleteIndex = null
     },
     saveThirdPartyConfig() {
       // Validate providers
-      const invalidProviders = this.thirdPartyProviders.filter(p => 
+      const invalidProviders = this.thirdPartyProviders.filter(p =>
         !p.name.trim() || !p.endpoint.trim()
       )
-      
+
       if (invalidProviders.length > 0) {
-        alert('请完善所有服务提供商的名称和 API 端点')
+        // 校验失败：改为弹窗内内联红字提示（role="alert"）
+        this.thirdPartyError = '请完善所有服务提供商的名称和 API 端点'
         return
       }
+      this.thirdPartyError = ''
 
       // Save configuration (in real app, this would call an API)
-      console.log('Saving third-party providers:', this.thirdPartyProviders)
-      alert('第三方兑换配置已保存！')
+      // 保存成功改为页面级提示（role="status"）
+      this.showNotice('第三方兑换配置已保存！')
       this.closeThirdPartyModal()
     }
   }

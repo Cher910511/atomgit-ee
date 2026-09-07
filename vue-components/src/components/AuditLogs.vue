@@ -7,7 +7,7 @@
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
       <h1 class="text-2xl font-bold text-gray-900 dark:text-white">审计日志</h1>
       <button class="ds-btn ds-btn-ghost" @click="exportCsv">
-        <span class="material-icons-outlined text-lg mr-2">download</span>
+        <span class="material-icons-round text-lg mr-2" aria-hidden="true">download</span>
         导出 CSV
       </button>
     </div>
@@ -15,21 +15,21 @@
     <!-- Filters -->
     <div class="mb-6 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-gray-200 dark:border-gray-700 flex flex-wrap gap-4 items-end">
       <div class="flex-1 min-w-[200px]">
-        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">用户</label>
+        <label for="audit-user" class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">用户</label>
         <div class="relative">
           <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <span class="material-icons-outlined text-gray-400 text-sm">person_search</span>
+            <span class="material-icons-round text-gray-400 text-sm" aria-hidden="true">person_search</span>
           </span>
           <input 
-            v-model="filters.user" type="text"
+            v-model="filters.user" type="text" id="audit-user"
             placeholder="搜索用户..." 
-            class="block w-full pl-9 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md leading-5 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-rose-500 focus:border-rose-500 sm:text-sm transition-colors"
+            class="block w-full pl-9 pr-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md leading-5 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm transition-colors"
           />
         </div>
       </div>
       <div class="w-full sm:w-auto min-w-[200px]">
-        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">操作类型</label>
-        <select v-model="filters.action" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-rose-500 focus:border-rose-500 sm:text-sm rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+        <label for="audit-action" class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">操作类型</label>
+        <select v-model="filters.action" id="audit-action" class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
           <option>所有操作</option>
           <option>登录/登出</option>
           <option>设置更新</option>
@@ -38,14 +38,14 @@
         </select>
       </div>
       <div class="w-full sm:w-auto">
-        <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">操作时间</label>
+        <label for="audit-date" class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">操作时间</label>
         <div class="relative rounded-md shadow-sm">
           <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <span class="material-icons-outlined text-gray-400 text-sm">calendar_today</span>
+            <span class="material-icons-round text-gray-400 text-sm" aria-hidden="true">calendar_today</span>
           </div>
           <input 
-            v-model="filters.date" type="date"
-            class="focus:ring-rose-500 focus:border-rose-500 block w-full pl-10 sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2"
+            v-model="filters.date" type="date" id="audit-date"
+            class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2"
           />
         </div>
       </div>

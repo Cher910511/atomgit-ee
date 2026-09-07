@@ -10,7 +10,7 @@
          <p class="text-sm text-gray-500 dark:text-gray-400">配置外部文档接口及查看同步日志。</p>
        </div>
        <div class="mt-4 md:mt-0" v-if="activeTab === 'sources'">
-          <button @click="showNewModal = true" class="bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-gray-200 text-white dark:text-slate-900 px-4 py-2 rounded-md text-sm font-medium flex items-center gap-2 transition-colors shadow-sm">
+          <button @click="showNewModal = true" class="ds-btn-primary px-4 py-2 rounded-md text-sm font-medium flex items-center gap-2 transition-colors shadow-sm">
             <span class="material-icons-outlined text-sm">power</span>
             接入数据源
           </button>
@@ -22,14 +22,14 @@
       <nav class="-mb-px flex space-x-6">
         <button 
             @click="activeTab = 'sources'"
-            :class="activeTab === 'sources' ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'"
+            :class="activeTab === 'sources' ? 'border-primary-fg text-primary' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'"
             class="border-b-2 py-2 px-1 text-sm font-medium transition-colors"
         >
           数据源配置
         </button>
         <button 
             @click="activeTab = 'logs'"
-            :class="activeTab === 'logs' ? 'border-slate-900 dark:border-white text-slate-900 dark:text-white' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'"
+            :class="activeTab === 'logs' ? 'border-primary-fg text-primary' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'"
             class="border-b-2 py-2 px-1 text-sm font-medium transition-colors"
         >
           同步日志
@@ -75,7 +75,7 @@
             <div class="flex flex-col gap-1.5 min-w-[200px]">
                 <label class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">数据源</label>
                 <div class="relative">
-                    <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-10 px-3 pr-8 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900">
+                    <select class="w-full appearance-none rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 h-10 px-3 pr-8 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                         <option value="">全部来源</option>
                         <option value="wiki">企业 Wiki</option>
                     </select>
@@ -83,7 +83,7 @@
                 </div>
             </div>
             <div class="flex flex-col gap-1.5 h-10 justify-end ml-auto">
-                 <button class="h-10 px-6 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-gray-200 text-white dark:text-slate-900 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 shadow-sm">
+                 <button class="ds-btn-primary h-10 px-6 text-sm font-medium rounded-lg transition-colors flex items-center gap-2 shadow-sm">
                     <span class="material-icons-outlined text-sm">search</span>
                     筛选
                  </button>
@@ -124,7 +124,7 @@
                         </td>
                         <td class="py-4 px-6 text-sm text-gray-900 dark:text-white text-right font-medium">{{ log.count }}</td>
                         <td class="py-4 px-6 text-right">
-                            <button @click="openLogDrawer(log)" class="text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 text-sm font-medium inline-flex items-center gap-1">
+                            <button @click="openLogDrawer(log)" class="text-primary text-sm font-medium inline-flex items-center gap-1">
                                 查看详情
                                 <span class="material-icons-outlined text-sm">arrow_forward</span>
                             </button>
@@ -138,7 +138,7 @@
              <div class="text-sm text-gray-500 dark:text-gray-400">显示 1 到 4 条，共 4 条记录</div>
              <div class="flex gap-2">
                  <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 dark:border-gray-600 text-gray-500" disabled><span class="material-icons-outlined text-sm">chevron_left</span></button>
-                 <button class="w-8 h-8 flex items-center justify-center rounded bg-slate-900 text-white text-sm">1</button>
+                 <button class="ds-nav-selected w-8 h-8 flex items-center justify-center rounded text-sm">1</button>
                  <button class="w-8 h-8 flex items-center justify-center rounded border border-gray-300 dark:border-gray-600 text-gray-500"><span class="material-icons-outlined text-sm">chevron_right</span></button>
              </div>
         </div>

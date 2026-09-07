@@ -120,11 +120,12 @@ try {
       await page.locator('dialog[open]').getByLabel('目标组织').selectOption('Frontend Team')
       await page.locator('dialog[open]').getByRole('button', { name: '确认分配' }).click()
       assert.match(await row('ubuntu-worker-01').innerText(), /Frontend Team/)
-      page.once('dialog', dialog => dialog.dismiss())
+      // 回收/删除确认已从原生 confirm() 改为组件内 <dialog>（取消侧 autofocus）
       await row('ubuntu-worker-01').getByRole('button', { name: '回收资源' }).click()
+      await page.locator('dialog[open]').getByRole('button', { name: '取消', exact: true }).click()
       assert.match(await row('ubuntu-worker-01').innerText(), /Frontend Team/)
-      page.once('dialog', dialog => dialog.accept())
       await row('ubuntu-worker-01').getByRole('button', { name: '回收资源' }).click()
+      await page.locator('dialog[open]').getByRole('button', { name: '确认', exact: true }).click()
       assert.match(await row('ubuntu-worker-01').innerText(), /企业公共池/)
     })
     for (const width of [1440, 768, 390]) {
@@ -148,8 +149,9 @@ try {
       assert.match(await page.locator('tbody').innerText(), /没有找到匹配/)
       await page.getByPlaceholder('搜索 Runner...').fill(' REVIEW-RENAMED ')
       assert.equal(await page.locator('tbody tr').count(), 1)
-      page.once('dialog', dialog => dialog.accept())
+      // 删除确认已从原生 confirm() 改为组件内 <dialog>
       await row('review-renamed').getByTitle('删除 Runner', { exact: true }).click()
+      await page.locator('dialog[open]').getByRole('button', { name: '确认', exact: true }).click()
       assert.match(await page.locator('tbody').innerText(), /没有找到匹配/)
     })
     assert.deepEqual(errors, [])

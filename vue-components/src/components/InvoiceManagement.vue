@@ -19,6 +19,9 @@
       />
     </div>
 
+    <!-- Success Notice -->
+    <p v-if="notice" role="status" class="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 px-4 py-3 text-sm font-bold text-emerald-700 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900/30">{{ notice }}</p>
+
     <!-- Header -->
     <div class="flex items-center justify-between px-2">
       <div>
@@ -27,7 +30,7 @@
       </div>
       <button 
         @click="$emit('manage-titles')"
-        class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest hover:bg-slate-800 dark:hover:bg-slate-100 transition-all shadow-lg active:scale-95"
+        class="ds-btn-primary px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95"
       >
         管理发票抬头
       </button>
@@ -69,8 +72,9 @@
           <span class="text-2xl font-black text-primary tracking-tight">¥ {{ totalSelectedAmount.toLocaleString('zh-CN', {minimumFractionDigits: 2}) }}</span>
         </div>
         <button 
+          @click="handleApplyInvoice"
           class="px-8 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center gap-2"
-          :class="totalSelectedAmount > 0 ? 'bg-primary text-white hover:bg-primary-dark shadow-primary/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'"
+          :class="totalSelectedAmount > 0 ? 'ds-btn-primary' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed'"
           :disabled="totalSelectedAmount === 0"
         >
           <span class="material-icons-round text-lg">post_add</span>
@@ -98,7 +102,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-            <tr v-for="(invoice, index) in invoiceHistory" :key="index" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
+            <tr v-for="invoice in invoiceHistory" :key="invoice.date" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
               <td class="px-8 py-6">
                 <span class="text-sm font-bold text-slate-900 dark:text-white">{{ invoice.date }}</span>
               </td>
@@ -117,7 +121,7 @@
                 </span>
               </td>
               <td class="px-8 py-6 text-right">
-                <button class="text-primary hover:text-blue-700 dark:hover:text-blue-300 text-sm font-black uppercase tracking-widest flex items-center justify-end gap-1 ml-auto">
+                <button class="text-primary text-sm font-black uppercase tracking-widest flex items-center justify-end gap-1 ml-auto">
                   <span class="material-icons-round text-base">download</span>
                   下载 PDF
                 </button>
@@ -127,6 +131,21 @@
         </table>
       </div>
     </div>
+
+    <!-- 合并开票确认弹窗（组件内原生 dialog，替代原生 confirm，autofocus 在取消侧） -->
+    <dialog ref="invoiceDialog" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg" aria-labelledby="invoice-confirm-title">
+      <h2 id="invoice-confirm-title" class="ds-section-title">申请合并开票</h2>
+      <div v-if="confirmInvoice" class="my-5 text-sm text-fg-2 space-y-2">
+        <p>确认对以下账单申请合并开票吗？</p>
+        <p>账单：{{ confirmInvoice.periods }}</p>
+        <p>开票金额合计：¥ {{ confirmInvoice.total }}</p>
+        <p>发票将按企业默认抬头开具。</p>
+      </div>
+      <div class="flex justify-end gap-3">
+        <button autofocus class="ds-btn ds-btn-ghost" @click="cancelApplyInvoice">取消</button>
+        <button class="ds-btn ds-btn-primary" @click="confirmApplyInvoice">确认申请</button>
+      </div>
+    </dialog>
   </div>
 </template>
 
@@ -141,6 +160,9 @@ export default {
   emits: ['manage-titles'],
   data() {
     return {
+      notice: '',
+      // 合并开票确认信息（组件内原生 dialog，替代原生 confirm）
+      confirmInvoice: null,
       showAlert: true,
       showNotice: true,
       pendingBills: [
@@ -187,6 +209,40 @@ export default {
   methods: {
     toggleSelection(bill) {
       bill.selected = !bill.selected
+    },
+    // 申请合并开票：校验已选账单 → 确认 → 写入开票历史
+    handleApplyInvoice() {
+      const selectedBills = this.pendingBills.filter(bill => bill.selected)
+      if (selectedBills.length === 0) {
+        this.notice = '请先勾选需要开票的账单。'
+        return
+      }
+      const periods = selectedBills.map(bill => bill.period).join('、')
+      const total = this.totalSelectedAmount.toLocaleString('zh-CN', { minimumFractionDigits: 2 })
+      // 开票确认改为组件内原生 dialog（不用原生 confirm）
+      this.confirmInvoice = { periods, total, count: selectedBills.length }
+      this.$refs.invoiceDialog.showModal()
+    },
+    // 确认弹窗点击「确认」后执行开票
+    confirmApplyInvoice() {
+      const { periods, total, count } = this.confirmInvoice
+      // 写入开票历史（置顶展示最新记录）
+      this.invoiceHistory.unshift({
+        date: new Date().toISOString().slice(0, 10),
+        content: `软件服务费（${periods}合并开票）`,
+        amount: total,
+        type: '增值税普通发票',
+        status: '开具中'
+      })
+      // 重置选中状态
+      this.pendingBills.forEach(bill => { bill.selected = false })
+      this.notice = `已提交合并开票申请（${count} 张账单，合计 ¥ ${total}），可在开票历史中查看进度。`
+      this.$refs.invoiceDialog.close()
+      this.confirmInvoice = null
+    },
+    cancelApplyInvoice() {
+      this.$refs.invoiceDialog.close()
+      this.confirmInvoice = null
     }
   }
 }

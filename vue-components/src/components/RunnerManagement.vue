@@ -42,7 +42,7 @@
               :key="filter.value"
               @click="currentFilter = filter.value"
               class="px-4 py-1.5 text-xs font-black rounded-md transition-all"
-              :class="currentFilter === filter.value ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'"
+              :class="currentFilter === filter.value ? 'ds-nav-selected shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'"
             >
               {{ filter.label }}
             </button>
@@ -87,7 +87,7 @@
                 <div class="flex items-center justify-end gap-3 whitespace-nowrap">
                   <button 
                     v-if="runner.scope === 'public'"
-                    class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline"
+                    class="text-xs font-bold text-primary hover:underline"
                     @click="handleAssign(runner)"
                   >
                     分配组织
@@ -134,6 +134,15 @@
         <div class="flex justify-end gap-3"><button type="button" class="ds-btn ds-btn-ghost" @click="$refs.assignmentDialog.close()">取消</button><button type="submit" class="ds-btn ds-btn-primary">确认分配</button></div>
       </form>
     </dialog>
+    <!-- 回收/删除确认弹窗（组件内原生 dialog，替代原生 confirm，autofocus 在取消侧） -->
+    <dialog ref="runnerConfirmDialog" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg" aria-labelledby="runner-confirm-title">
+      <h2 id="runner-confirm-title" class="ds-section-title">{{ confirmAction === 'reclaim' ? '回收 Runner' : '删除 Runner' }}</h2>
+      <p class="my-5 text-sm text-fg-2">{{ confirmMessage }}</p>
+      <div class="flex justify-end gap-3">
+        <button autofocus class="ds-btn ds-btn-ghost" @click="$refs.runnerConfirmDialog.close()">取消</button>
+        <button class="ds-btn ds-btn-primary" @click="confirmRunnerAction">确认</button>
+      </div>
+    </dialog>
   </div>
 </template>
 
@@ -152,6 +161,10 @@ export default {
       showCreateView: false,
       editingRunner: null, createError: '',
       notice: '', selectedRunner: null, selectedOrganization: '', assignmentError: '',
+      // 回收/删除确认弹窗状态（替代原生 confirm）
+      confirmAction: '', // 'reclaim' | 'delete'
+      confirmMessage: '',
+      confirmTarget: null,
       organizations: ['AI Research', 'Frontend Team'],
       searchQuery: '',
       currentFilter: 'all',
@@ -218,17 +231,41 @@ export default {
     },
     handleReclaim(runner) {
       if (runner.status !== 'idle') { this.notice = 'Runner 正在执行任务，当前不能回收。'; return }
-      if (confirm(`确认回收 ${runner.name} 到公共池吗？`)) {
-        runner.scope = 'public'
-        runner.assignedTo = null
-        this.notice = `${runner.name} 已回收到企业公共池。`
-      }
+      // 回收确认改为组件内原生 dialog（不用原生 confirm）
+      this.confirmAction = 'reclaim'
+      this.confirmTarget = runner
+      this.confirmMessage = `确认回收 ${runner.name} 到公共池吗？`
+      this.$refs.runnerConfirmDialog.showModal()
     },
     handleDelete(runner) {
       if (runner.status === 'active') { this.notice = 'Runner 正在执行任务，当前不能删除。'; return }
-      if (confirm(`确认删除 Runner ${runner.name} 吗？`)) {
-        this.runners = this.runners.filter(r => r.id !== runner.id)
+      // 删除确认改为组件内原生 dialog（不用原生 confirm）
+      this.confirmAction = 'delete'
+      this.confirmTarget = runner
+      this.confirmMessage = `确认删除 Runner ${runner.name} 吗？`
+      this.$refs.runnerConfirmDialog.showModal()
+    },
+    // 确认弹窗点击「确认」后执行回收或删除
+    confirmRunnerAction() {
+      if (this.confirmAction === 'reclaim' && this.confirmTarget) {
+        const runner = this.confirmTarget
+        if (runner.status !== 'idle') { this.notice = 'Runner 正在执行任务，当前不能回收。' }
+        else {
+          runner.scope = 'public'
+          runner.assignedTo = null
+          this.notice = `${runner.name} 已回收到企业公共池。`
+        }
+      } else if (this.confirmAction === 'delete' && this.confirmTarget) {
+        const runner = this.confirmTarget
+        if (runner.status === 'active') { this.notice = 'Runner 正在执行任务，当前不能删除。' }
+        else {
+          this.runners = this.runners.filter(r => r.id !== runner.id)
+          this.notice = `${runner.name} 已删除（仅当前页面会话生效）。`
+        }
       }
+      this.$refs.runnerConfirmDialog.close()
+      this.confirmTarget = null
+      this.confirmAction = ''
     }
   }
 }

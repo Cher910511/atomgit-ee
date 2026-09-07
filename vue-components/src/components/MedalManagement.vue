@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <!-- 页面级提示（替代 console.log 的操作反馈） -->
+    <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
@@ -9,7 +11,7 @@
       <div class="flex items-center gap-3">
         <button 
           @click="showCreateModal = true"
-          class="flex items-center justify-center px-5 py-2.5 bg-primary text-white text-sm font-bold rounded-xl hover:shadow-lg hover:shadow-primary/20 transition-all active:scale-95"
+          class="ds-btn-primary flex items-center justify-center px-5 py-2.5 text-sm font-bold rounded-xl hover:shadow-lg transition-all active:scale-95"
         >
           <span class="material-icons-round text-lg mr-2">add_circle_outline</span>
           创建勋章
@@ -88,7 +90,7 @@
                 'flex-1 flex items-center justify-center gap-1 px-3 py-2 text-xs font-bold rounded-lg transition-all',
                 medal.status === 'online'
                   ? 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
-                  : 'text-white bg-emerald-500 hover:bg-emerald-600'
+                  : 'ds-btn-primary'
               ]"
               :title="medal.status === 'online' ? '下线勋章' : '上线勋章'"
             >
@@ -119,8 +121,8 @@
         <!-- Modal Header -->
         <div class="px-10 py-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div>
-            <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">创建勋章</h2>
-            <p class="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">按照指引设置勋章的基础信息、规则与奖励</p>
+            <h2 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ editingMedal ? '编辑勋章' : '创建勋章' }}</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">{{ editingMedal ? '修改勋章的基础信息、规则与奖励' : '按照指引设置勋章的基础信息、规则与奖励' }}</p>
           </div>
           <button @click="closeModal" class="w-10 h-10 flex items-center justify-center rounded-xl bg-slate-50 dark:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
             <span class="material-icons-round">close</span>
@@ -182,9 +184,16 @@
                 <input 
                   v-model="newMedal.name"
                   type="text" 
-                  class="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border-none rounded-xl focus:ring-2 focus:ring-primary/20 transition-all font-medium text-slate-900 dark:text-white"
+                  :class="[
+                    'w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border-none rounded-xl focus:ring-2 transition-all font-medium text-slate-900 dark:text-white',
+                    nameError ? 'ring-2 ring-red-400' : 'focus:ring-primary/20'
+                  ]"
                   placeholder="例如：开源先锋、Bug 杀手"
                 />
+                <p v-if="nameError" class="text-xs font-bold text-red-500 mt-1.5 flex items-center gap-1">
+                  <span class="material-icons-round text-sm">error_outline</span>
+                  请填写勋章名称
+                </p>
               </div>
               <div class="space-y-4">
                 <label class="text-sm font-bold text-slate-700 dark:text-slate-300">勋章描述</label>
@@ -212,7 +221,7 @@
                   触发事件
                   <span class="material-icons-round text-sm text-slate-400">help_outline</span>
                 </label>
-                <select class="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border-none rounded-xl focus:ring-2 focus:ring-primary/20 transition-all font-bold text-slate-900 dark:text-white appearance-none">
+                <select v-model="newMedal.triggerEvent" class="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border-none rounded-xl focus:ring-2 focus:ring-primary/20 transition-all font-bold text-slate-900 dark:text-white appearance-none">
                   <option>合并 Pull Request</option>
                   <option>提交 Issue</option>
                   <option>获得仓库 Star</option>
@@ -223,8 +232,9 @@
                 <label class="text-sm font-bold text-slate-700 dark:text-slate-300">完成次数</label>
                 <div class="relative">
                   <input 
+                    v-model="newMedal.triggerCount"
                     type="number" 
-                    value="10"
+                    min="1"
                     class="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border-none rounded-xl focus:ring-2 focus:ring-primary/20 transition-all font-bold text-slate-900 dark:text-white"
                   />
                   <span class="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">次</span>
@@ -267,8 +277,9 @@
                 <label class="text-sm font-bold text-slate-700 dark:text-slate-300">额外奖励积分</label>
                 <div class="relative">
                   <input 
+                    v-model="newMedal.rewardPoints"
                     type="number" 
-                    value="100"
+                    min="0"
                     class="w-full px-5 py-4 bg-slate-50 dark:bg-slate-800/50 border-none rounded-xl focus:ring-2 focus:ring-primary/20 transition-all font-bold text-slate-900 dark:text-white"
                   />
                   <span class="absolute right-5 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">Points</span>
@@ -308,7 +319,7 @@
                       </div>
                       <div>
                         <p class="text-[10px] font-black text-slate-500 uppercase">奖励配置</p>
-                        <p class="text-sm font-bold text-emerald-400 mt-0.5">+100 社区积分</p>
+                        <p class="text-sm font-bold text-emerald-400 mt-0.5">+{{ newMedal.rewardPoints || 0 }} 社区积分</p>
                       </div>
                     </div>
                     <div>
@@ -348,7 +359,7 @@
             </button>
             <button 
               @click="handleNext"
-              class="flex items-center gap-2 px-8 py-3 rounded-xl bg-primary text-white text-sm font-bold hover:shadow-lg hover:shadow-primary/20 transition-all shadow-md active:scale-95"
+              class="ds-btn-primary flex items-center gap-2 px-8 py-3 rounded-xl text-sm font-bold hover:shadow-lg transition-all shadow-md active:scale-95"
             >
               {{ currentStep === 3 ? '确认发布' : '下一步' }}
               <span class="material-icons-round text-lg">{{ currentStep === 3 ? 'rocket_launch' : 'arrow_forward' }}</span>
@@ -370,12 +381,20 @@ export default {
   },
   data() {
     return {
+      // 页面级提示（替代原生 alert / console.log 的操作反馈），由 noticeTimer 自动消失
+      notice: '',
+      noticeTimer: null,
       showAlert: true,
       showCreateModal: false,
       currentStep: 1,
+      editingMedal: null, // 当前编辑的勋章对象，null 表示创建模式
+      nameError: false,
       newMedal: {
         name: '',
-        description: ''
+        description: '',
+        triggerEvent: '合并 Pull Request',
+        triggerCount: 10,
+        rewardPoints: 100
       },
       medals: [
         {
@@ -433,37 +452,94 @@ export default {
       ]
     }
   },
+  beforeUnmount() {
+    // 组件销毁时清理提示定时器，避免内存泄漏
+    if (this.noticeTimer) clearTimeout(this.noticeTimer)
+  },
   methods: {
     handleNext() {
       if (this.currentStep < 3) {
         this.currentStep++
       } else {
-        // Handle final submission
+        // 发布前校验：勋章名称必填
+        if (!this.newMedal.name || !this.newMedal.name.trim()) {
+          this.nameError = true
+          this.currentStep = 1
+          return
+        }
+        this.nameError = false
+        if (this.editingMedal) {
+          // 编辑模式：把表单数据写回源勋章对象
+          Object.assign(this.editingMedal, {
+            name: this.newMedal.name,
+            description: this.newMedal.description
+          })
+          // 勋章更新成功，改为页面级提示（替代 console.log）
+          this.showNotice(`勋章 "${this.editingMedal.name}" 已更新`)
+        } else {
+          // 创建模式：新增一枚勋章
+          const newMedal = {
+            id: Date.now(),
+            name: this.newMedal.name,
+            description: this.newMedal.description,
+            icon: 'military_tech',
+            count: '0',
+            progress: 0,
+            progressColor: 'bg-primary',
+            bgColor: 'bg-primary',
+            glowColor: 'bg-primary',
+            auto: true,
+            status: 'offline'
+          }
+          this.medals.unshift(newMedal)
+          // 勋章创建成功，改为页面级提示（替代 console.log）
+          this.showNotice(`勋章 "${newMedal.name}" 已创建`)
+        }
         this.closeModal()
       }
     },
     closeModal() {
       this.showCreateModal = false
       this.currentStep = 1
-      this.newMedal = { name: '', description: '' }
+      this.editingMedal = null
+      this.nameError = false
+      this.newMedal = {
+        name: '',
+        description: '',
+        triggerEvent: '合并 Pull Request',
+        triggerCount: 10,
+        rewardPoints: 100
+      }
     },
     editMedal(medal) {
-      // Open edit modal with medal data
-      console.log('Editing medal:', medal.name)
+      // 编辑模式：记录源对象并回填表单数据
+      this.editingMedal = medal
       this.newMedal = {
         name: medal.name,
-        description: medal.description
+        description: medal.description,
+        triggerEvent: medal.triggerEvent || '合并 Pull Request',
+        triggerCount: medal.triggerCount || 10,
+        rewardPoints: medal.rewardPoints || 100
       }
+      this.nameError = false
+      this.currentStep = 1
       this.showCreateModal = true
-      // In a real app, you would set an editing mode and populate all fields
     },
     toggleMedalStatus(medal) {
       const newStatus = medal.status === 'online' ? 'offline' : 'online'
       medal.status = newStatus
       const action = newStatus === 'online' ? '上线' : '下线'
-      console.log(`勋章 "${medal.name}" 已${action}`)
+      // 状态切换成功，改为页面级提示（替代 console.log）
+      this.showNotice(`勋章 "${medal.name}" 已${action}`)
       // In a real app, this would call an API to update the status
-    }
+    },
+    // 展示页面级提示并在 3 秒后自动消失（参照 ClaConfig 的 savedTip 模式）
+    showNotice(text) {
+      this.notice = text
+      if (this.noticeTimer) clearTimeout(this.noticeTimer)
+      this.noticeTimer = setTimeout(() => { this.notice = '' }, 3000)
+    },
+
   }
 }
 </script>

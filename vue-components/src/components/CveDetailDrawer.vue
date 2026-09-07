@@ -133,7 +133,7 @@
                   <button class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-[10px] font-black uppercase tracking-widest hover:bg-white dark:hover:bg-slate-700 transition-all active:scale-95 shadow-sm" @click="$emit('close')">
                     关闭
                   </button>
-                  <button class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-[10px] font-black uppercase tracking-widest hover:opacity-90 transition-all active:scale-95 shadow-xl shadow-slate-900/20 flex items-center justify-center gap-2">
+                  <button class="ds-btn-primary flex-1 px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:opacity-90 transition-all active:scale-95 shadow-xl flex items-center justify-center gap-2">
                     <span class="material-icons-outlined text-sm">auto_awesome</span>
                     AI 修复建议
                   </button>

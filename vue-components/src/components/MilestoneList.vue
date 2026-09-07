@@ -23,14 +23,14 @@
           :class="[
             'flex items-center space-x-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all',
             activeTab === tab.id
-              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-900/5 dark:ring-slate-500/20'
+              ? 'ds-nav-selected shadow-sm'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50'
           ]"
         >
           <span>{{ tab.label }}</span>
           <span :class="[
             'px-1.5 py-0.5 rounded-md text-xs font-semibold',
-            activeTab === tab.id ? 'bg-slate-100 dark:bg-slate-600' : 'bg-transparent text-slate-400'
+            activeTab === tab.id ? 'ds-nav-count' : 'bg-transparent text-slate-400'
           ]">{{ tab.count }}</span>
         </button>
       </div>
@@ -124,7 +124,7 @@
         <button class="relative inline-flex items-center px-3 py-2 text-xs font-bold text-slate-500 bg-white dark:bg-surface-dark dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-md border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-all">
           <span class="material-icons-round text-sm">chevron_left</span> 上一页
         </button>
-        <button class="z-10 bg-primary text-white relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md shadow-sm">1</button>
+        <button class="ds-nav-selected z-10 relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md shadow-sm">1</button>
         <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 relative inline-flex items-center px-4 py-2 text-xs font-bold rounded-md transition-all">2</button>
         <span class="relative inline-flex items-center px-4 py-2 text-xs font-bold text-slate-400 bg-transparent">...</span>
         <button class="bg-white dark:bg-surface-dark text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hidden md:inline-flex relative items-center px-4 py-2 text-xs font-bold rounded-md transition-all">10</button>
@@ -144,11 +144,6 @@ export default {
   data() {
     return {
       activeTab: 'active',
-      tabs: [
-        { id: 'active', label: '进行中', count: 4 },
-        { id: 'completed', label: '已完成', count: 8 },
-        { id: 'all', label: '全部', count: 12 }
-      ],
       milestones: [
         {
           id: 1,
@@ -197,14 +192,65 @@ export default {
           progress: 82,
           completedIssues: 24,
           totalIssues: 29
+        },
+        {
+          id: 5,
+          title: '2023 Q4 多因素认证 (MFA) 强化',
+          description: '为企业所有私有化部署实例接入多因素认证与 SSO 单点登录，已完成安全评审与灰度发布。',
+          status: 'completed',
+          statusLabel: '已完成',
+          dueDate: '2023-12-31',
+          linkedProjects: 6,
+          progress: 100,
+          completedIssues: 21,
+          totalIssues: 21
+        },
+        {
+          id: 6,
+          title: '镜像仓库同步性能优化',
+          description: '重构跨地域镜像同步链路，支持增量传输与断点续传，同步耗时下降 70%，已全量上线。',
+          status: 'completed',
+          statusLabel: '已完成',
+          dueDate: '2023-11-30',
+          linkedProjects: 4,
+          progress: 100,
+          completedIssues: 15,
+          totalIssues: 15
+        },
+        {
+          id: 7,
+          title: 'Webhook 事件订阅体系重构',
+          description: '支持按事件类型与组织维度精细化订阅配置，新增签名校验与重试队列，稳定性达到 SLA 要求。',
+          status: 'completed',
+          statusLabel: '已完成',
+          dueDate: '2023-10-31',
+          linkedProjects: 2,
+          progress: 100,
+          completedIssues: 9,
+          totalIssues: 9
         }
       ]
     }
   },
   computed: {
+    /* tabs 计数由 milestones 实际数据动态统计，保证与列表一致 */
+    tabCounts() {
+      return {
+        active: this.milestones.filter(m => m.status === 'active').length,
+        completed: this.milestones.filter(m => m.status === 'completed').length,
+        all: this.milestones.length
+      }
+    },
+    tabs() {
+      return [
+        { id: 'active', label: '进行中', count: this.tabCounts.active },
+        { id: 'completed', label: '已完成', count: this.tabCounts.completed },
+        { id: 'all', label: '全部', count: this.tabCounts.all }
+      ]
+    },
     filteredMilestones() {
       if (this.activeTab === 'all') return this.milestones
-      return this.milestones.filter(m => m.status === (this.activeTab === 'active' ? 'active' : 'completed'))
+      return this.milestones.filter(m => m.status === this.activeTab)
     }
   },
   methods: {

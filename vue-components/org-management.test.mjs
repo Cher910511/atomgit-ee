@@ -194,12 +194,13 @@ try {
   }
   await check('organization deletion cancellation, zero count and empty state', async () => {
     await page.setViewportSize({width:1440,height:900})
-    page.once('dialog', dialog => dialog.dismiss())
+    // 删除确认已从原生 confirm() 改为页内 <dialog>（autofocus 在取消侧）
     await row('AI Research Lab').getByTitle('删除组织', {exact:true}).click()
+    await dialog().getByRole('button', { name: '取消', exact: true }).click()
     assert.equal(await page.locator('tbody tr').count(), 5)
     for (const name of ['AI Research Lab','Review Org','Frontend Updated','Backend Group','Open Source Community']) {
-      page.once('dialog', dialog => dialog.accept())
       await row(name).getByTitle('删除组织', {exact:true}).click()
+      await dialog().getByRole('button', { name: '确认删除', exact: true }).click()
     }
     assert.match(await page.locator('tbody').innerText(), /暂无组织/)
     assert.match(await page.getByRole('link', {name:/组织管理/}).innerText(), /0/)

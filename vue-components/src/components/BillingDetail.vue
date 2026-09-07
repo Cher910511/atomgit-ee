@@ -19,7 +19,7 @@
         <h1 class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ billDate }}账单详情</h1>
         <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">Billing Detail · Resource Usage Report</p>
       </div>
-      <button class="bg-slate-900 dark:bg-primary text-white px-8 py-4 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3">
+      <button class="ds-btn-primary px-8 py-4 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3">
         <span class="material-icons-round">download</span>
         下载 PDF 账单
       </button>
@@ -37,7 +37,7 @@
         <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ billDate }}</p>
       </div>
 
-      <div class="bg-gradient-to-br from-primary to-blue-600 rounded-xl p-6 text-white shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/30 transition-all group hover:scale-[1.02]">
+      <div :class="['bg-gradient-to-br rounded-xl p-6 text-white shadow-xl hover:shadow-2xl transition-all group hover:scale-[1.02]', bill && bill.paid ? 'from-emerald-500 to-emerald-600 shadow-emerald-500/20' : 'from-primary to-blue-600 shadow-primary/20']">
         <div class="flex items-center gap-3 mb-4">
           <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center group-hover:scale-110 transition-transform">
             <span class="material-icons-round">account_balance_wallet</span>
@@ -54,9 +54,9 @@
           </div>
           <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">状态</span>
         </div>
-        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border border-emerald-100 dark:border-emerald-900">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          已结清
+        <span :class="['inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border', bill && bill.paid ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-900' : 'bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border-amber-100 dark:border-amber-900']">
+          <span :class="['w-1.5 h-1.5 rounded-full animate-pulse', bill && bill.paid ? 'bg-emerald-500' : 'bg-amber-500']"></span>
+          {{ statusLabel }}
         </span>
       </div>
 
@@ -67,7 +67,7 @@
           </div>
           <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">支付日期</span>
         </div>
-        <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">2023-11-05</p>
+        <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">{{ bill ? (bill.payDate || (bill.paid ? '已结清' : '待支付')) : '--' }}</p>
       </div>
     </div>
 
@@ -106,7 +106,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-            <tr v-for="(item, index) in feeItems" :key="index" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
+            <tr v-for="item in displayFeeItems" :key="item.name" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
               <td class="px-8 py-6">
                 <div class="flex items-center gap-4">
                   <div :class="['w-12 h-12 rounded-xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform', item.iconBg]">
@@ -132,6 +132,14 @@
               </td>
             </tr>
           </tbody>
+          <tr v-if="displayFeeItems.length === 0">
+            <td colspan="5" class="px-8 py-12 text-center text-slate-400 dark:text-slate-600">
+              <div class="flex flex-col items-center gap-3">
+                <span class="material-icons-round text-4xl opacity-50">receipt_long</span>
+                <span class="text-xs font-bold uppercase tracking-widest">暂无费用明细数据</span>
+              </div>
+            </td>
+          </tr>
           <tfoot class="bg-slate-50 dark:bg-slate-800/50 border-t-2 border-slate-200 dark:border-slate-700">
             <tr>
               <td colspan="4" class="px-8 py-6 text-right text-sm font-black text-slate-500 dark:text-slate-400 uppercase tracking-widest">合计</td>
@@ -140,18 +148,11 @@
           </tfoot>
         </table>
 
-        <!-- Pagination -->
+        <!-- 数据统计（示例明细不足一页，无需分页控件，仅展示真实条数） -->
         <div class="px-8 py-6 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-            显示 <span class="text-slate-900 dark:text-white">{{ feeItems.length }}</span> 条，共 <span class="text-slate-900 dark:text-white">12</span> 条记录
+            共 <span class="text-slate-900 dark:text-white">{{ displayFeeItems.length }}</span> 条记录
           </p>
-          <div class="flex items-center gap-2">
-            <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-300 text-[10px] font-black opacity-50 cursor-not-allowed">‹</button>
-            <button class="w-8 h-8 rounded-lg bg-primary text-white text-[10px] font-black shadow-lg shadow-primary/20">1</button>
-            <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">2</button>
-            <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">3</button>
-            <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">›</button>
-          </div>
         </div>
       </div>
     </div>
@@ -169,11 +170,16 @@
 <script>
 export default {
   name: 'BillingDetail',
+  props: {
+    // 账单对象：必须由 BillingCenter 传入（showBillDetail），否则禁止渲染详情
+    bill: {
+      type: Object,
+      default: null
+    }
+  },
   emits: ['back'],
   data() {
     return {
-      billDate: '2023年10月',
-      totalAmount: '¥ 12,450.00',
       searchQuery: '',
       feeItems: [
         {
@@ -232,6 +238,26 @@ export default {
           total: '¥8,950.00'
         }
       ]
+    }
+  },
+  computed: {
+    // 未传入账单对象时禁止进入详情视图
+    hasBill() {
+      return !!this.bill
+    },
+    billDate() {
+      return this.bill ? this.bill.month : ''
+    },
+    totalAmount() {
+      if (!this.bill) return '¥ 0.00'
+      return `¥ ${Number(this.bill.amount || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    },
+    statusLabel() {
+      return this.bill && this.bill.paid ? '已结清' : '待支付'
+    },
+    // 优先使用账单对象自带的明细，无明细时回退到示例费用项
+    displayFeeItems() {
+      return (this.bill && Array.isArray(this.bill.feeItems) && this.bill.feeItems.length > 0) ? this.bill.feeItems : this.feeItems
     }
   }
 }

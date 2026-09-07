@@ -24,14 +24,14 @@
           :class="[
             'flex items-center space-x-2 px-3 py-1.5 rounded-md text-sm font-medium transition-all',
             activeTab === tab.id
-              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-900/5 dark:ring-slate-500/20'
+              ? 'ds-nav-selected shadow-sm'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-700/50'
           ]"
         >
           <span>{{ tab.label }}</span>
           <span :class="[
             'px-1.5 py-0.5 rounded-md text-xs font-semibold',
-            activeTab === tab.id ? 'bg-slate-100 dark:bg-slate-600' : 'bg-transparent text-slate-400'
+            activeTab === tab.id ? 'ds-nav-count' : 'bg-transparent text-slate-400'
           ]">{{ tab.id === 'all' ? kanbans.length : kanbans.filter(item => item.status === tab.id).length }}</span>
         </button>
       </div>
@@ -81,6 +81,7 @@
               <span class="w-1 h-1 rounded-full bg-slate-200 dark:bg-slate-700"></span>
               <template v-if="kanban.members">
                 <div class="flex -space-x-1.5 overflow-hidden">
+                  <!-- 列表项仅为头像 URL 字符串、无唯一业务字段，且为纯静态展示不增删排序，故保留 index 作为 key -->
                   <img
                     v-for="(member, idx) in kanban.members"
                     :key="idx"
@@ -100,7 +101,7 @@
           <button class="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-900/30 transition-all rounded" @click.stop="handleClose(kanban)" :title="kanban.status === 'open' ? '关闭看板' : '重新开启'">
             <span class="material-icons-round text-lg">{{ kanban.status === 'open' ? 'close' : 'refresh' }}</span>
           </button>
-          <button class="p-1 text-slate-400 hover:text-blue-500 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all rounded" title="预览" @click.stop="$emit('select-kanban', kanban)">
+          <button class="p-1 text-slate-400 hover:text-primary-fg hover:bg-slate-50 dark:hover:bg-slate-700 transition-all rounded" title="预览" @click.stop="$emit('select-kanban', kanban)">
             <span class="material-icons-round text-lg">visibility</span>
           </button>
         </div>

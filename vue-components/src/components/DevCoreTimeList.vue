@@ -7,7 +7,7 @@
         <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">CANNLab Core/Card Hour Quota Management</p>
       </div>
       <button
-        class="px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-sm font-black uppercase tracking-widest hover:bg-slate-800 dark:hover:bg-slate-100 transition-all shadow-lg active:scale-95 flex items-center gap-2"
+        class="ds-btn-primary px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center gap-2"
         @click="openAdjustModal()"
       >
         <span class="material-icons-round text-lg">tune</span>
@@ -103,7 +103,7 @@
               :key="f.value"
               @click="currentType = f.value"
               class="px-4 py-1.5 text-xs font-black rounded-md transition-all whitespace-nowrap"
-              :class="currentType === f.value ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'"
+              :class="currentType === f.value ? 'ds-nav-selected shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'"
             >
               {{ f.label }}
             </button>
@@ -207,7 +207,7 @@
                   >冻结</button>
                   <button
                     v-else
-                    class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                    class="text-xs font-bold text-primary hover:underline"
                     @click="handleToggleFreeze(q)"
                   >解冻</button>
                 </div>
@@ -226,113 +226,81 @@
         </table>
       </div>
 
-      <!-- Pagination -->
-      <div class="px-6 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <!-- 记录数（数据量小、一次性渲染全部，无需分页） -->
+      <div class="px-6 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800">
         <div class="text-xs text-slate-500 dark:text-slate-400">
           共 <span class="font-bold text-slate-700 dark:text-slate-200">{{ filteredQuotas.length }}</span> 条记录
         </div>
-        <nav class="flex items-center space-x-1">
-          <button class="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 rounded-md transition-all">
-            <span class="material-icons-round text-sm">chevron_left</span> 上一页
-          </button>
-          <button class="bg-primary text-white inline-flex items-center px-3.5 py-1.5 text-xs font-bold rounded-md shadow-sm">1</button>
-          <button class="text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center px-3.5 py-1.5 text-xs font-bold rounded-md transition-all">2</button>
-          <button class="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 rounded-md transition-all">
-            下一页 <span class="material-icons-round text-sm">chevron_right</span>
-          </button>
-        </nav>
       </div>
     </div>
 
-    <!-- Adjust Modal -->
-    <Teleport to="body">
-      <Transition
-        enter-active-class="transition ease-out duration-200"
-        enter-from-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-        enter-to-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-active-class="transition ease-in duration-150"
-        leave-from-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-to-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-      >
-        <div v-if="showAdjustModal" class="fixed z-[9999] inset-0 overflow-y-auto" role="dialog" aria-modal="true">
-          <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 bg-gray-900/60 transition-opacity backdrop-blur-sm" aria-hidden="true" @click="showAdjustModal = false"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-white dark:bg-surface-dark rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-200 dark:border-gray-700">
-              <div class="px-6 pt-5 pb-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-                <h3 class="text-lg leading-6 font-bold text-gray-900 dark:text-white">调整算力额度</h3>
-                <button class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 transition-colors" @click="showAdjustModal = false">
-                  <span class="material-icons-round">close</span>
-                </button>
-              </div>
-              <div class="px-6 py-5 space-y-5">
-                <div v-if="adjustForm.target" class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg px-4 py-3">
-                  <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" :class="adjustForm.target.avatarClass">{{ adjustForm.target.initial }}</div>
-                  <div>
-                    <div class="text-sm font-bold text-gray-900 dark:text-white">{{ adjustForm.target.name }}</div>
-                    <div class="text-xs font-mono text-slate-400">{{ adjustForm.target.atomgitId }} · 当前剩余 {{ formatNum(adjustForm.target.remaining) }} {{ resUnit(adjustForm.target.type) }}</div>
-                  </div>
-                </div>
-                <div v-else>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">选择 AtomGit 账号</label>
-                  <select
-                    v-model="adjustForm.targetId"
-                    class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
-                  >
-                    <option :value="null" disabled>请选择账号</option>
-                    <option v-for="q in quotas" :key="q.id" :value="q.id">{{ q.name }}（{{ q.atomgitId }}）</option>
-                  </select>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">资源类型</label>
-                    <select v-model="adjustForm.type" class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors">
-                      <option value="card">卡时（昇腾 NPU）</option>
-                      <option value="core">核时（鲲鹏 CPU）</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">调整方式</label>
-                    <select v-model="adjustForm.action" class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors">
-                      <option value="add">增补额度</option>
-                      <option value="deduct">扣减额度</option>
-                      <option value="reset">重置为指定值</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">数量（{{ resUnit(adjustForm.type) }}）</label>
-                  <input
-                    v-model.number="adjustForm.amount"
-                    type="number"
-                    min="0"
-                    step="0.001"
-                    placeholder="请输入额度数量"
-                    class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors"
-                  />
-                  <p class="mt-1.5 text-xs text-gray-400">支持 3 位小数；增补/扣减为相对值，重置为绝对值。</p>
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">操作原因 / 备注</label>
-                  <textarea
-                    v-model="adjustForm.reason"
-                    rows="2"
-                    placeholder="如：季度额度增补、灰度试点补偿、误用扣除等"
-                    class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors resize-none"
-                  ></textarea>
-                </div>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800/50 px-6 py-3 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
-                <button type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-white hover:bg-blue-600 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="handleAdjustSubmit">确定调整</button>
-                <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="showAdjustModal = false">取消</button>
-              </div>
-            </div>
+    <!-- Adjust Modal（公共 BaseModal：Teleport/遮罩/头部/footer 骨架统一收口） -->
+    <BaseModal :show="showAdjustModal" title="调整算力额度" @close="closeAdjustModal">
+      <div class="space-y-5">
+        <p v-if="adjustError" class="text-xs font-bold text-rose-600 dark:text-rose-400" role="alert">{{ adjustError }}</p>
+        <div v-if="adjustForm.target" class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/50 rounded-lg px-4 py-3">
+          <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold" :class="adjustForm.target.avatarClass">{{ adjustForm.target.initial }}</div>
+          <div>
+            <div class="text-sm font-bold text-gray-900 dark:text-white">{{ adjustForm.target.name }}</div>
+            <div class="text-xs font-mono text-slate-400">{{ adjustForm.target.atomgitId }} · 当前剩余 {{ formatNum(adjustForm.target.remaining) }} {{ resUnit(adjustForm.target.type) }}</div>
           </div>
         </div>
-      </Transition>
-    </Teleport>
+        <div v-else>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">选择 AtomGit 账号</label>
+          <select
+            v-model="adjustForm.targetId"
+            class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
+          >
+            <option :value="null" disabled>请选择账号</option>
+            <option v-for="q in quotas" :key="q.id" :value="q.id">{{ q.name }}（{{ q.atomgitId }}）</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">资源类型</label>
+            <select v-model="adjustForm.type" class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors">
+              <option value="card">卡时（昇腾 NPU）</option>
+              <option value="core">核时（鲲鹏 CPU）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">调整方式</label>
+            <select v-model="adjustForm.action" class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors">
+              <option value="add">增补额度</option>
+              <option value="deduct">扣减额度</option>
+              <option value="reset">重置为指定值</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">数量（{{ resUnit(adjustForm.type) }}）</label>
+          <input
+            v-model.number="adjustForm.amount"
+            type="number"
+            min="0"
+            step="0.001"
+            placeholder="请输入额度数量"
+            class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors"
+          />
+          <p class="mt-1.5 text-xs text-gray-400">支持 3 位小数；增补/扣减为相对值，重置为绝对值。</p>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">操作原因 / 备注</label>
+          <textarea
+            v-model="adjustForm.reason"
+            rows="2"
+            placeholder="如：季度额度增补、灰度试点补偿、误用扣除等"
+            class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors resize-none"
+          ></textarea>
+        </div>
+      </div>
+      <template #footer>
+        <button type="button" class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="handleAdjustSubmit">确定调整</button>
+        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="closeAdjustModal">取消</button>
+      </template>
+    </BaseModal>
 
-    <!-- Detail Drawer -->
+    <!-- Detail Drawer（抽屉结构，保留 Teleport 自绘） -->
     <Teleport to="body">
       <Transition
         enter-active-class="transition ease-out duration-200"
@@ -392,12 +360,27 @@
         </div>
       </Transition>
     </Teleport>
+
+    <!-- 冻结确认弹窗（组件内确认，替代原生 confirm） -->
+    <BaseModal :show="showFreezeConfirm" title="冻结额度确认" width="max-w-md" @close="closeFreezeConfirm">
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        确认冻结 <b class="text-slate-900 dark:text-white">{{ freezeTarget && freezeTarget.name }}</b>
+        的 {{ freezeTarget ? resTypeMeta(freezeTarget.type).label : '' }} 额度吗？冻结后该账号不可发起新申请。
+      </p>
+      <template #footer>
+        <button type="button" class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="confirmFreeze">确认冻结</button>
+        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="closeFreezeConfirm">取消</button>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
 <script>
+import BaseModal from './BaseModal.vue'
+
 export default {
   name: 'DevCoreTimeList',
+  components: { BaseModal },
   data() {
     return {
       searchQuery: '',
@@ -412,6 +395,9 @@ export default {
         { label: '核时 CPU', value: 'core' }
       ],
       showAdjustModal: false,
+      adjustError: '',
+      showFreezeConfirm: false,
+      freezeTarget: null,
       detailTarget: null,
       adjustForm: {
         targetId: null,
@@ -520,7 +506,12 @@ export default {
       if (rate >= 80) return 'text-amber-600 dark:text-amber-400'
       return 'text-slate-600 dark:text-slate-300'
     },
+    closeAdjustModal() {
+      this.showAdjustModal = false
+      this.adjustError = ''
+    },
     openAdjustModal(q) {
+      this.adjustError = ''
       this.adjustForm = {
         targetId: q ? q.id : null,
         target: q ? { ...q } : null,
@@ -533,14 +524,16 @@ export default {
     },
     handleAdjustSubmit() {
       const target = this.quotas.find(q => q.id === (this.adjustForm.target ? this.adjustForm.target.id : this.adjustForm.targetId))
+      // 校验失败改为表单内联红字提示，不再使用原生 alert
       if (!target) {
-        alert('请选择要调整额度的账号')
+        this.adjustError = '请选择要调整额度的账号'
         return
       }
       if (this.adjustForm.action !== 'reset' && (!this.adjustForm.amount || this.adjustForm.amount <= 0)) {
-        alert('请输入有效的额度数量')
+        this.adjustError = '请输入有效的额度数量'
         return
       }
+      this.adjustError = ''
       const amt = Number(this.adjustForm.amount) || 0
       if (target.total == null) target.total = 0
       if (this.adjustForm.action === 'add') target.total += amt
@@ -549,7 +542,7 @@ export default {
       if (target.type !== this.adjustForm.type) target.type = this.adjustForm.type
       target.updatedAt = '2026-06-30 10:12:00'
       this.recomputeStatus(target)
-      this.showAdjustModal = false
+      this.closeAdjustModal()
     },
     recomputeStatus(target) {
       const remaining = target.total - target.used
@@ -561,17 +554,29 @@ export default {
       target.status = remaining < 0 ? 'over' : 'normal'
     },
     handleToggleFreeze(q) {
-      if (q.status === 'frozen') {
-        q.status = q.remaining < 0 ? 'over' : 'normal'
-      } else {
-        if (confirm(`确认冻结 ${q.name} 的 ${this.resTypeMeta(q.type).label} 额度吗？冻结后该账号不可发起新申请。`)) {
-          q.status = 'frozen'
-          q.updatedAt = '2026-06-30 10:12:00'
-          return
-        }
+      // 先找到源对象再修改：quotasWithMeta 是计算属性产出的浅拷贝，直接改副本会在重算后静默回滚
+      const target = this.quotas.find(x => x.id === q.id)
+      if (!target) return
+      if (target.status === 'frozen') {
+        target.status = q.remaining < 0 ? 'over' : 'normal'
+        target.updatedAt = '2026-06-30 10:12:00'
         return
       }
-      q.updatedAt = '2026-06-30 10:12:00'
+      // 原生 confirm 改为组件内确认弹窗
+      this.freezeTarget = q
+      this.showFreezeConfirm = true
+    },
+    closeFreezeConfirm() {
+      this.showFreezeConfirm = false
+      this.freezeTarget = null
+    },
+    confirmFreeze() {
+      const target = this.quotas.find(x => x.id === this.freezeTarget.id)
+      if (target) {
+        target.status = 'frozen'
+        target.updatedAt = '2026-06-30 10:12:00'
+      }
+      this.closeFreezeConfirm()
     },
     openDetailDrawer(q) {
       this.detailTarget = q

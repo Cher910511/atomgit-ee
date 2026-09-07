@@ -41,6 +41,7 @@
         <button
           v-if="searchQuery"
           @click="searchQuery = ''"
+          aria-label="清除成员搜索"
           class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
         >
           <span class="material-icons-round text-lg">close</span>
@@ -52,6 +53,7 @@
         <div class="relative group">
           <select
             v-model="selectedRole"
+            aria-label="成员角色筛选"
             class="appearance-none bg-slate-50 dark:bg-slate-800/50 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 text-slate-900 dark:text-white py-2.5 pl-10 pr-10 rounded-xl text-[10px] font-black uppercase tracking-widest focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all shadow-sm cursor-pointer min-w-[160px]"
           >
             <option value="">全部角色 · All Roles</option>
@@ -161,7 +163,7 @@
         </tbody>
       </table>
       
-      <!-- Pagination -->
+      <!-- 分页（真实分页：pageSize=5，页码/边界禁用态） -->
       <div class="px-8 py-6 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
         <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">
           显示 <span class="text-slate-900 dark:text-white">{{ paginatedMembers.length }}</span> 条，匹配 {{ filteredMembers.length }} 条
@@ -199,6 +201,7 @@
     <InviteMemberModal
       :show="showInviteModal"
       :type="inviteType"
+      :error="inviteError"
       @close="showInviteModal = false"
       @submit="handleInviteSubmit"
     />
@@ -221,9 +224,10 @@ export default {
       notice: '', editingMember: null, editorMode: 'alias', fieldValue: '', permanent: false, editorError: '',
       today: new Date().toLocaleDateString('sv-SE'),
       inviteType: 'member',
+      inviteError: '',
+      currentPage: 1, pageSize: 5,
       searchQuery: '',
       selectedRole: '',
-      currentPage: 1, pageSize: 5,
       members: [
         {
           id: 1,
@@ -324,12 +328,17 @@ export default {
   methods: {
     openInviteModal(type) {
       this.inviteType = type
+      this.inviteError = ''
       this.showInviteModal = true
     },
     handleInviteSubmit(data) {
       const identifier = data.identifier.trim()
       const email = identifier.includes('@') ? identifier : `${identifier}@atomgit.com`
-      if (!identifier || this.members.some(member => member.email.toLowerCase() === email.toLowerCase())) { this.notice = '该成员已存在或邀请标识为空，未添加记录。'; return }
+      if (!identifier || this.members.some(member => member.email.toLowerCase() === email.toLowerCase())) {
+        // 重复/为空时保留弹窗，在弹窗内展示错误（role="alert"）
+        this.inviteError = !identifier ? '邀请标识为空，请输入用户名或邮箱。' : '该邮箱已存在邀请记录，请更换用户名或邮箱。'
+        return
+      }
       // Mock adding the member
       const newMember = {
         name: identifier.split('@')[0],
@@ -344,7 +353,7 @@ export default {
         isExpiring: false
       }
       this.members.unshift(newMember)
-      this.currentPage = 1
+      this.showInviteModal = false
       this.searchQuery = ''
       this.selectedRole = ''
       this.notice = '已添加待接受的邀请示例记录，未发送真实邀请。'
@@ -395,7 +404,6 @@ export default {
         return
       }
       this.members = this.members.filter(item => item !== member)
-      this.currentPage = Math.min(this.currentPage, this.totalPages)
       this.notice = `${member.name} 已从当前原型列表移除。`
       this.$refs.removeDialog.close()
       this.removingMember = null

@@ -10,7 +10,7 @@
         <button class="px-6 py-3 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-black rounded-xl uppercase tracking-widest hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
           积分流水导出
         </button>
-        <button class="px-6 py-3 bg-primary text-white text-xs font-black rounded-xl uppercase tracking-widest shadow-lg shadow-primary/20 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-2">
+        <button class="ds-btn-primary px-6 py-3 text-xs font-black rounded-xl uppercase tracking-widest shadow-lg transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-2">
           <span class="material-icons-round text-lg">add_circle</span>
           批量赠送积分
         </button>
@@ -102,7 +102,12 @@
               </td>
               <td class="px-8 py-6 text-right">
                 <div class="flex items-center justify-end gap-3">
-                  <button class="px-4 py-2 bg-slate-900 dark:bg-white text-white dark:text-black text-[10px] font-black rounded-xl uppercase tracking-widest hover:bg-primary hover:text-white transition-all">调整积分</button>
+                  <button 
+                    @click="openAdjustModal(user)"
+                    class="ds-btn-primary px-4 py-2 text-[10px] font-black rounded-xl uppercase tracking-widest transition-all"
+                  >
+                    调整积分
+                  </button>
                   <button class="w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-400 transition-colors">
                     <span class="material-icons-round text-lg">more_vert</span>
                   </button>
@@ -119,7 +124,7 @@
              <button class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 disabled:opacity-30" disabled>
                <span class="material-icons-round text-base">chevron_left</span>
              </button>
-             <button class="w-10 h-10 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-black text-xs font-black">1</button>
+             <button class="ds-nav-selected w-10 h-10 rounded-xl text-xs font-black">1</button>
              <button class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400">
                <span class="material-icons-round text-base">chevron_right</span>
              </button>
@@ -128,6 +133,112 @@
       </div>
     </div>
     
+    <!-- 调整积分弹窗 -->
+    <div v-if="showAdjustModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" @click="closeAdjustModal"></div>
+      <div class="bg-white dark:bg-surface-dark rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md overflow-hidden relative z-10">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800/50">
+          <h3 class="text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <span class="material-icons-round text-primary">tune</span>
+            调整积分
+          </h3>
+          <button @click="closeAdjustModal" class="text-slate-400 hover:text-slate-500 transition-colors">
+            <span class="material-icons-round text-xl">close</span>
+          </button>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <!-- 目标用户 -->
+          <div v-if="adjustTarget" class="flex items-center gap-3 bg-slate-50 dark:bg-slate-800/50 rounded-xl px-4 py-3">
+            <div :class="['w-10 h-10 rounded-xl flex items-center justify-center font-black shadow-md', adjustTarget.avatarBg || 'from-blue-500 to-indigo-600 bg-gradient-to-br', adjustTarget.avatarColor || 'text-white']">
+              {{ adjustTarget.name.charAt(0).toUpperCase() }}
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-black text-slate-900 dark:text-white">{{ adjustTarget.name }}</span>
+              <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">当前余额 ¥ {{ adjustTarget.balance.toLocaleString() }}</span>
+            </div>
+          </div>
+
+          <!-- 调整类型 -->
+          <div class="flex items-center gap-3">
+            <button 
+              @click="adjustForm.type = 'add'"
+              :class="[
+                'flex-1 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest border transition-all',
+                adjustForm.type === 'add'
+                  ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-600 border-emerald-200 dark:border-emerald-800'
+                  : 'text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+              ]"
+            >
+              <span class="material-icons-round text-sm align-middle mr-1">add</span>增加
+            </button>
+            <button 
+              @click="adjustForm.type = 'deduct'"
+              :class="[
+                'flex-1 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest border transition-all',
+                adjustForm.type === 'deduct'
+                  ? 'bg-rose-50 dark:bg-rose-900/20 text-rose-600 border-rose-200 dark:border-rose-800'
+                  : 'text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+              ]"
+            >
+              <span class="material-icons-round text-sm align-middle mr-1">remove</span>扣除
+            </button>
+          </div>
+
+          <!-- 积分数值 -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">调整积分数值 *</label>
+            <div class="relative">
+              <input 
+                v-model="adjustForm.amount"
+                type="number" 
+                min="1"
+                :class="[
+                  'w-full px-4 py-2.5 rounded-xl border bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 transition-all text-sm',
+                  adjustError ? 'border-red-400 ring-2 ring-red-100 dark:ring-red-900/30' : 'border-slate-200 dark:border-slate-700 focus:ring-primary/20 focus:border-primary'
+                ]"
+                placeholder="例如：500"
+              />
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                <span class="text-xs font-bold text-slate-400">PTS</span>
+              </div>
+            </div>
+            <p v-if="adjustError" class="text-xs font-bold text-red-500 mt-1.5 flex items-center gap-1">
+              <span class="material-icons-round text-sm">error_outline</span>
+              {{ adjustError }}
+            </p>
+          </div>
+
+          <!-- 备注 -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">调整备注</label>
+            <textarea 
+              v-model="adjustForm.note"
+              rows="2"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-sm resize-none"
+              placeholder="记录本次积分调整的原因（可选）"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="px-6 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-3">
+          <button 
+            @click="closeAdjustModal"
+            class="px-5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all"
+          >
+            取消
+          </button>
+          <button 
+            @click="confirmAdjust"
+            class="ds-btn-primary px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg transition-all flex items-center gap-2"
+          >
+            <span class="material-icons-round text-lg">check</span>
+            确认调整
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Page Footer -->
     <p class="text-center text-[11px] font-bold text-slate-400 mt-12 mb-4 uppercase tracking-widest">AtomGit Enterprise · © 2024</p>
   </div>
@@ -138,6 +249,14 @@ export default {
   name: 'UserPoints',
   data() {
     return {
+      showAdjustModal: false,
+      adjustTarget: null, // 当前调整积分的用户
+      adjustError: '', // 表单校验错误提示
+      adjustForm: {
+        type: 'add', // 'add' 增加 | 'deduct' 扣除
+        amount: '',
+        note: ''
+      },
       mainStats: [
         { 
           label: '全社区总积分', 
@@ -207,6 +326,46 @@ export default {
           online: false
         }
       ]
+    }
+  },
+  methods: {
+    // 打开调整积分弹窗并回填目标用户
+    openAdjustModal(user) {
+      this.adjustTarget = user
+      this.adjustForm = { type: 'add', amount: '', note: '' }
+      this.adjustError = ''
+      this.showAdjustModal = true
+    },
+    closeAdjustModal() {
+      this.showAdjustModal = false
+      this.adjustTarget = null
+      this.adjustError = ''
+      this.adjustForm = { type: 'add', amount: '', note: '' }
+    },
+    // 校验并提交积分调整，确认后更新对应用户 balance
+    confirmAdjust() {
+      const amount = parseInt(this.adjustForm.amount)
+      if (!this.adjustForm.amount || Number.isNaN(amount) || amount <= 0) {
+        this.adjustError = '请输入有效的积分数值（大于 0 的整数）'
+        return
+      }
+      if (!this.adjustTarget) return
+
+      // 扣除时余额不足则拦截
+      if (this.adjustForm.type === 'deduct' && amount > this.adjustTarget.balance) {
+        this.adjustError = '扣除积分不能超过该用户当前余额'
+        return
+      }
+
+      this.adjustError = ''
+      this.adjustTarget.balance = this.adjustForm.type === 'add'
+        ? this.adjustTarget.balance + amount
+        : this.adjustTarget.balance - amount
+      // 同步累计获取
+      if (this.adjustForm.type === 'add') {
+        this.adjustTarget.totalEarned += amount
+      }
+      this.closeAdjustModal()
     }
   }
 }

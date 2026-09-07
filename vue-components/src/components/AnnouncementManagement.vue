@@ -3,11 +3,17 @@
     <!-- Global Alerts -->
     <GlobalAlerts page-name="announcement-management" />
 
+    <!-- 保存成功 toast 提示 -->
+    <p v-if="notice" role="status" class="ds-card flex items-center gap-2 px-4 py-3 text-sm text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
+      <span class="material-icons-outlined text-base">check_circle</span>
+      {{ notice }}
+    </p>
+
     <!-- Header -->
     <div class="flex items-center justify-between mb-8">
       <h1 class="text-2xl font-bold text-gray-900 dark:text-white">企业公告管理</h1>
       <button 
-        class="bg-slate-900 dark:bg-white hover:bg-slate-800 dark:hover:bg-gray-200 text-white dark:text-gray-900 px-4 py-2 rounded-md text-sm font-medium flex items-center gap-2 transition-colors shadow-sm"
+        class="ds-btn-primary px-4 py-2 rounded-md text-sm font-medium flex items-center gap-2 transition-colors shadow-sm"
         @click="showNewModal = true"
       >
         <span class="material-icons-outlined text-[18px]">add</span>
@@ -25,7 +31,7 @@
             v-model="searchQuery" 
             type="text" 
             placeholder="搜索公告标题或内容..." 
-            class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-all outline-none text-gray-900 dark:text-white"
+            class="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white"
           />
         </div>
       </div>
@@ -33,7 +39,7 @@
         <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">公告状态</label>
         <select 
           v-model="statusFilter" 
-          class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900 transition-all outline-none text-gray-900 dark:text-white"
+          class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800/50 border border-gray-200 dark:border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all outline-none text-gray-900 dark:text-white"
         >
           <option value="all">全部状态</option>
           <option value="effective">生效中</option>
@@ -63,8 +69,14 @@
               <span v-if="item.isTop" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-500 text-white uppercase">
                 置顶
               </span>
-              <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 uppercase">
-                生效中
+              <span :class="['inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black uppercase', isEffective(item) ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400']">
+                {{ isEffective(item) ? '生效中' : '已失效' }}
+              </span>
+              <span v-if="item.type" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 uppercase">
+                {{ typeLabels[item.type] || item.type }}
+              </span>
+              <span v-if="item.isPopup" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 uppercase">
+                强制弹出
               </span>
               <h2 class="text-base font-bold text-gray-900 dark:text-white">
                 {{ item.title }}
@@ -82,12 +94,20 @@
                 <span class="material-icons-outlined text-xs">schedule</span>
                 {{ item.time || '刚刚' }}
               </span>
+              <span v-if="item.expiryDate" class="flex items-center gap-1">
+                <span class="material-icons-outlined text-xs">event_available</span>
+                有效期至 {{ item.expiryDate }}
+              </span>
+              <span v-else class="flex items-center gap-1">
+                <span class="material-icons-outlined text-xs">all_inclusive</span>
+                永久有效
+              </span>
             </div>
           </div>
           <div class="ml-4">
             <button 
               class="text-slate-400 hover:text-red-500 dark:hover:text-red-400 text-sm font-bold flex items-center gap-1 transition-colors"
-              @click="retractAnnouncement(item.id)"
+              @click="retractAnnouncement(item)"
             >
               <span class="material-icons-outlined text-sm">undo</span>
               撤回
@@ -104,12 +124,22 @@
         <button class="p-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 transition-all" disabled>
           <span class="material-icons-outlined text-sm">chevron_left</span>
         </button>
-        <button class="w-8 h-8 rounded-lg bg-slate-900 text-white text-xs font-bold shadow-lg shadow-slate-200 dark:shadow-none">1</button>
+        <button class="ds-nav-selected w-8 h-8 rounded-lg text-xs font-bold shadow-lg dark:shadow-none">1</button>
         <button class="p-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all">
           <span class="material-icons-outlined text-sm">chevron_right</span>
         </button>
       </div>
     </div>
+
+    <!-- 撤回公告确认弹窗（原生 dialog，替代原生 confirm） -->
+    <dialog ref="retractDialog" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-md" aria-labelledby="retract-announcement-title">
+      <h2 id="retract-announcement-title" class="text-base font-bold text-gray-900 dark:text-white">撤回公告</h2>
+      <p class="my-5 text-sm text-gray-600 dark:text-gray-400">确认撤回公告「{{ retractingItem?.title }}」吗？撤回后用户端将不再展示该公告，此操作仅影响当前管理会话。</p>
+      <div class="flex justify-end gap-3">
+        <button autofocus class="px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" @click="$refs.retractDialog.close()">取消</button>
+        <button class="px-4 py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors" @click="confirmRetract">确认撤回</button>
+      </div>
+    </dialog>
 
     <NewAnnouncementModal :show="showNewModal" @close="showNewModal = false" @submit="handleAddAnnouncement" />
   </div>
@@ -128,8 +158,11 @@ export default {
   data() {
     return {
       showNewModal: false,
+      notice: '',
+      retractingItem: null,
       searchQuery: '',
       statusFilter: 'all',
+      typeLabels: { maintenance: '系统维护', upgrade: '业务升级', activity: '活动通知' },
       announcements: [
         {
           id: 1,
@@ -168,17 +201,40 @@ export default {
   },
   computed: {
     filteredAnnouncements() {
-      return this.announcements.filter(item => {
-        const matchesSearch = item.title.toLowerCase().includes(this.searchQuery.toLowerCase()) || 
-                             item.content.toLowerCase().includes(this.searchQuery.toLowerCase())
-        const matchesStatus = this.statusFilter === 'all' || 
-                             (this.statusFilter === 'top' && item.isTop) ||
-                             (this.statusFilter === 'effective') // All mock current are effective
-        return matchesSearch && matchesStatus
-      })
+      // 按置顶优先排序后再输出
+      const list = this.announcements
+        .filter(item => {
+          const matchesSearch = item.title.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
+                               (item.content || '').toLowerCase().includes(this.searchQuery.toLowerCase())
+          const matchesStatus = this.statusFilter === 'all' ||
+                               (this.statusFilter === 'top' && item.isTop) ||
+                               (this.statusFilter === 'effective' && this.isEffective(item))
+          return matchesSearch && matchesStatus
+        })
+        .slice()
+        .sort((a, b) => Number(b.isTop || false) - Number(a.isTop || false))
+      return list
     }
   },
   methods: {
+    // 判断公告是否生效：未设置有效期视为长期有效；已设置则未过期即生效
+    isEffective(item) {
+      if (!item.expiryDate) return true
+      return new Date(item.expiryDate).getTime() >= Date.now()
+    },
+    // 请求撤回公告：弹出组件内确认弹窗（替代原生 confirm）
+    retractAnnouncement(item) {
+      this.retractingItem = item
+      this.$refs.retractDialog.showModal()
+    },
+    confirmRetract() {
+      if (!this.retractingItem) return
+      const item = this.retractingItem
+      this.announcements = this.announcements.filter(a => a.id !== item.id)
+      this.$refs.retractDialog.close()
+      this.retractingItem = null
+      this.notice = `公告「${item.title}」已撤回。`
+    },
     handleAddAnnouncement(data) {
       this.announcements.unshift({
         id: data.id,
@@ -186,14 +242,18 @@ export default {
         content: data.content || '无内容预览',
         author: 'Admin',
         time: '刚刚',
-        isTop: data.isTop
+        isTop: data.isTop || false,
+        // 保留弹窗中的完整设置，避免丢弃字段
+        scope: data.scope || 'all',
+        type: data.type || 'maintenance',
+        isPopup: data.isPopup || false,
+        expiryDate: data.expiryDate || ''
       })
     },
-    retractAnnouncement(id) {
-      if(confirm('确认撤回此公告吗？')) {
-        this.announcements = this.announcements.filter(item => item.id !== id)
-      }
-    }
   }
 }
 </script>
+
+<style scoped>
+dialog { margin: auto !important; }
+</style>

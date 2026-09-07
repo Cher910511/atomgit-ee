@@ -114,7 +114,7 @@
             <template v-if="feature.type === 'toggle'">
               <button 
                 @click="feature.enabled = !feature.enabled"
-                :class="['w-12 h-6 rounded-full p-1 transition-all duration-300 relative focus:outline-none', feature.enabled ? 'bg-emerald-500 shadow-lg shadow-emerald-500/20' : 'bg-slate-200 dark:bg-slate-700']"
+                :class="['w-12 h-6 rounded-full p-1 transition-all duration-300 relative focus:outline-none', feature.enabled ? 'bg-primary shadow-lg shadow-primary/20' : 'bg-slate-200 dark:bg-slate-700']"
               >
                 <div :class="['w-4 h-4 bg-white rounded-full transition-all duration-300 shadow-sm', feature.enabled ? 'translate-x-6' : 'translate-x-0']"></div>
               </button>
@@ -122,7 +122,7 @@
             <template v-else>
               <button 
                 @click="showLLMModal = true"
-                class="px-5 py-2.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-[10px] font-black uppercase tracking-widest text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 shadow-sm transition-all active:scale-95"
+                class="px-5 py-2.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-[10px] font-black uppercase tracking-widest text-primary hover:bg-primary-soft shadow-sm transition-all active:scale-95"
               >
                 {{ feature.actionText }}
               </button>
@@ -280,7 +280,7 @@
               </button>
               <div class="flex gap-4">
                 <button @click="showLLMModal = false" class="px-6 py-3 text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-slate-600 transition-colors">取消</button>
-                <button class="px-8 py-3 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 hover:scale-[1.02] active:scale-95 transition-all">保存配置</button>
+                <button class="ds-btn-primary px-8 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl hover:scale-[1.02] active:scale-95 transition-all">保存配置</button>
               </div>
             </div>
           </div>

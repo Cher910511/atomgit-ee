@@ -12,7 +12,7 @@
         <span class="font-bold text-slate-700 dark:text-slate-200">{{ dateRange }}</span>
         <span class="w-px h-5 bg-slate-300 dark:bg-slate-600 mx-1"></span>
         <button
-          class="text-primary hover:text-primary-dark font-semibold flex items-center gap-1.5"
+          class="text-primary hover:text-primary-fg font-semibold flex items-center gap-1.5"
           @click="handleCustomDate"
         >
           自定义 <span class="material-icons-round text-sm">calendar_today</span>

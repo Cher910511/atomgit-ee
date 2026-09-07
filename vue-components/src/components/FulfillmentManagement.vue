@@ -95,9 +95,15 @@
             <td class="px-6 py-5 text-right">
               <button 
                 v-if="order.canRetry"
-                class="bg-primary text-white px-4 py-1.5 rounded-xl text-xs font-bold hover:shadow-lg hover:shadow-primary/20 transition-all active:scale-95"
+                @click="retryOrder(order)"
+                :disabled="order.retrying"
+                class="ds-btn-primary px-4 py-1.5 rounded-xl text-xs font-bold hover:shadow-lg transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-1.5"
               >
-                手动重试
+                <span 
+                  v-if="order.retrying" 
+                  class="material-icons-round text-sm animate-spin"
+                >sync</span>
+                {{ order.retrying ? '重试中...' : '手动重试' }}
               </button>
               <button 
                 v-else
@@ -117,7 +123,7 @@
         </p>
         <div class="flex items-center gap-1">
           <button class="p-2 text-slate-400 cursor-not-allowed"><span class="material-icons-round text-sm">chevron_left</span></button>
-          <button class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-white text-xs font-bold">1</button>
+          <button class="ds-nav-selected w-8 h-8 flex items-center justify-center rounded-lg text-xs font-bold">1</button>
           <button class="p-2 text-slate-400 cursor-not-allowed"><span class="material-icons-round text-sm">chevron_right</span></button>
         </div>
       </div>
@@ -171,6 +177,29 @@ export default {
           canRetry: false
         }
       ]
+    }
+  },
+  methods: {
+    // 手动重试异常记录：先置为处理中，模拟调用第三方接口后更新为成功
+    retryOrder(order) {
+      if (order.retrying) return
+      order.retrying = true
+      order.statusText = '重试中...'
+      order.statusIcon = 'sync'
+      order.statusColor = 'text-blue-500'
+      order.reconcileStatus = '待对账'
+      order.reconcileColor = 'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-900/20 dark:text-blue-400 dark:border-blue-900/30'
+
+      // 模拟异步调用第三方履约接口
+      setTimeout(() => {
+        order.retrying = false
+        order.statusText = '已成功发放'
+        order.statusIcon = 'check_circle'
+        order.statusColor = 'text-emerald-500'
+        order.reconcileStatus = '对账成功'
+        order.reconcileColor = 'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-900/30'
+        order.canRetry = false
+      }, 2000)
     }
   }
 }

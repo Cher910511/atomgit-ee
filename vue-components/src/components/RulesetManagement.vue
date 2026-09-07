@@ -11,14 +11,14 @@
       </div>
       <div class="flex items-center gap-3">
         <button 
-          class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg shadow-sm text-sm font-bold flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+          class="px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg shadow-sm text-sm font-bold flex items-center gap-2 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors focus:ring-2 focus:ring-primary focus:outline-none"
           @click="openPropertyModal"
         >
           <span class="material-icons-outlined text-lg">tune</span>
           自定义属性
         </button>
         <button 
-          class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-sm text-sm font-bold flex items-center gap-2 transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 focus:outline-none active:scale-95"
+          class="ds-btn-primary px-4 py-2 rounded-lg shadow-sm text-sm font-bold flex items-center gap-2 transition-colors focus:ring-2 focus:ring-offset-2 focus:ring-primary focus:outline-none active:scale-95"
           @click="openNewRuleModal"
         >
           <span class="material-icons text-sm">add</span>
@@ -114,21 +114,18 @@ export default {
   },
   methods: {
     openNewRuleModal() {
-      console.log('Opening New Rule Modal')
       this.showNewRuleModal = true
     },
     closeNewRuleModal() {
       this.showNewRuleModal = false
     },
     openPropertyModal() {
-      console.log('Opening Property Modal')
       this.showPropertyModal = true
     },
     closePropertyModal() {
       this.showPropertyModal = false
     },
     handleNewRule(data) {
-      console.log('Creating New Rule:', data)
       this.rulesets.unshift({
         id: Date.now(),
         name: data.name,
@@ -137,7 +134,7 @@ export default {
       })
     },
     handleSaveProperties(props) {
-      console.log('Saved Properties:', props)
+      // 属性保存由弹窗内部状态驱动，此处无需额外处理
     },
     generateDesc(data) {
       const parts = []

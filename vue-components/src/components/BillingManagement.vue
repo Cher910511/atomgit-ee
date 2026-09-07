@@ -32,7 +32,7 @@
         </div>
         
         <div class="flex shrink-0">
-          <button class="bg-primary hover:bg-primary-dark text-white px-10 py-5 rounded-xl text-sm font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/40 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3">
+          <button class="ds-btn-primary px-10 py-5 rounded-xl text-sm font-black uppercase tracking-[0.2em] shadow-2xl transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3">
             立即结算
             <span class="material-icons-round">arrow_forward</span>
           </button>

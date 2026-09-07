@@ -79,6 +79,7 @@
         </div>
         
         <div class="flex-1 flex items-end justify-between gap-3 h-48 px-2 relative mb-6">
+          <!-- 静态柱状图展示项、无唯一业务字段且不增删排序，故保留 index 作为 key -->
           <div 
             v-for="(bar, index) in trendBars" 
             :key="index"

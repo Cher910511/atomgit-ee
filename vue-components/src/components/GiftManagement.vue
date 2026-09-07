@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <!-- 页面级提示（替代原生 alert） -->
+    <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
     <!-- Header Actions -->
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div>
@@ -16,7 +18,7 @@
         </button>
         <button 
           @click="showAddGiftModal = true"
-          class="flex items-center gap-2 px-4 py-2 text-sm font-bold text-white bg-primary hover:bg-primary-dark rounded-xl transition-all shadow-lg shadow-primary/20"
+          class="ds-btn-primary flex items-center gap-2 px-4 py-2 text-sm font-bold rounded-xl transition-all shadow-lg"
         >
           <span class="material-icons-round text-lg">add</span>
           添加自定义礼品
@@ -34,14 +36,14 @@
           :class="[
             'flex items-center space-x-2 px-4 py-2 rounded-lg text-sm font-bold transition-all',
             activeTab === tab.id
-              ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+              ? 'ds-nav-selected shadow-sm'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'
           ]"
         >
           <span>{{ tab.label }}</span>
           <span :class="[
             'px-2 py-0.5 rounded-md text-xs font-bold',
-            activeTab === tab.id ? 'bg-slate-100 dark:bg-slate-600' : 'bg-transparent'
+            activeTab === tab.id ? 'ds-nav-count' : 'bg-transparent'
           ]">{{ tab.count }}</span>
         </button>
       </div>
@@ -119,9 +121,9 @@
                   </p>
                   <!-- Limits -->
                   <div v-if="gift.limits && gift.limits.length > 0" class="flex items-center gap-2 flex-wrap">
-                    <div 
-                      v-for="(limit, index) in gift.limits.slice(0, 2)" 
-                      :key="index"
+                    <div
+                      v-for="limit in gift.limits.slice(0, 2)"
+                      :key="limit"
                       class="flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded"
                     >
                       <span class="material-icons-round text-xs">rule</span>
@@ -205,7 +207,7 @@
                     'p-2 rounded-lg transition-all',
                     gift.status === 'active'
                       ? 'text-slate-400 hover:text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-900/20'
-                      : 'text-slate-400 hover:text-emerald-500 hover:bg-emerald-50 dark:hover:bg-emerald-900/20'
+                      : 'text-slate-400 hover:text-primary-fg hover:bg-primary-soft'
                   ]"
                   :title="gift.status === 'active' ? '下架' : '上架'"
                 >
@@ -224,7 +226,7 @@
         </p>
         <div class="flex items-center gap-2">
           <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 text-xs font-black hover:bg-slate-100 dark:hover:bg-slate-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed" disabled>‹</button>
-          <button class="w-8 h-8 rounded-lg bg-primary text-white text-xs font-black">1</button>
+          <button class="ds-nav-selected w-8 h-8 rounded-lg text-xs font-black">1</button>
           <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-xs font-black hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">2</button>
           <button class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-400 text-xs font-black hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">›</button>
         </div>
@@ -319,6 +321,9 @@
             ></textarea>
           </div>
 
+          <!-- 表单内联校验错误（替代原生 alert） -->
+          <p v-if="giftFormError" role="alert" class="text-sm text-red-600 dark:text-red-400">{{ giftFormError }}</p>
+
           <!-- Provider (for editing provider gifts) -->
           <div v-if="editingGift && editingGift.source === 'provider'" class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
             <div class="flex items-start gap-3">
@@ -340,7 +345,7 @@
           </button>
           <button 
             @click="saveGift"
-            class="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-sm font-bold shadow-lg shadow-primary/20 transition-all flex items-center gap-2"
+            class="ds-btn-primary px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg transition-all flex items-center gap-2"
           >
             <span class="material-icons-round text-lg">save</span>
             保存
@@ -360,6 +365,11 @@ export default {
       searchQuery: '',
       showAddGiftModal: false,
       editingGift: null,
+      // 页面级提示（替代原生 alert），由 noticeTimer 自动消失
+      notice: '',
+      noticeTimer: null,
+      // 礼品编辑表单的内联校验错误（替代原生 alert）
+      giftFormError: '',
       tabs: [
         { id: 'all', label: '全部礼品', count: 38 },
         { id: 'active', label: '已上架', count: 25 },
@@ -467,18 +477,30 @@ export default {
       return result
     }
   },
+  beforeUnmount() {
+    // 组件销毁时清理提示定时器，避免内存泄漏
+    if (this.noticeTimer) clearTimeout(this.noticeTimer)
+  },
   methods: {
     syncProviderGifts() {
-      // Simulate syncing from providers
-      alert('正在从服务商同步礼品清单...\n\n此功能将拉取已配置的第三方服务商的最新礼品信息，包括名称、库存、价格等。')
+      // 模拟从服务商同步：改为页面级提示（role="status"）
+      this.showNotice('正在从服务商同步礼品清单：将拉取已配置的第三方服务商的最新礼品信息（名称、库存、价格等）。')
     },
+    // 展示页面级提示并在 3 秒后自动消失（参照 ClaConfig 的 savedTip 模式）
+    showNotice(text) {
+      this.notice = text
+      if (this.noticeTimer) clearTimeout(this.noticeTimer)
+      this.noticeTimer = setTimeout(() => { this.notice = '' }, 3000)
+    },
+
     editGift(gift) {
       this.editingGift = gift
       this.giftForm = {
         name: gift.name,
         description: gift.description,
         pointsRequired: gift.pointsRequired,
-        stock: gift.stock || '',
+        // 使用 ?? 而非 ||，避免库存为 0 时被吞成空串
+        stock: gift.stock ?? '',
         image: gift.image || '',
         limits: gift.limits ? gift.limits.join('\n') : ''
       }
@@ -486,6 +508,8 @@ export default {
     closeGiftModal() {
       this.showAddGiftModal = false
       this.editingGift = null
+      // 关闭弹窗时同步清空内联校验错误
+      this.giftFormError = ''
       this.giftForm = {
         name: '',
         description: '',
@@ -496,24 +520,37 @@ export default {
       }
     },
     saveGift() {
+      // 校验失败：改为表单内联红字提示（role="alert"）
       if (!this.giftForm.name || !this.giftForm.pointsRequired) {
-        alert('请填写礼品名称和兑换积分')
+        this.giftFormError = '请填写礼品名称和兑换积分'
         return
       }
+      this.giftFormError = ''
 
+      // 先统一解析为数字，再用 typeof + NaN 判断是否有效，避免 truthy 判断把库存 0 吞掉
+      const parsedStock = parseInt(this.giftForm.stock)
       const giftData = {
         name: this.giftForm.name,
         description: this.giftForm.description,
         pointsRequired: parseInt(this.giftForm.pointsRequired),
-        stock: this.giftForm.stock ? parseInt(this.giftForm.stock) : null,
+        stock: typeof parsedStock === 'number' && !Number.isNaN(parsedStock) ? parsedStock : null,
         image: this.giftForm.image,
         limits: this.giftForm.limits.split('\n').filter(l => l.trim())
       }
 
       if (this.editingGift) {
-        // Update existing gift
-        Object.assign(this.editingGift, giftData)
-        alert('礼品信息已更新！')
+        if (this.editingGift.source === 'provider') {
+          // 第三方服务商礼品：仅允许修改兑换积分与限制条件，保留服务商同步的名称/描述/图片/库存等字段
+          Object.assign(this.editingGift, {
+            pointsRequired: giftData.pointsRequired,
+            limits: giftData.limits
+          })
+        } else {
+          // 自定义礼品：全量更新
+          Object.assign(this.editingGift, giftData)
+        }
+        // 成功提示改为页面级提示
+        this.showNotice('礼品信息已更新！')
       } else {
         // Add new gift
         const newGift = {
@@ -525,7 +562,8 @@ export default {
           source: 'custom'
         }
         this.gifts.unshift(newGift)
-        alert('自定义礼品已添加！')
+        // 成功提示改为页面级提示
+        this.showNotice('自定义礼品已添加！')
       }
 
       this.closeGiftModal()
@@ -533,7 +571,8 @@ export default {
     toggleGiftStatus(gift) {
       gift.status = gift.status === 'active' ? 'inactive' : 'active'
       const action = gift.status === 'active' ? '上架' : '下架'
-      console.log(`礼品 "${gift.name}" 已${action}`)
+      // 改为页面级提示（替代 console.log + 原生 alert）
+      this.showNotice(`礼品 "${gift.name}" 已${action}`)
     }
   }
 }

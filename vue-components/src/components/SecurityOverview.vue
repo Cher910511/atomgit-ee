@@ -13,7 +13,7 @@
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <button class="px-6 py-3 bg-slate-900 dark:bg-slate-700 text-white text-[10px] font-black rounded-xl uppercase tracking-[0.2em] shadow-xl shadow-slate-900/20 transition-all hover:-translate-y-1 active:scale-95 border border-slate-800 dark:border-slate-600">
+        <button class="ds-btn-primary px-6 py-3 text-[10px] font-black rounded-xl uppercase tracking-[0.2em] shadow-xl transition-all hover:-translate-y-1 active:scale-95 border">
           立即开始全量扫描
         </button>
       </div>
@@ -80,7 +80,7 @@
         </div>
         
         <div class="flex-1 flex items-end justify-between gap-4 px-2 pb-8">
-           <div v-for="(val, i) in trendData" :key="i" class="flex-1 group flex flex-col items-center gap-4 h-full justify-end">
+           <div v-for="val in trendData" :key="val.date" class="flex-1 group flex flex-col items-center gap-4 h-full justify-end">
               <div class="w-full relative bg-slate-50 dark:bg-slate-800/50 rounded-lg overflow-hidden transition-all group-hover:bg-slate-100 dark:group-hover:bg-slate-800" :style="{ height: (val.total / 1.5) + 'px' }">
                  <div class="absolute bottom-0 w-full bg-rose-500/80 transition-all duration-1000 group-hover:bg-rose-500" :style="{ height: (val.vuln / 1.5) + 'px' }"></div>
               </div>

@@ -158,7 +158,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-700 text-slate-700 dark:text-slate-300">
-            <tr v-for="(row, index) in tableData" :key="index" class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+            <tr v-for="row in tableData" :key="row.date" class="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
               <td class="px-6 py-3 whitespace-nowrap font-medium text-slate-900 dark:text-white">{{ row.date }}</td>
               <td class="px-6 py-3 whitespace-nowrap text-right font-mono">{{ row.git }}</td>
               <td class="px-6 py-3 whitespace-nowrap text-right font-mono">{{ row.lfs }}</td>

@@ -56,9 +56,10 @@
                       id="ruleset-name"
                       v-model="formData.name"
                       type="text"
-                      class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors"
+                      class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-primary focus:ring-primary sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors"
                       placeholder="例如：Release 分支保护规则"
                     />
+                    <p v-if="errors.name" role="alert" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.name }}</p>
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">为这个规则集起一个容易识别的名称。</p>
                   </div>
 
@@ -78,7 +79,7 @@
                             v-model="formData.repositoryTarget"
                             type="radio"
                             value="all"
-                            class="h-4 w-4 border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                            class="h-4 w-4 border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
                           />
                         </div>
                         <div class="ml-3 text-sm">
@@ -95,7 +96,7 @@
                             v-model="formData.repositoryTarget"
                             type="radio"
                             value="specific"
-                            class="h-4 w-4 border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                            class="h-4 w-4 border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
                           />
                         </div>
                         <div class="ml-3 text-sm flex-1">
@@ -110,22 +111,23 @@
                               </div>
                               <input
                                 type="text"
-                                class="block w-full rounded-md pl-10 sm:text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-emerald-500 focus:ring-emerald-500 py-2"
+                                class="block w-full rounded-md pl-10 sm:text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-primary focus:ring-primary py-2"
                                 placeholder="搜索并选择项目..."
                                 @keydown.enter.prevent="addSpecificRepo"
                               />
+                              <p v-if="errors.repository" role="alert" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.repository }}</p>
                             </div>
                             <div class="mt-2 flex flex-wrap gap-2">
                               <span 
                                 v-for="(repo, index) in formData.specificRepositories" 
-                                :key="index"
-                                class="inline-flex items-center rounded-full bg-emerald-100 dark:bg-emerald-900/30 py-0.5 pl-2.5 pr-1 text-xs font-medium text-emerald-700 dark:text-emerald-300"
+                                :key="repo"
+                                class="inline-flex items-center rounded-full bg-primary-soft py-0.5 pl-2.5 pr-1 text-xs font-medium text-primary"
                               >
                                 <span class="material-icons text-[12px] mr-1">folder</span>
                                 {{ repo }}
                                 <button
                                   type="button"
-                                  class="ml-0.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-emerald-400 hover:bg-emerald-200 dark:hover:bg-emerald-800 hover:text-emerald-500 focus:bg-emerald-500 focus:text-white focus:outline-none transition-colors"
+                                  class="ml-0.5 inline-flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full text-primary hover:bg-primary-soft focus:bg-primary focus:text-white focus:outline-none transition-colors"
                                   @click="removeSpecificRepo(index)"
                                 >
                                   <span class="sr-only">Remove</span>
@@ -145,7 +147,7 @@
                             v-model="formData.repositoryTarget"
                             type="radio"
                             value="attribute"
-                            class="h-4 w-4 border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                            class="h-4 w-4 border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
                           />
                         </div>
                         <div class="ml-3 text-sm flex-1">
@@ -154,11 +156,11 @@
                           
                           <!-- Attribute Matching Rules -->
                           <div v-if="formData.repositoryTarget === 'attribute'" class="mt-3 space-y-2">
-                            <div v-for="(rule, index) in formData.attributeRules" :key="index" class="flex flex-col gap-2">
+                            <div v-for="(rule, index) in formData.attributeRules" :key="rule.uid" class="flex flex-col gap-2">
                               <div class="flex gap-2">
                                 <select
                                   v-model="rule.attribute"
-                                  class="flex-1 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm text-gray-900 dark:text-white"
+                                  class="flex-1 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-primary focus:ring-primary sm:text-sm text-gray-900 dark:text-white"
                                 >
                                   <option value="visibility">可见性 (Visibility)</option>
                                   <option value="language">主语言 (Language)</option>
@@ -176,10 +178,10 @@
                               </div>
                               
                               <!-- Custom Attribute Name Selector -->
-                              <div v-if="rule.attribute === 'custom'" class="flex gap-2 pl-2 border-l-2 border-emerald-500">
+                              <div v-if="rule.attribute === 'custom'" class="flex gap-2 pl-2 border-l-2 border-primary">
                                 <select
                                   v-model="rule.customAttributeName"
-                                  class="flex-1 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm text-gray-900 dark:text-white"
+                                  class="flex-1 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-primary focus:ring-primary sm:text-sm text-gray-900 dark:text-white"
                                 >
                                   <option value="" disabled>选择自定义属性...</option>
                                   <option v-for="attr in availableCustomAttributes" :key="attr.key" :value="attr.key">
@@ -192,7 +194,7 @@
                               <div v-if="rule.attribute !== 'custom' || rule.customAttributeName" class="flex gap-2">
                                 <select
                                   v-model="rule.operator"
-                                  class="w-24 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm text-gray-900 dark:text-white"
+                                  class="w-24 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-primary focus:ring-primary sm:text-sm text-gray-900 dark:text-white"
                                 >
                                   <option value="equals">等于</option>
                                   <option value="contains">包含</option>
@@ -201,14 +203,15 @@
                                 <input
                                   v-model="rule.value"
                                   type="text"
-                                  class="flex-1 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm text-gray-900 dark:text-white placeholder-gray-400"
+                                  class="flex-1 rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-primary focus:ring-primary sm:text-sm text-gray-900 dark:text-white placeholder-gray-400"
                                   placeholder="值"
                                 />
                               </div>
                             </div>
+                            <p v-if="errors.attribute" role="alert" class="text-xs text-red-600 dark:text-red-400">{{ errors.attribute }}</p>
                             <button
                               type="button"
-                              class="text-xs text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-medium flex items-center gap-1"
+                              class="text-xs text-primary font-medium flex items-center gap-1"
                               @click="addAttributeRule"
                             >
                               <span class="material-icons text-sm">add</span>
@@ -226,7 +229,7 @@
                             v-model="formData.repositoryTarget"
                             type="radio"
                             value="pattern"
-                            class="h-4 w-4 border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                            class="h-4 w-4 border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
                           />
                         </div>
                         <div class="ml-3 text-sm flex-1">
@@ -238,9 +241,10 @@
                             <input
                               v-model="formData.repositoryPattern"
                               type="text"
-                              class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 font-mono"
+                              class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-primary focus:ring-primary sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 font-mono"
                               placeholder="例如：org/project-*, */backend-*, frontend/*"
                             />
+                            <p v-if="errors.pattern" role="alert" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.pattern }}</p>
                             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                               支持通配符：<code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">*</code> 匹配任意字符，多个模式用逗号分隔
                             </p>
@@ -258,7 +262,7 @@
                     <select
                       id="target-branch"
                       v-model="formData.target"
-                      class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm text-gray-900 dark:text-white transition-colors"
+                      class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-primary focus:ring-primary sm:text-sm text-gray-900 dark:text-white transition-colors"
                     >
                       <option value="all">所有分支 (All Branches)</option>
                       <option value="default">默认分支 (Default Branch)</option>
@@ -274,9 +278,10 @@
                         id="custom-pattern"
                         v-model="formData.customPattern"
                         type="text"
-                        class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors font-mono"
+                        class="block w-full rounded-md border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 shadow-sm focus:border-primary focus:ring-primary sm:text-sm text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 transition-colors font-mono"
                         placeholder="例如：release/*, feature/*, hotfix/*"
                       />
+                      <p v-if="errors.target" role="alert" class="mt-1 text-xs text-red-600 dark:text-red-400">{{ errors.target }}</p>
                       <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
                         支持通配符：<code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">*</code> 匹配任意字符，<code class="bg-gray-100 dark:bg-gray-700 px-1 rounded">?</code> 匹配单个字符，多个模式用逗号分隔
                       </p>
@@ -295,7 +300,7 @@
                             id="option-cr"
                             v-model="formData.options.codeReview"
                             type="checkbox"
-                            class="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                            class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
                           />
                         </div>
                         <div class="ml-3 text-sm">
@@ -310,7 +315,7 @@
                             id="option-push"
                             v-model="formData.options.restrictPush"
                             type="checkbox"
-                            class="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                            class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
                           />
                         </div>
                         <div class="ml-3 text-sm">
@@ -325,7 +330,7 @@
                             id="option-delete"
                             v-model="formData.options.preventDelete"
                             type="checkbox"
-                            class="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                            class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
                           />
                         </div>
                         <div class="ml-3 text-sm">
@@ -339,7 +344,7 @@
                             id="option-sign"
                             v-model="formData.options.signedCommits"
                             type="checkbox"
-                            class="h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
+                            class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-gray-600 dark:bg-gray-700 cursor-pointer"
                           />
                         </div>
                         <div class="ml-3 text-sm">
@@ -362,7 +367,7 @@
                         </div>
                         <input
                           type="text"
-                          class="block w-full rounded-md pl-10 sm:text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-emerald-500 focus:ring-emerald-500 py-2"
+                          class="block w-full rounded-md pl-10 sm:text-sm border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-primary focus:ring-primary py-2"
                           placeholder="搜索用户或角色"
                           @keydown.enter.prevent="addBypass"
                         />
@@ -371,7 +376,7 @@
                     <div class="mt-2 flex flex-wrap gap-2">
                       <span 
                         v-for="(item, index) in formData.bypassList" 
-                        :key="index"
+                        :key="item"
                         class="inline-flex items-center rounded-full bg-gray-100 dark:bg-gray-700 py-0.5 pl-2.5 pr-1 text-xs font-medium text-gray-700 dark:text-gray-300"
                       >
                         {{ item }}
@@ -392,13 +397,13 @@
               <!-- Footer -->
               <div class="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 flex items-center justify-end gap-3 shrink-0 rounded-b-xl">
                 <button
-                  class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all"
+                  class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all"
                   @click="$emit('close')"
                 >
                   取消
                 </button>
                 <button
-                  class="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-all active:scale-95"
+                  class="ds-btn-primary px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all active:scale-95"
                   @click="handleSubmit"
                 >
                   保存并启用
@@ -412,6 +417,9 @@
 </template>
 
 <script>
+// 属性规则行可动态增删且内容可编辑，无唯一业务字段，用自增 uid 生成稳定的 v-for key
+let attributeRuleUid = 0
+
 export default {
   name: 'NewRuleModal',
   props: {
@@ -428,6 +436,13 @@ export default {
         { key: 'deployment_env', label: '部署环境 (Deployment Environment)' },
         { key: 'product_line', label: '产品线 (Product Line)' }
       ],
+      errors: {
+        name: '',
+        repository: '',
+        attribute: '',
+        pattern: '',
+        target: ''
+      },
       formData: {
         name: '',
         repositoryTarget: 'all', // 'all', 'specific', 'attribute', 'pattern'
@@ -451,7 +466,26 @@ export default {
   watch: {
     show(val) {
       if (val) {
-        // Form resets or initialization
+        // 每次打开弹窗时重置表单与校验错误，避免残留上一次的填写内容
+        this.formData = {
+          name: '',
+          repositoryTarget: 'all',
+          specificRepositories: [],
+          attributeRules: [
+            { uid: ++attributeRuleUid, attribute: 'visibility', operator: 'equals', value: '', customAttributeName: '' }
+          ],
+          repositoryPattern: '',
+          target: 'default',
+          customPattern: '',
+          options: {
+            codeReview: true,
+            restrictPush: false,
+            preventDelete: true,
+            signedCommits: false
+          },
+          bypassList: ['管理员 (Admin)']
+        }
+        this.clearErrors()
       }
     }
   },
@@ -468,6 +502,7 @@ export default {
     },
     addAttributeRule() {
       this.formData.attributeRules.push({
+        uid: ++attributeRuleUid,
         attribute: 'visibility',
         operator: 'equals',
         value: '',
@@ -489,31 +524,49 @@ export default {
     removeBypass(index) {
       this.formData.bypassList.splice(index, 1)
     },
+    clearErrors() {
+      this.errors = {
+        name: '',
+        repository: '',
+        attribute: '',
+        pattern: '',
+        target: ''
+      }
+    },
     handleSubmit() {
+      this.clearErrors()
       if (!this.formData.name) {
-        alert('请输入规则集名称')
+        this.errors.name = '请输入规则集名称'
         return
       }
-      
+
       // Validate repository target
       if (this.formData.repositoryTarget === 'specific' && this.formData.specificRepositories.length === 0) {
-        alert('请至少选择一个项目')
+        this.errors.repository = '请至少选择一个项目'
         return
       }
       if (this.formData.repositoryTarget === 'attribute') {
         const hasEmptyRule = this.formData.attributeRules.some(rule => !rule.value.trim())
         if (hasEmptyRule) {
-          alert('请完善所有属性匹配规则')
+          this.errors.attribute = '请完善所有属性匹配规则的匹配值'
+          return
+        }
+        // 自定义属性必须选择属性名
+        const hasEmptyCustomName = this.formData.attributeRules.some(
+          rule => rule.attribute === 'custom' && !rule.customAttributeName
+        )
+        if (hasEmptyCustomName) {
+          this.errors.attribute = '存在「自定义属性」规则未选择属性名，请补全后重试'
           return
         }
       }
       if (this.formData.repositoryTarget === 'pattern' && !this.formData.repositoryPattern.trim()) {
-        alert('请输入项目路径匹配模式')
+        this.errors.pattern = '请输入项目路径匹配模式'
         return
       }
-      
+
       if (this.formData.target === 'fnmatch' && !this.formData.customPattern.trim()) {
-        alert('请输入通配符模式')
+        this.errors.target = '请输入通配符模式'
         return
       }
       this.$emit('submit', { ...this.formData })

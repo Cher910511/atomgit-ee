@@ -144,7 +144,7 @@
           <p class="text-xs text-rose-800 dark:text-rose-300 font-medium leading-relaxed">
             剩余空间不足 15GB，可能导致无法上传新的大文件。请归档历史项目或立即扩容。
           </p>
-          <button class="mt-3 w-full py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg shadow-lg shadow-rose-500/20 transition-all">
+          <button class="ds-btn-primary mt-3 w-full py-2 text-xs font-bold rounded-lg shadow-lg transition-all">
             立即扩容
           </button>
         </div>

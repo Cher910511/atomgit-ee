@@ -111,7 +111,7 @@
             v-for="page in totalPages" 
             :key="page"
             class="w-8 h-8 rounded-lg text-[10px] font-black transition-all flex items-center justify-center"
-            :class="currentPage === page ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-md' : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'"
+            :class="currentPage === page ? 'ds-nav-selected shadow-sm' : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'"
             @click="currentPage = page"
           >
             {{ page }}
@@ -138,6 +138,16 @@
         <div class="flex justify-end gap-3"><button type="button" class="ds-btn ds-btn-ghost" @click="$refs.editor.close()">取消</button><button type="submit" class="ds-btn ds-btn-primary">保存</button></div>
       </form>
     </dialog>
+
+    <!-- 删除确认弹窗（组件内原生 dialog，替代原生 confirm，autofocus 在取消侧） -->
+    <dialog ref="removeDialog" class="ds-card text-fg p-6 w-[calc(100%_-_2rem)] max-w-lg" aria-labelledby="webhook-remove-title">
+      <h2 id="webhook-remove-title" class="ds-section-title">删除 Webhook</h2>
+      <p class="my-5 text-sm text-fg-2">确认删除此 Webhook 吗？删除操作仅在当前页面会话生效。</p>
+      <div class="flex justify-end gap-3">
+        <button autofocus class="ds-btn ds-btn-ghost" @click="$refs.removeDialog.close()">取消</button>
+        <button class="ds-btn ds-btn-primary" @click="confirmDelete">确认删除</button>
+      </div>
+    </dialog>
   </div>
 </template>
 
@@ -153,6 +163,7 @@ export default {
     return {
       searchQuery: '',
       notice: '', formError: '', editingId: null, draft: { url: '', events: [], active: true },
+      pendingDelete: null, // 待确认删除的 Webhook（组件内确认）
       eventOptions: ['push', 'pull_request', 'issues', 'note', 'release', 'merge_request', '*'],
       currentPage: 1,
       pageSize: 5,
@@ -255,10 +266,18 @@ export default {
       this.notice = hook.active ? `模拟测试完成：已构造 ${hook.events.join('、')} 事件，未向接收地址发送请求。` : '此 Webhook 已停用，请先启用后再模拟测试。'
     },
     handleDelete(hook) {
-      if (confirm('确认删除此 Webhook 吗？')) {
-        this.items = this.items.filter(i => i.id !== hook.id)
+      // 删除确认改为组件内原生 dialog（不用原生 confirm）
+      this.pendingDelete = hook
+      this.$refs.removeDialog.showModal()
+    },
+    confirmDelete() {
+      if (this.pendingDelete) {
+        this.items = this.items.filter(i => i.id !== this.pendingDelete.id)
         this.currentPage = Math.max(1, Math.min(this.currentPage, Math.ceil(this.items.length / this.pageSize)))
+        this.notice = 'Webhook 已删除（仅当前页面会话生效）。'
       }
+      this.$refs.removeDialog.close()
+      this.pendingDelete = null
     }
   }
 }

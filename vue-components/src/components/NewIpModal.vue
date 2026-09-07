@@ -48,7 +48,7 @@
                       v-model="formData.type"
                       type="radio"
                       value="allow"
-                      class="h-4 w-4 text-red-600 border-gray-300 focus:ring-red-500 dark:border-gray-600 dark:bg-gray-800"
+                      class="h-4 w-4 text-primary border-gray-300 focus:ring-primary dark:border-gray-600 dark:bg-gray-800"
                     />
                     <label class="ml-2 block text-sm text-gray-900 dark:text-white cursor-pointer" for="rule-allow">
                       允许访问
@@ -60,7 +60,7 @@
                       v-model="formData.type"
                       type="radio"
                       value="deny"
-                      class="h-4 w-4 text-red-600 border-gray-300 focus:ring-red-500 dark:border-gray-600 dark:bg-gray-800"
+                      class="h-4 w-4 text-primary border-gray-300 focus:ring-primary dark:border-gray-600 dark:bg-gray-800"
                     />
                     <label class="ml-2 block text-sm text-gray-900 dark:text-white cursor-pointer" for="rule-deny">
                       拒绝访问
@@ -78,7 +78,7 @@
                   id="ip-name"
                   v-model="formData.name"
                   type="text"
-                  class="shadow-sm focus:ring-red-500 focus:border-red-500 block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
+                  class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
                   placeholder="例如：上海分公司"
                 />
               </div>
@@ -92,7 +92,7 @@
                   id="ip-cidr"
                   v-model="formData.cidr"
                   type="text"
-                  class="shadow-sm focus:ring-red-500 focus:border-red-500 block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors"
+                  class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors"
                   placeholder="192.168.1.0/24"
                 />
                 <p class="mt-2 text-xs text-gray-500 dark:text-gray-400 flex items-start gap-1">
@@ -100,20 +100,23 @@
                   <span>请使用标准的 CIDR 格式（例如：192.168.1.0/24）。根据所选类型，该 IP 段将被允许或拒绝访问您的企业代码库。</span>
                 </p>
               </div>
+
+              <!-- 表单内联校验错误（替代原生 alert） -->
+              <p v-if="formError" role="alert" class="text-sm text-red-600 dark:text-red-400">{{ formError }}</p>
             </div>
 
             <!-- Footer -->
             <div class="bg-gray-50 dark:bg-[#161B22] px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
               <button
                 type="button"
-                class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95"
+                class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95"
                 @click="handleSubmit"
               >
                 确定添加
               </button>
               <button
                 type="button"
-                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-[#1C2128] text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-colors"
+                class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-[#1C2128] text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm transition-colors"
                 @click="$emit('close')"
               >
                 取消
@@ -139,7 +142,9 @@ export default {
         type: 'allow',
         name: '',
         cidr: ''
-      }
+      },
+      // 表单内联校验错误（替代原生 alert）
+      formError: ''
     }
   },
   watch: {
@@ -150,15 +155,19 @@ export default {
           name: '',
           cidr: ''
         }
+        // 重新打开弹窗时清空上次的校验错误
+        this.formError = ''
       }
     }
   },
   methods: {
     handleSubmit() {
+      // 校验失败：改为表单内联红字提示（role="alert"）
       if (!this.formData.name || !this.formData.cidr) {
-        alert('请填写完整信息')
+        this.formError = '请填写完整信息'
         return
       }
+      this.formError = ''
       this.$emit('submit', { ...this.formData })
       this.$emit('close')
     }

@@ -25,10 +25,16 @@ const globalAlerts = ref([
         }
 ])
 
-// 已关闭的 alerts（存储在 localStorage）
-const dismissedAlerts = ref(new Set(
-        JSON.parse(localStorage.getItem('dismissedAlerts') || '[]')
-))
+// 已关闭的 alerts（存储在 localStorage）；解析失败时回退为空集合，避免模块加载阶段抛错
+const dismissedAlerts = ref((() => {
+        try {
+                return new Set(JSON.parse(localStorage.getItem('dismissedAlerts') || '[]'))
+        } catch (e) {
+                // 存储内容损坏（非法 JSON 等）：清空并回退
+                localStorage.removeItem('dismissedAlerts')
+                return new Set()
+        }
+})())
 
 export function useGlobalAlerts(pageName = null) {
         // 获取当前页面应该显示的 alerts
@@ -40,8 +46,9 @@ export function useGlobalAlerts(pageName = null) {
                         }
 
                         // 检查是否应该在当前页面显示
-                        if (pageName && alert.pages.length > 0) {
-                                return alert.pages.includes(pageName)
+                        if (alert.pages.length > 0) {
+                                // 定向告警：仅命中 pageName 时显示；未指定 pageName 时不得泄漏到所有页面
+                                return pageName != null && alert.pages.includes(pageName)
                         }
 
                         // 如果 pages 为空，则在所有页面显示

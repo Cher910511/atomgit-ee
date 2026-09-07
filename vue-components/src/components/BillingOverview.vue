@@ -1,5 +1,7 @@
 <template>
   <div class="space-y-10 animate-in fade-in slide-in-from-bottom-2 duration-500">
+    <!-- 页面级提示（替代原生 alert） -->
+    <p v-if="notice" role="status" class="ds-card p-4 text-sm text-fg-2">{{ notice }}</p>
     <!-- Header Card -->
     <div class="relative bg-slate-900 dark:bg-black rounded-xl p-12 text-white overflow-hidden shadow-2xl group transition-all hover:scale-[1.01]">
       <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-primary/20 blur-[100px] rounded-full group-hover:bg-primary/30 transition-all duration-1000"></div>
@@ -27,7 +29,7 @@
         
         <div class="flex shrink-0">
           <button 
-            class="bg-primary hover:bg-primary-dark text-white px-10 py-5 rounded-xl text-sm font-black uppercase tracking-[0.2em] shadow-2xl shadow-primary/40 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3"
+            class="ds-btn-primary px-10 py-5 rounded-xl text-sm font-black uppercase tracking-[0.2em] shadow-2xl transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3"
             @click="showPaymentModal = true"
           >
             立即结算
@@ -73,7 +75,7 @@
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-            <tr v-for="(bill, index) in bills" :key="index" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
+            <tr v-for="bill in bills" :key="bill.month" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
               <td class="px-8 py-6">
                 <span class="text-sm font-black text-slate-900 dark:text-white tracking-tight uppercase">{{ bill.month }}</span>
               </td>
@@ -151,6 +153,9 @@ export default {
     return {
       selectedYear: '2023 FY',
       showPaymentModal: false,
+      // 页面级提示（role="status"），由 noticeTimer 自动消失
+      notice: '',
+      noticeTimer: null,
       bills: [
         { month: '2023年10月', amount: 12450.00, paid: false, invoiced: false },
         { month: '2023年09月', amount: 11800.00, paid: true, invoiced: true },
@@ -160,15 +165,25 @@ export default {
       ]
     }
   },
+  beforeUnmount() {
+    // 组件销毁时清理提示定时器，避免内存泄漏
+    if (this.noticeTimer) clearTimeout(this.noticeTimer)
+  },
   methods: {
     handlePaymentSubmit(data) {
-      console.log('支付凭证提交:', data)
       // TODO: 调用 API 提交凭证
       // 提交成功后关闭弹窗
       this.showPaymentModal = false
-      // 可以显示成功提示
-      alert('汇款凭证已提交，我们将在 1-2 个工作日内完成核销')
-    }
+      // 成功提示改为页面级提示（role="status"，自动消失）
+      this.showNotice('汇款凭证已提交，我们将在 1-2 个工作日内完成核销')
+    },
+    // 展示页面级提示并在 3 秒后自动消失（参照 ClaConfig 的 savedTip 模式）
+    showNotice(text) {
+      this.notice = text
+      if (this.noticeTimer) clearTimeout(this.noticeTimer)
+      this.noticeTimer = setTimeout(() => { this.notice = '' }, 3000)
+    },
+
   }
 }
 </script>

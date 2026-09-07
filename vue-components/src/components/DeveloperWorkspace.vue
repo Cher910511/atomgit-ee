@@ -26,14 +26,14 @@
               <h2 class="text-base font-bold text-slate-900 dark:text-white !mb-0">我的项目</h2>
               <p class="text-xs text-slate-500 dark:text-slate-400 !mb-0 mt-1">仅展示你有权限访问的项目</p>
             </div>
-            <button class="text-sm text-blue-600 dark:text-blue-400 font-medium" @click="$emit('navigate-projects')">查看全部</button>
+            <button class="text-sm text-primary font-medium" @click="$emit('navigate-projects')">查看全部</button>
           </div>
           <div class="flex gap-6">
             <button
               v-for="tab in projectTabs"
               :key="tab.id"
               class="pb-3 text-sm border-b-2 transition-colors"
-              :class="activeProjectType === tab.id ? 'text-blue-600 border-blue-600 font-semibold' : 'text-slate-500 border-transparent hover:text-slate-800 dark:hover:text-white'"
+              :class="activeProjectType === tab.id ? 'text-primary border-primary-fg font-semibold' : 'text-slate-500 border-transparent hover:text-slate-800 dark:hover:text-white'"
               @click="activeProjectType = tab.id"
             >
               {{ tab.label }} <span class="ml-1 text-xs">{{ projectCount(tab.id) }}</span>
@@ -80,7 +80,7 @@
               v-for="filter in workFilters"
               :key="filter.id"
               class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors"
-              :class="activeWorkType === filter.id ? 'bg-slate-900 text-white dark:bg-blue-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300'"
+              :class="activeWorkType === filter.id ? 'ds-nav-selected shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300'"
               @click="activeWorkType = filter.id"
             >{{ filter.label }} {{ workCount(filter.id) }}</button>
           </div>
@@ -108,7 +108,7 @@
           <h2 class="text-base font-bold text-slate-900 dark:text-white !mb-0">最近运行的流水线</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 !mb-0 mt-1">你最近触发或关注项目的运行记录</p>
         </div>
-        <button class="text-sm text-blue-600 dark:text-blue-400 font-medium" @click="$emit('navigate-pipelines')">查看全部记录</button>
+        <button class="text-sm text-primary font-medium" @click="$emit('navigate-pipelines')">查看全部记录</button>
       </div>
       <div class="grid grid-cols-1 xl:grid-cols-3 xl:divide-x divide-y xl:divide-y-0 divide-slate-100 dark:divide-slate-700">
         <button v-for="run in pipelineRuns" :key="run.id" class="p-5 text-left hover:bg-slate-50 dark:hover:bg-slate-700/40 transition-colors" @click="openDetail('pipeline', run)">
@@ -133,7 +133,7 @@
       <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-800 p-7 shadow-2xl">
         <div class="flex items-start justify-between gap-4"><div><div class="text-xs font-bold text-primary mb-2">{{ detailTypeLabel }}</div><h3 class="text-xl font-black text-slate-900 dark:text-white">{{ detailTitle }}</h3></div><button class="text-slate-400" @click="selectedDetail = null"><span class="material-icons-round">close</span></button></div>
         <div class="mt-6 space-y-3 text-sm"><p v-for="row in detailRows" :key="row.label" class="flex justify-between gap-6 !mb-0"><span class="text-slate-400">{{ row.label }}</span><strong class="text-right">{{ row.value }}</strong></p></div>
-        <button class="mt-7 w-full rounded-xl bg-slate-900 dark:bg-blue-600 px-5 py-3 text-sm font-bold text-white" @click="selectedDetail = null">关闭详情</button>
+        <button class="ds-btn-ghost mt-7 w-full rounded-xl px-5 py-3 text-sm font-bold" @click="selectedDetail = null">关闭详情</button>
       </div>
     </div>
   </section>
@@ -202,9 +202,31 @@ export default {
       const item = this.selectedDetail?.item
       return item?.title || item?.name || item?.project || ''
     },
+    // 详情弹窗 key → 中文标签映射（覆盖项目 / 工作项 / 流水线详情可能出现的所有字段）
+    detailKeyLabels() {
+      return {
+        name: '名称',
+        type: '类型',
+        role: '角色',
+        updated: '更新时间',
+        stars: 'Star 数',
+        title: '标题',
+        project: '所属项目',
+        action: '当前状态',
+        time: '时间',
+        pipeline: '流水线',
+        trigger: '触发方式',
+        branch: '分支',
+        status: '状态',
+        duration: '耗时'
+      }
+    },
     detailRows() {
       const item = this.selectedDetail?.item || {}
-      return Object.entries(item).filter(([key]) => !['id', 'icon', 'statusClass', 'textClass', 'urgent'].includes(key)).slice(0, 6).map(([label, value]) => ({ label, value }))
+      return Object.entries(item)
+        .filter(([key]) => !['id', 'icon', 'statusClass', 'textClass', 'urgent'].includes(key))
+        .slice(0, 6)
+        .map(([key, value]) => ({ label: this.detailKeyLabels[key] || key, value }))
     }
   },
   methods: {

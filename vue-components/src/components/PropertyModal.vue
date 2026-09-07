@@ -74,7 +74,7 @@
                   <!-- Existing Items -->
                   <div 
                     v-for="(prop, index) in properties" 
-                    :key="index"
+                    :key="prop.uid"
                     class="group grid grid-cols-12 gap-4 items-center bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500 rounded-lg p-3 transition-all shadow-sm"
                   >
                     <div class="col-span-4">
@@ -82,14 +82,14 @@
                       <input 
                         v-model="prop.name"
                         type="text" 
-                        class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded px-2 py-1.5 text-sm font-medium focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-colors"
+                        class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded px-2 py-1.5 text-sm font-medium focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-colors"
                       />
                     </div>
                     <div class="col-span-3">
                       <label class="block text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1">类型</label>
                       <select 
                         v-model="prop.type"
-                        class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded px-2 py-1.5 text-sm font-medium focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-colors appearance-none"
+                        class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded px-2 py-1.5 text-sm font-medium focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-colors appearance-none"
                       >
                         <option value="Select">单选 (Select)</option>
                         <option value="Multi-select">多选 (Multi-select)</option>
@@ -101,7 +101,7 @@
                       <input 
                         v-model="prop.values"
                         type="text" 
-                        class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded px-2 py-1.5 text-sm font-medium focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-colors"
+                        class="w-full bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-600 rounded px-2 py-1.5 text-sm font-medium focus:ring-1 focus:ring-primary focus:border-primary outline-none transition-colors"
                       />
                     </div>
                     <div class="col-span-1 flex justify-end items-end h-full pb-1">
@@ -121,13 +121,13 @@
                         v-model="newProp.name"
                         type="text"
                         placeholder="输入属性名称 ex: Language" 
-                        class="w-full bg-transparent border-b border-gray-300 dark:border-gray-600 focus:border-emerald-500 px-0 py-1.5 text-sm font-medium outline-none placeholder-gray-400 transition-colors"
+                        class="w-full bg-transparent border-b border-gray-300 dark:border-gray-600 focus:border-primary px-0 py-1.5 text-sm font-medium outline-none placeholder-gray-400 transition-colors"
                       />
                     </div>
                     <div class="col-span-3">
                       <select 
                         v-model="newProp.type"
-                        class="w-full bg-transparent border-b border-gray-300 dark:border-gray-600 focus:border-emerald-500 px-0 py-1.5 text-sm font-medium outline-none text-gray-600 dark:text-gray-300 transition-colors"
+                        class="w-full bg-transparent border-b border-gray-300 dark:border-gray-600 focus:border-primary px-0 py-1.5 text-sm font-medium outline-none text-gray-600 dark:text-gray-300 transition-colors"
                       >
                         <option value="" disabled selected>选择类型</option>
                         <option value="Select">单选 (Select)</option>
@@ -140,7 +140,7 @@
                         v-model="newProp.values"
                         type="text"
                         placeholder="输入可选值" 
-                        class="w-full bg-transparent border-b border-gray-300 dark:border-gray-600 focus:border-emerald-500 px-0 py-1.5 text-sm font-medium outline-none placeholder-gray-400 transition-colors"
+                        class="w-full bg-transparent border-b border-gray-300 dark:border-gray-600 focus:border-primary px-0 py-1.5 text-sm font-medium outline-none placeholder-gray-400 transition-colors"
                         :disabled="newProp.type === 'Text'"
                       />
                     </div>
@@ -154,7 +154,7 @@
               <!-- Footer -->
               <div class="flex items-center justify-between px-6 py-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-[#1C2128] shrink-0">
                 <button 
-                  class="text-emerald-500 hover:text-emerald-600 font-bold text-sm flex items-center transition-colors px-2 py-1 rounded hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                  class="text-primary font-bold text-sm flex items-center transition-colors px-2 py-1 rounded hover:bg-primary-soft"
                   @click="addNewRow"
                 >
                   <span class="material-icons text-lg mr-1">add_circle_outline</span> 添加属性
@@ -167,7 +167,7 @@
                     取消
                   </button>
                   <button 
-                    class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-all active:scale-95"
+                    class="ds-btn-primary px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-all active:scale-95"
                     @click="handleSave"
                   >
                     应用更改
@@ -183,6 +183,9 @@
 </template>
 
 <script>
+// 属性行可动态增删且名称可编辑，无唯一业务字段，用自增 uid 生成稳定的 v-for key
+let propertyUid = 0
+
 export default {
   name: 'PropertyModal',
   props: {
@@ -192,8 +195,8 @@ export default {
   data() {
     return {
       properties: [
-        { name: 'Service_Level', type: 'Select', values: 'P0, P1, P2, P3' },
-        { name: 'Environment', type: 'Select', values: 'Prod, Staging, Dev' }
+        { uid: ++propertyUid, name: 'Service_Level', type: 'Select', values: 'P0, P1, P2, P3' },
+        { uid: ++propertyUid, name: 'Environment', type: 'Select', values: 'Prod, Staging, Dev' }
       ],
       showNewRow: true,
       newProp: {
@@ -220,7 +223,7 @@ export default {
     },
     addNewRow() {
       if (this.newProp.name && this.newProp.type) {
-        this.properties.push({ ...this.newProp })
+        this.properties.push({ uid: ++propertyUid, ...this.newProp })
         this.resetNewProp()
       }
       this.showNewRow = true
@@ -230,7 +233,7 @@ export default {
     },
     handleSave() {
       if (this.newProp.name && this.newProp.type) {
-        this.properties.push({ ...this.newProp })
+        this.properties.push({ uid: ++propertyUid, ...this.newProp })
       }
       this.$emit('save', this.properties)
       this.$emit('close')

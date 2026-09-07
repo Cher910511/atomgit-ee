@@ -35,12 +35,12 @@
               <span class="text-yellow-500 mr-2 material-icons-round">emoji_events</span>
               Top 核心贡献者
             </h2>
-            <button class="text-xs text-blue-600 dark:text-blue-400 hover:underline" @click="currentView = 'list'">查看全部</button>
+            <button class="text-xs text-primary hover:underline" @click="currentView = 'list'">查看全部</button>
           </div>
           <div class="p-2 space-y-1">
             <div v-for="user in topContributors" :key="user.id" 
               class="flex items-center justify-between p-3 rounded-md cursor-pointer transition-colors"
-              :class="activeContributorId === user.id ? 'bg-slate-50 dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600' : 'hover:bg-slate-50 dark:hover:bg-slate-700/30 border border-transparent'"
+              :class="activeContributorId === user.id ? 'ds-nav-selected border border-primary' : 'hover:bg-slate-50 dark:hover:bg-slate-700/30 border border-transparent'"
               @click="activeContributorId = user.id">
               <div class="flex items-center space-x-3">
                 <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg" :class="user.avatarBg + ' ' + user.avatarText">
@@ -188,10 +188,16 @@ export default {
     ContributorDetail,
     ViewSelector
   },
+  props: {
+    // 视图选择器当前选中项，由父组件（DataCenter / OperationCenter 等）统一管理
+    selectedView: {
+      type: Object,
+      default: () => ({ id: 'enterprise', label: '全企业视图 (Enterprise)', orgId: 'enterprise' })
+    }
+  },
   data() {
     return {
       currentView: 'overview', // 'overview', 'list', 'detail'
-      selectedView: { id: 'enterprise', label: '全企业视图 (Enterprise)', orgId: 'enterprise' },
       selectedContributorId: null,
       activeContributorId: 1,
       topContributors: [
@@ -213,8 +219,8 @@ export default {
       this.currentView = 'detail'
     },
     handleViewChange(view) {
-      this.selectedView = view
       // In a real app, you would fetch new data here based on the selected view
+      this.$emit('view-change', view)
     }
   }
 }

@@ -5,16 +5,16 @@
         <div>
           <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3">制品中心 · Packages</h3>
           <nav class="space-y-1.5">
-            <a v-for="item in packageTypes" :key="item.id" href="#" @click.prevent="activeType = item.id" :class="[activeType === item.id ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center justify-between px-4 py-3 text-sm font-bold rounded-xl transition-all no-underline']">
+            <a v-for="item in packageTypes" :key="item.id" href="#" @click.prevent="activeType = item.id" :class="[activeType === item.id ? 'ds-nav-selected active' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center justify-between px-4 py-3 text-sm font-bold rounded-xl transition-all no-underline']">
               <span class="flex items-center"><span class="material-icons-round mr-3 text-lg">{{ item.icon }}</span>{{ item.name }}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full" :class="activeType === item.id ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-700'">{{ item.count }}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full" :class="activeType === item.id ? 'ds-nav-count' : 'bg-slate-100 dark:bg-slate-700'">{{ item.count }}</span>
             </a>
           </nav>
         </div>
         <div>
           <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3">治理策略 · Governance</h3>
           <nav class="space-y-1.5">
-            <a v-for="item in governanceItems" :key="item.id" href="#" @click.prevent="activeType = item.id" :class="[activeType === item.id ? 'bg-primary text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center px-4 py-3 text-sm font-bold rounded-xl transition-all no-underline']">
+            <a v-for="item in governanceItems" :key="item.id" href="#" @click.prevent="activeType = item.id" :class="[activeType === item.id ? 'ds-nav-selected active' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center px-4 py-3 text-sm font-bold rounded-xl transition-all no-underline']">
               <span class="material-icons-round mr-3 text-lg">{{ item.icon }}</span>{{ item.name }}
             </a>
           </nav>
@@ -34,7 +34,7 @@
           </div>
           <div class="flex flex-wrap gap-3">
             <div class="relative"><span class="material-icons-round absolute left-3 top-2.5 text-slate-400 text-lg">search</span><input v-model="query" class="w-72 pl-10 pr-4 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm" placeholder="搜索制品、版本或责任团队" /></div>
-            <button class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-black flex items-center gap-2" @click="notice = '发布制品流程已打开：请选择制品类型并上传构建产物。'"><span class="material-icons-round text-base">upload</span>发布制品</button>
+            <button class="ds-btn-primary px-5 py-2.5 rounded-xl text-xs font-black flex items-center gap-2" @click="notice = '发布制品流程已打开：请选择制品类型并上传构建产物。'"><span class="material-icons-round text-base">upload</span>发布制品</button>
           </div>
         </div>
 

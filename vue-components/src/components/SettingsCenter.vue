@@ -61,7 +61,7 @@
             <p class="text-slate-500 mt-4 font-medium max-w-md mx-auto">我们正在构建企业级设置功能，为您提供更精细的权限和资源控制。</p>
             <button 
               @click="currentCategory = 'members'"
-              class="mt-12 px-8 py-4 bg-slate-900 dark:bg-white text-white dark:text-black rounded-xl text-[10px] font-black uppercase tracking-widest shadow-2xl transition-all hover:-translate-y-1 active:scale-95"
+              class="ds-btn-ghost mt-12 px-8 py-4 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-2xl transition-all hover:-translate-y-1 active:scale-95"
             >
               返回成员管理
             </button>
@@ -150,7 +150,6 @@ export default {
   methods: {
     handleCategoryChange(categoryId) {
       this.currentCategory = categoryId
-      console.log('Settings category changed to:', categoryId)
     }
   }
 }

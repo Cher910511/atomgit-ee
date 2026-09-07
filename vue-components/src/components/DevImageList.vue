@@ -7,7 +7,7 @@
         <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">CANNLab Container Image Management</p>
       </div>
       <button
-        class="px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-sm font-black uppercase tracking-widest hover:bg-slate-800 dark:hover:bg-slate-100 transition-all shadow-lg active:scale-95 flex items-center gap-2"
+        class="ds-btn-primary px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center gap-2"
         @click="handleAdd"
       >
         <span class="material-icons-round text-lg">add</span>
@@ -63,7 +63,7 @@
               :key="f.value"
               @click="currentFilter = f.value"
               class="px-4 py-1.5 text-xs font-black rounded-md transition-all whitespace-nowrap"
-              :class="currentFilter === f.value ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'"
+              :class="currentFilter === f.value ? 'ds-nav-selected shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'"
             >{{ f.label }}</button>
           </div>
         </div>
@@ -139,14 +139,14 @@
                 <div class="flex items-center justify-end gap-3">
                   <button class="text-xs font-bold text-primary hover:underline" @click="handleEdit(img)">编辑</button>
                   <button
-                    v-if="img.scan !== 'passed' && img.scan !== 'blocked'"
-                    class="text-xs font-bold text-violet-600 dark:text-violet-400 hover:underline"
+                    v-if="['pending', 'failed'].includes(img.scan)"
+                    class="text-xs font-bold text-primary hover:underline"
                     @click="handleScan(img)"
                   >扫描</button>
                   <span v-else-if="img.scan === 'scanning'" class="text-xs font-bold text-slate-300">扫描中</span>
                   <button
                     v-if="!img.published && img.scan === 'passed'"
-                    class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                    class="text-xs font-bold text-primary hover:underline"
                     @click="handlePublish(img)"
                   >上架</button>
                   <button
@@ -171,130 +171,98 @@
         </table>
       </div>
 
-      <!-- Pagination -->
-      <div class="px-6 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <!-- 记录数（数据量小、一次性渲染全部，无需分页） -->
+      <div class="px-6 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800">
         <div class="text-xs text-slate-500 dark:text-slate-400">
           共 <span class="font-bold text-slate-700 dark:text-slate-200">{{ filteredImages.length }}</span> 条记录
         </div>
-        <nav class="flex items-center space-x-1">
-          <button class="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 rounded-md transition-all">
-            <span class="material-icons-round text-sm">chevron_left</span> 上一页
-          </button>
-          <button class="bg-primary text-white inline-flex items-center px-3.5 py-1.5 text-xs font-bold rounded-md shadow-sm">1</button>
-          <button class="text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center px-3.5 py-1.5 text-xs font-bold rounded-md transition-all">2</button>
-          <button class="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 rounded-md transition-all">
-            下一页 <span class="material-icons-round text-sm">chevron_right</span>
-          </button>
-        </nav>
       </div>
     </div>
 
-    <!-- Add / Edit Image Modal -->
-    <Teleport to="body">
-      <Transition
-        enter-active-class="transition ease-out duration-200"
-        enter-from-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-        enter-to-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-active-class="transition ease-in duration-150"
-        leave-from-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-to-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-      >
-        <div v-if="showModal" class="fixed z-[9999] inset-0 overflow-y-auto" role="dialog" aria-modal="true">
-          <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 bg-gray-900/60 transition-opacity backdrop-blur-sm" aria-hidden="true" @click="showModal = false"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-white dark:bg-surface-dark rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-200 dark:border-gray-700">
-              <div class="px-6 pt-5 pb-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-                <h3 class="text-lg leading-6 font-bold text-gray-900 dark:text-white">{{ editingId ? '修改镜像' : '新增镜像' }}</h3>
-                <button class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 transition-colors" @click="showModal = false">
-                  <span class="material-icons-round">close</span>
-                </button>
-              </div>
-              <div class="px-6 py-5 space-y-5">
-                <div v-if="editingId && isPublishedEditing" class="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40 rounded-lg px-4 py-3">
-                  <span class="material-icons-round text-amber-500 text-lg">lock</span>
-                  <p class="text-xs text-amber-800 dark:text-amber-200">镜像已上架，关键信息（地址 / 架构 / CANN 版本）置灰不可修改；如需调整请先下架或创建新版本。</p>
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像 ID</label>
-                  <input v-model="form.imageId" type="text" :disabled="editingId" placeholder="自动生成或由流水线同步" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像名称 <span class="text-rose-500">*</span></label>
-                  <input v-model="form.name" type="text" placeholder="如 cann_9.0.0-beta.3-py3.12-a5-arm" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary" />
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像地址 <span class="text-rose-500">*</span></label>
-                  <input v-model="form.address" type="text" :disabled="isPublishedEditing" placeholder="registry/cann/base:tag" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像版本</label>
-                    <input v-model="form.version" type="text" :disabled="isPublishedEditing" placeholder="如 1.0.0" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像别名</label>
-                    <input v-model="form.alias" type="text" placeholder="展示在模板配置中的别名" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary" />
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">CANN 版本</label>
-                    <select v-model="form.cannVersion" :disabled="isPublishedEditing" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50">
-                      <option>CANN 9.0.0</option>
-                      <option>CANN 8.0.0</option>
-                      <option>CANN 7.0.0</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">架构</label>
-                    <select v-model="form.arch" :disabled="isPublishedEditing" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50">
-                      <option value="arm">ARM（鲲鹏）</option>
-                      <option value="x86">x86</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">操作系统</label>
-                    <input v-model="form.os" type="text" :disabled="isPublishedEditing" placeholder="如 hce" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像类型</label>
-                    <select v-model="form.imageType" :disabled="isPublishedEditing" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50">
-                      <option value="CANN">CANN</option>
-                      <option value="NORMAL">NORMAL</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-4">
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像所属组织</label>
-                    <input v-model="form.org" type="text" placeholder="如 cloud_devstage" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary" />
-                  </div>
-                  <div>
-                    <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">排列序号</label>
-                    <input v-model.number="form.sortOrder" type="number" min="1" max="1000" placeholder="1-1000 整数" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary" />
-                  </div>
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">适用场景</label>
-                  <input v-model="form.scene" type="text" placeholder="如 训练 / 推理 / 编程" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary" />
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">标签 / 备注</label>
-                  <textarea v-model="form.tags" rows="2" placeholder="多个标签以逗号分隔" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary resize-none"></textarea>
-                </div>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800/50 px-6 py-3 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
-                <button type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-white hover:bg-blue-600 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="handleSubmit">确定</button>
-                <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="showModal = false">取消</button>
-              </div>
-            </div>
+    <!-- Add / Edit Image Modal（公共 BaseModal：Teleport/遮罩/头部/footer 骨架统一收口） -->
+    <BaseModal :show="showModal" :title="editingId ? '修改镜像' : '新增镜像'" @close="closeModal">
+      <div class="space-y-5">
+        <p v-if="formError" class="text-xs font-bold text-rose-600 dark:text-rose-400" role="alert">{{ formError }}</p>
+        <div v-if="editingId && isPublishedEditing" class="flex items-start gap-2 bg-amber-50 dark:bg-amber-900/20 border border-amber-100 dark:border-amber-900/40 rounded-lg px-4 py-3">
+          <span class="material-icons-round text-amber-500 text-lg">lock</span>
+          <p class="text-xs text-amber-800 dark:text-amber-200">镜像已上架，关键信息（地址 / 架构 / CANN 版本）置灰不可修改；如需调整请先下架或创建新版本。</p>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像 ID</label>
+          <input v-model="form.imageId" type="text" :disabled="editingId" placeholder="自动生成或由流水线同步" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像名称 <span class="text-rose-500">*</span></label>
+          <input v-model="form.name" type="text" placeholder="如 cann_9.0.0-beta.3-py3.12-a5-arm" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像地址 <span class="text-rose-500">*</span></label>
+          <input v-model="form.address" type="text" :disabled="isPublishedEditing" placeholder="registry/cann/base:tag" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像版本</label>
+            <input v-model="form.version" type="text" :disabled="isPublishedEditing" placeholder="如 1.0.0" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像别名</label>
+            <input v-model="form.alias" type="text" placeholder="展示在模板配置中的别名" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary" />
           </div>
         </div>
-      </Transition>
-    </Teleport>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">CANN 版本</label>
+            <select v-model="form.cannVersion" :disabled="isPublishedEditing" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50">
+              <option>CANN 9.0.0</option>
+              <option>CANN 8.0.0</option>
+              <option>CANN 7.0.0</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">架构</label>
+            <select v-model="form.arch" :disabled="isPublishedEditing" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50">
+              <option value="arm">ARM（鲲鹏）</option>
+              <option value="x86">x86</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">操作系统</label>
+            <input v-model="form.os" type="text" :disabled="isPublishedEditing" placeholder="如 hce" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像类型</label>
+            <select v-model="form.imageType" :disabled="isPublishedEditing" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary disabled:bg-slate-100 disabled:cursor-not-allowed dark:disabled:bg-slate-700/50">
+              <option value="CANN">CANN</option>
+              <option value="NORMAL">NORMAL</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">镜像所属组织</label>
+            <input v-model="form.org" type="text" placeholder="如 cloud_devstage" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">排列序号</label>
+            <input v-model.number="form.sortOrder" type="number" min="1" max="1000" placeholder="1-1000 整数" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors focus:ring-primary focus:border-primary" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">适用场景</label>
+          <input v-model="form.scene" type="text" placeholder="如 训练 / 推理 / 编程" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">标签 / 备注</label>
+          <textarea v-model="form.tags" rows="2" placeholder="多个标签以逗号分隔" class="block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors focus:ring-primary focus:border-primary resize-none"></textarea>
+        </div>
+      </div>
+      <template #footer>
+        <button type="button" class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="handleSubmit">确定</button>
+        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="closeModal">取消</button>
+      </template>
+    </BaseModal>
 
     <!-- Reference Drawer -->
     <Teleport to="body">
@@ -338,12 +306,30 @@
         </div>
       </Transition>
     </Teleport>
+
+    <!-- 上架 / 下架 / 删除确认弹窗（组件内确认，替代原生 confirm；阻断类提示仅展示不可确认） -->
+    <BaseModal :show="showConfirm" :title="confirmTitle" width="max-w-md" @close="closeConfirm">
+      <p class="text-sm text-slate-600 dark:text-slate-300">{{ confirmMessage }}</p>
+      <template #footer>
+        <button
+          type="button"
+          class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95"
+          :disabled="!confirmFn"
+          :class="{ 'opacity-40 cursor-not-allowed': !confirmFn }"
+          @click="confirmAction"
+        >确认</button>
+        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="closeConfirm">{{ confirmFn ? '取消' : '我知道了' }}</button>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
 <script>
+import BaseModal from './BaseModal.vue'
+
 export default {
   name: 'DevImageList',
+  components: { BaseModal },
   data() {
     return {
       searchQuery: '',
@@ -357,9 +343,17 @@ export default {
         { label: '未上架', value: 'unpublished' }
       ],
       showModal: false,
+      formError: '',
+      // 组件内确认弹窗状态（替代原生 confirm）
+      showConfirm: false,
+      confirmTitle: '',
+      confirmMessage: '',
+      confirmFn: null,
       editingId: null,
       isPublishedEditing: false,
       refsTarget: null,
+      // 保存每行扫描定时器 id，防止重复触发叠加 setTimeout
+      scanTimers: {},
       form: { imageId: "", name: "", address: "", version: "1.0.0", alias: "", cannVersion: "CANN 9.0.0", arch: "arm", os: "hce", imageType: "CANN", org: "cloud_devstage", sortOrder: 1000, scene: "", tags: "" },
       images: [
         { id: 1, imageId: 'img-4877j8', name: 'cann_arm_container', address: 'swr.cn-east-3/cann/base:9.0.0-a5', version: '1.0.0', alias: 'Ascend-Container-A5', os: 'hce', imageType: 'CANN', org: 'cloud_devstage', sortOrder: 100, cannVersion: 'CANN 9.0.0', arch: 'arm', scan: 'passed', published: true, refs: 2, updatedAt: '2026-05-20 17:09:17' },
@@ -421,23 +415,31 @@ export default {
         ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300'
         : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
     },
+    closeModal() {
+      this.showModal = false
+      this.formError = ''
+    },
     handleAdd() {
       this.form = this.emptyForm()
       this.editingId = null
       this.isPublishedEditing = false
+      this.formError = ''
       this.showModal = true
     },
     handleEdit(img) {
       this.editingId = img.id
       this.isPublishedEditing = img.published
       this.form = { imageId: img.imageId, name: img.name, address: img.address, version: img.version, alias: img.alias, cannVersion: img.cannVersion, arch: img.arch, os: img.os, imageType: img.imageType, org: img.org, sortOrder: img.sortOrder, scene: '', tags: '' }
+      this.formError = ''
       this.showModal = true
     },
     handleSubmit() {
+      // 校验失败改为表单内联红字提示，不再使用原生 alert
       if (!this.form.name || !this.form.address) {
-        alert('请填写镜像名称与地址')
+        this.formError = '请填写镜像名称与地址'
         return
       }
+      this.formError = ''
       if (this.editingId) {
         const img = this.images.find(i => i.id === this.editingId)
         if (!this.isPublishedEditing) {
@@ -474,40 +476,63 @@ export default {
           updatedAt: '2026-06-30 10:18:00'
         })
       }
-      this.showModal = false
+      this.closeModal()
+    },
+    // 通用组件内确认：保存待执行动作后弹窗确认
+    requestConfirm(title, message, fn) {
+      this.confirmTitle = title
+      this.confirmMessage = message
+      this.confirmFn = fn
+      this.showConfirm = true
+    },
+    closeConfirm() {
+      this.showConfirm = false
+      this.confirmFn = null
+    },
+    confirmAction() {
+      if (typeof this.confirmFn === 'function') this.confirmFn()
+      this.closeConfirm()
     },
     handleScan(img) {
       img.scan = 'scanning'
       img.updatedAt = '2026-06-30 10:18:00'
-      // 模拟异步扫描完成
-      setTimeout(() => {
-        img.scan = 'passed'
+      // 模拟异步扫描完成：保存 timer id，回调前校验该行仍存在且仍为 scanning 才置 passed
+      if (this.scanTimers[img.id]) clearTimeout(this.scanTimers[img.id])
+      this.scanTimers[img.id] = setTimeout(() => {
+        delete this.scanTimers[img.id]
+        const current = this.images.find(i => i.id === img.id)
+        if (current && current.scan === 'scanning') {
+          current.scan = 'passed'
+          current.updatedAt = '2026-06-30 10:18:00'
+        }
       }, 1800)
     },
     handlePublish(img) {
-      if (confirm(`确认上架镜像「${img.name}」吗？上架后可被模板选择，关键元数据将不可直接修改。`)) {
+      // 原生 confirm 改为组件内确认弹窗
+      this.requestConfirm('上架镜像确认', `确认上架镜像「${img.name}」吗？上架后可被模板选择，关键元数据将不可直接修改。`, () => {
         img.published = true
         img.updatedAt = '2026-06-30 10:18:00'
-      }
+      })
     },
     handleUnpublish(img) {
+      // 阻断提示（原 alert）改用组件内确认弹窗承载，仅提示不可确认执行
       if (img.refs > 0 && this.refMap[img.id] && this.refMap[img.id].some(r => r.published)) {
-        alert('该镜像仍被已上架模板引用，无法下架。请先下架相关模板或更换镜像。')
+        this.requestConfirm('无法下架', '该镜像仍被已上架模板引用，无法下架。请先下架相关模板或更换镜像。', null)
         return
       }
-      if (confirm(`确认下架镜像「${img.name}」吗？下架后新模板不可引用，不影响历史实例。`)) {
+      this.requestConfirm('下架镜像确认', `确认下架镜像「${img.name}」吗？下架后新模板不可引用，不影响历史实例。`, () => {
         img.published = false
         img.updatedAt = '2026-06-30 10:18:00'
-      }
+      })
     },
     handleDelete(img) {
       if (img.refs > 0 && this.refMap[img.id] && this.refMap[img.id].some(r => r.published)) {
-        alert('该镜像仍被已上架模板引用，无法删除。请先下架相关模板或更换镜像。')
+        this.requestConfirm('无法删除', '该镜像仍被已上架模板引用，无法删除。请先下架相关模板或更换镜像。', null)
         return
       }
-      if (confirm(`确认删除镜像「${img.name}」吗？此操作不可恢复，需记录审计日志。`)) {
+      this.requestConfirm('删除镜像确认', `确认删除镜像「${img.name}」吗？此操作不可恢复，需记录审计日志。`, () => {
         this.images = this.images.filter(i => i.id !== img.id)
-      }
+      })
     },
     openRefs(img) {
       this.refsTarget = img

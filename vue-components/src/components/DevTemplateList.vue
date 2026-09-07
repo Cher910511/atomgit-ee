@@ -7,7 +7,7 @@
         <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">CANNLab Environment Template Management</p>
       </div>
       <button
-        class="px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-sm font-black uppercase tracking-widest hover:bg-slate-800 dark:hover:bg-slate-100 transition-all shadow-lg active:scale-95 flex items-center gap-2"
+        class="ds-btn-primary px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center gap-2"
         @click="handleAdd"
       >
         <span class="material-icons-round text-lg">add</span>
@@ -56,7 +56,7 @@
               :key="filter.value"
               @click="currentFilter = filter.value"
               class="px-4 py-1.5 text-xs font-black rounded-md transition-all whitespace-nowrap"
-              :class="currentFilter === filter.value ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'"
+              :class="currentFilter === filter.value ? 'ds-nav-selected shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300'"
             >
               {{ filter.label }}
             </button>
@@ -126,7 +126,7 @@
                   >下架</button>
                   <button
                     v-else
-                    class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                    class="text-xs font-bold text-primary hover:underline"
                     @click="openPublishModal(tpl)"
                   >上架</button>
                   <button v-if="tpl.status !== 'published'" class="text-xs font-bold text-rose-500 hover:underline" @click="handleDelete(tpl)">删除</button>
@@ -146,22 +146,11 @@
         </table>
       </div>
 
-      <!-- Pagination -->
-      <div class="px-6 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <!-- 记录数（数据量小、一次性渲染全部，无需分页） -->
+      <div class="px-6 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800">
         <div class="text-xs text-slate-500 dark:text-slate-400">
           共 <span class="font-bold text-slate-700 dark:text-slate-200">{{ filteredTemplates.length }}</span> 条记录
         </div>
-        <nav class="flex items-center space-x-1">
-          <button class="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 rounded-md transition-all">
-            <span class="material-icons-round text-sm">chevron_left</span> 上一页
-          </button>
-          <button class="bg-primary text-white inline-flex items-center px-3.5 py-1.5 text-xs font-bold rounded-md shadow-sm">1</button>
-          <button class="text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center px-3.5 py-1.5 text-xs font-bold rounded-md transition-all">2</button>
-          <button class="text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center px-3.5 py-1.5 text-xs font-bold rounded-md transition-all">3</button>
-          <button class="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 rounded-md transition-all">
-            下一页 <span class="material-icons-round text-sm">chevron_right</span>
-          </button>
-        </nav>
       </div>
     </div>
 
@@ -211,6 +200,8 @@
                     当前模板已上架，模板名称、资源类型与镜像等关键发布字段已锁定；如需调整发布底座，请先下架后再编辑。
                   </p>
                 </div>
+                <!-- 保存校验失败的内联错误提示（替代原生 alert） -->
+                <p v-if="submitError" class="mt-4 text-sm font-bold text-rose-600 dark:text-rose-400" role="alert">{{ submitError }}</p>
               </div>
 
               <!-- Body -->
@@ -281,7 +272,7 @@
                           v-for="sc in sceneOptions"
                           :key="sc"
                           class="rounded-lg border px-3 py-2 text-xs font-bold transition-all"
-                          :class="form.scenes.includes(sc) ? 'border-primary bg-primary text-white shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'"
+                          :class="form.scenes.includes(sc) ? 'ds-btn-primary shadow-sm' : 'border-slate-200 bg-white text-slate-600 hover:border-primary hover:text-primary dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'"
                           @click="toggleScene(sc)"
                         >{{ sc }}</button>
                       </div>
@@ -510,14 +501,14 @@
                     </button>
                     <button
                       v-if="activeStep < steps.length - 1"
-                      class="inline-flex items-center rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-blue-600 active:scale-95"
+                      class="ds-btn-primary inline-flex items-center rounded-lg border border-transparent px-4 py-2 text-sm font-bold shadow-sm transition-all active:scale-95"
                       @click="activeStep++"
                     >
                       下一步 <span class="material-icons-round ml-1 text-sm">chevron_right</span>
                     </button>
                     <button
                       v-else
-                      class="inline-flex items-center rounded-lg border border-transparent bg-primary px-4 py-2 text-sm font-bold text-white shadow-sm transition-all hover:bg-blue-600 active:scale-95"
+                      class="ds-btn-primary inline-flex items-center rounded-lg border border-transparent px-4 py-2 text-sm font-bold shadow-sm transition-all active:scale-95"
                       @click="handleSubmit"
                     >
                       <span class="material-icons-round mr-1 text-sm">save</span>
@@ -532,56 +523,33 @@
       </Transition>
     </Teleport>
 
-    <!-- Publish Precheck Modal -->
-    <Teleport to="body">
-      <Transition
-        enter-active-class="transition ease-out duration-200"
-        enter-from-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-        enter-to-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-active-class="transition ease-in duration-150"
-        leave-from-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-to-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-      >
-        <div v-if="showPublishModal" class="fixed z-[9999] inset-0 overflow-y-auto" role="dialog" aria-modal="true">
-      <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <div class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm transition-opacity" aria-hidden="true" @click="showPublishModal = false"></div>
-        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-        <div class="inline-block align-bottom bg-white dark:bg-surface-dark rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-200 dark:border-gray-700">
-              <div class="px-6 pt-5 pb-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-                <h3 class="text-lg leading-6 font-bold text-gray-900 dark:text-white">上架校验</h3>
-                <button class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 transition-colors" @click="showPublishModal = false">
-                  <span class="material-icons-round">close</span>
-                </button>
-              </div>
-              <div class="px-6 py-5 space-y-4">
-                <p class="text-xs text-slate-500 dark:text-slate-400">上架前需通过以下校验项，存在阻断项时不可上架。模板「<b class="text-slate-700 dark:text-slate-200">{{ publishTarget && publishTarget.name }}</b>」校验结果如下：</p>
-                <ul class="space-y-2">
-                  <li v-for="c in publishChecks" :key="c.key" class="flex items-start gap-2.5 text-sm">
-                    <span class="material-icons-round text-lg flex-shrink-0 mt-0.5" :class="c.pass ? 'text-emerald-500' : 'text-rose-500'">{{ c.pass ? 'check_circle' : 'cancel' }}</span>
-                    <div>
-                      <div class="font-bold text-slate-900 dark:text-white">{{ c.label }}</div>
-                      <div class="text-xs text-slate-500 dark:text-slate-400">{{ c.detail }}</div>
-                    </div>
-                  </li>
-                </ul>
-                <div v-if="publishBlockers > 0" class="flex items-start gap-2 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-900/40 rounded-lg px-4 py-3">
-                  <span class="material-icons-round text-rose-500 text-lg mt-0.5">block</span>
-                  <p class="text-xs text-rose-700 dark:text-rose-300">存在 {{ publishBlockers }} 项阻断校验未通过，请先修正后再上架。阻断项会阻止模板对用户开放。</p>
-                </div>
-                <div v-else class="flex items-start gap-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/40 rounded-lg px-4 py-3">
-                  <span class="material-icons-round text-emerald-500 text-lg mt-0.5">task_alt</span>
-                  <p class="text-xs text-emerald-700 dark:text-emerald-300">所有校验通过，可执行上架。上架后模板将呈现在 CANNLab Portal 申请页。</p>
-                </div>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800/50 px-6 py-3 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
-                <button type="button" :disabled="publishBlockers > 0" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-emerald-600 text-base font-medium text-white hover:bg-emerald-700 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed" @click="confirmPublish">确认上架</button>
-                <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="showPublishModal = false">取消</button>
-              </div>
+    <!-- Publish Precheck Modal（公共 BaseModal：Teleport/遮罩/头部/footer 骨架统一收口） -->
+    <BaseModal :show="showPublishModal" title="上架校验" @close="closePublishModal">
+      <div class="space-y-4">
+        <p class="text-xs text-slate-500 dark:text-slate-400">上架前需通过以下校验项，存在阻断项时不可上架。模板「<b class="text-slate-700 dark:text-slate-200">{{ publishTarget && publishTarget.name }}</b>」校验结果如下：</p>
+        <ul class="space-y-2">
+          <li v-for="c in publishChecks" :key="c.key" class="flex items-start gap-2.5 text-sm">
+            <span class="material-icons-round text-lg flex-shrink-0 mt-0.5" :class="c.pass ? 'text-emerald-500' : 'text-rose-500'">{{ c.pass ? 'check_circle' : 'cancel' }}</span>
+            <div>
+              <div class="font-bold text-slate-900 dark:text-white">{{ c.label }}</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400">{{ c.detail }}</div>
             </div>
-          </div>
+          </li>
+        </ul>
+        <div v-if="publishBlockers > 0" class="flex items-start gap-2 bg-rose-50 dark:bg-rose-900/20 border border-rose-100 dark:border-rose-900/40 rounded-lg px-4 py-3">
+          <span class="material-icons-round text-rose-500 text-lg mt-0.5">block</span>
+          <p class="text-xs text-rose-700 dark:text-rose-300">存在 {{ publishBlockers }} 项阻断校验未通过，请先修正后再上架。阻断项会阻止模板对用户开放。</p>
         </div>
-      </Transition>
-    </Teleport>
+        <div v-else class="flex items-start gap-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-900/40 rounded-lg px-4 py-3">
+          <span class="material-icons-round text-emerald-500 text-lg mt-0.5">task_alt</span>
+          <p class="text-xs text-emerald-700 dark:text-emerald-300">所有校验通过，可执行上架。上架后模板将呈现在 CANNLab Portal 申请页。</p>
+        </div>
+      </div>
+      <template #footer>
+        <button type="button" :disabled="publishBlockers > 0" class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed" @click="confirmPublish">确认上架</button>
+        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="closePublishModal">取消</button>
+      </template>
+    </BaseModal>
 
     <!-- Detail Drawer -->
     <Teleport to="body">
@@ -652,18 +620,30 @@
             </div>
             <div class="px-6 py-3 border-t border-gray-200 dark:border-gray-700 flex justify-end gap-3">
               <button class="inline-flex items-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" @click="detailTarget = null">关闭</button>
-              <button class="inline-flex items-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-sm font-medium text-white hover:bg-blue-600 transition-colors" @click="handleWhitelist(detailTarget); detailTarget = null">管理验证名单</button>
+              <button class="ds-btn-primary inline-flex items-center rounded-md border border-transparent shadow-sm px-4 py-2 text-sm font-medium transition-colors" @click="handleWhitelist(detailTarget); detailTarget = null">管理验证名单</button>
             </div>
           </div>
         </div>
       </Transition>
     </Teleport>
+
+    <!-- 下架 / 删除确认弹窗（组件内确认，替代原生 confirm） -->
+    <BaseModal :show="showConfirm" :title="confirmTitle" width="max-w-md" @close="closeConfirm">
+      <p class="text-sm text-slate-600 dark:text-slate-300">{{ confirmMessage }}</p>
+      <template #footer>
+        <button type="button" class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="confirmAction">确认</button>
+        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="closeConfirm">取消</button>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
 <script>
+import BaseModal from './BaseModal.vue'
+
 export default {
   name: 'DevTemplateList',
+  components: { BaseModal },
   emits: ['open-whitelist'],
   data() {
     return {
@@ -677,12 +657,18 @@ export default {
         { label: '未上架', value: 'unpublished' }
       ],
       showModal: false,
+      submitError: '',
       activeStep: 0,
       editingId: null,
       isPublishedEditing: false,
       showPublishModal: false,
       publishTarget: null,
       detailTarget: null,
+      // 组件内确认弹窗状态（替代原生 confirm）
+      showConfirm: false,
+      confirmTitle: '',
+      confirmMessage: '',
+      confirmFn: null,
       steps: [
         { key: 'basic', label: '基础信息', hint: '名称、描述、场景', desc: '定义模板在列表和用户申请页中的识别信息。' },
         { key: 'image', label: '镜像与规格', hint: '镜像、CPU、内存', desc: '选择模板底座镜像，并配置实例化时使用的基础规格。' },
@@ -703,6 +689,8 @@ export default {
         { value: 'gray', label: '灰度白名单', desc: '仅白名单账号可见 / 可申请' }
       ],
       form: { name: "", resType: "ASCEND", description: "", scenes: [], image: "", cpu: 8, memory: 32, npu: "Ascend 910B", poolType: "inner", pool: "", mountEnabled: false, mountPath: "/home/ma-user/work", mountSize: 50, mountKeep: true, initScript: "", startScript: "", upgradeScript: "", visibility: "gray", timeoutHours: 4 },
+      // 编辑时记录从模板 spec 解析出的原始规格，用于保存时判断用户是否真的改过规格字段
+      editingSpec: null,
 	      templates: [
         { id: 1, tplId: 'tpl-3a2b6457', name: 'AI Agent 编程实战环境模板', description: '预置 cann 算子生成 skill，GLM6 模型，开箱即用', type: 'KUNPENG_SIMULATE', resType: 'KUNPENG', image: 'cann_9.0.0-beta.3-py3.12-a5-arm', spec: '8核 / 16GB', pool: '内部-KP-01', visibility: 'public', status: 'published', updatedAt: '2026-05-11 19:48:25' },
         { id: 2, tplId: 'tpl-7c1d92ef', name: '昇腾训练基础模板', description: '昇腾 910B 训练环境，预置 MindSpore 与 CANN 包升级脚本', type: 'ASCEND_INNER', resType: 'ASCEND', image: 'mindspore_base-910b', spec: '8核 / 64GB / 910B×1', pool: '内部-AS-01', visibility: 'inner', status: 'published', updatedAt: '2026-05-10 14:21:08' },
@@ -785,6 +773,18 @@ export default {
     }
   },
   methods: {
+    // 从 spec 字符串（如 "8核 / 64GB / 910B×1"）解析回填 cpu/memory/npu
+    parseSpec(spec) {
+      const result = { cpu: 8, memory: 32, npu: '' }
+      if (typeof spec !== 'string') return result
+      const cpu = spec.match(/(\d+)\s*核/)
+      const memory = spec.match(/(\d+)\s*GB/)
+      const npu = spec.match(/(910B|310P|A3)\s*×\d+/)
+      if (cpu) result.cpu = Number(cpu[1])
+      if (memory) result.memory = Number(memory[1])
+      if (npu) result.npu = 'Ascend ' + npu[1]
+      return result
+    },
     emptyForm() {
       return {
         name: '', resType: 'ASCEND', description: '', scenes: [],
@@ -827,29 +827,45 @@ export default {
     handleAdd() {
       this.form = this.emptyForm()
       this.editingId = null
+      this.editingSpec = null
       this.isPublishedEditing = false
       this.activeStep = 0
+      this.submitError = ''
       this.showModal = true
     },
     handleEdit(tpl) {
       this.editingId = tpl.id
       this.isPublishedEditing = tpl.status === 'published'
+      // 编辑时从模板现有 spec 解析回填真实规格，避免硬编码值覆写模板原有 spec
+      const specMeta = this.parseSpec(tpl.spec)
       this.form = {
         name: tpl.name, resType: tpl.resType, description: tpl.description, scenes: [],
-        image: tpl.image, cpu: 8, memory: 32, npu: 'Ascend 910B',
+        image: tpl.image,
+        cpu: specMeta.cpu, memory: specMeta.memory, npu: specMeta.npu,
         poolType: tpl.type.includes('OUTER') ? 'outer' : 'inner', pool: tpl.pool,
         mountEnabled: false, mountPath: '/home/ma-user/work', mountSize: 50, mountKeep: true,
         initScript: '', startScript: '', upgradeScript: '',
         visibility: tpl.visibility, timeoutHours: 4
       }
+      this.editingSpec = specMeta
       this.activeStep = 0
+      this.submitError = ''
       this.showModal = true
     },
     handleSubmit() {
-      if (!this.form.name) { alert('请填写模板名称'); this.activeStep = 0; return }
-      if (!this.form.image) { alert('请选择镜像'); this.activeStep = 1; return }
-      if (!this.form.pool) { alert('请选择资源池'); this.activeStep = 2; return }
-      const spec = `${this.form.cpu}核 / ${this.form.memory}GB` + (this.form.resType === 'ASCEND' && this.form.npu ? ` / ${this.form.npu}×1` : '')
+      // 校验失败改为表单内联红字提示（跳转到对应步骤），不再使用原生 alert
+      if (!this.form.name) { this.submitError = '请填写模板名称'; this.activeStep = 0; return }
+      if (!this.form.image) { this.submitError = '请选择镜像'; this.activeStep = 1; return }
+      if (!this.form.pool) { this.submitError = '请选择资源池'; this.activeStep = 2; return }
+      this.submitError = ''
+      // 仅在用户确实修改了 cpu/memory/npu 时才重组 spec，否则保留模板原有 spec（挂盘/脚本等字段不在 payload 中，不会被重置）
+      const specChanged = !this.editingSpec ||
+        this.form.cpu !== this.editingSpec.cpu ||
+        this.form.memory !== this.editingSpec.memory ||
+        this.form.npu !== this.editingSpec.npu
+      const spec = this.editingSpec && !specChanged
+        ? (this.templates.find(x => x.id === this.editingId)?.spec ?? this.draftSpec)
+        : this.draftSpec
       const payload = {
         name: this.form.name,
         description: this.form.description,
@@ -873,6 +889,22 @@ export default {
         })
       }
       this.showModal = false
+      this.submitError = ''
+    },
+    // 通用组件内确认：保存待执行动作后弹窗确认
+    requestConfirm(title, message, fn) {
+      this.confirmTitle = title
+      this.confirmMessage = message
+      this.confirmFn = fn
+      this.showConfirm = true
+    },
+    closeConfirm() {
+      this.showConfirm = false
+      this.confirmFn = null
+    },
+    confirmAction() {
+      if (typeof this.confirmFn === 'function') this.confirmFn()
+      this.closeConfirm()
     },
     handleWhitelist(tpl) {
       this.$emit('open-whitelist', { id: tpl.id, name: tpl.name, tplId: tpl.tplId })
@@ -889,8 +921,7 @@ export default {
       const t = this.publishTarget
       t.status = 'published'
       t.updatedAt = '2026-06-30 10:15:00'
-      this.showPublishModal = false
-      this.publishTarget = null
+      this.closePublishModal()
     },
     handleCopy(tpl) {
       this.templates.unshift({
@@ -911,16 +942,22 @@ export default {
     openDetailDrawer(tpl) {
       this.detailTarget = tpl
     },
+    // 统一的关闭钩子：无论通过按钮还是遮罩 / Esc 关闭，都复位 publishTarget
+    closePublishModal() {
+      this.showPublishModal = false
+      this.publishTarget = null
+    },
     handleUnpublish(tpl) {
-      if (confirm(`确认下架模板「${tpl.name}」吗？下架后 Portal 不再允许新申请，不影响存量实例。`)) {
+      // 原生 confirm 改为组件内确认弹窗
+      this.requestConfirm('下架模板确认', `确认下架模板「${tpl.name}」吗？下架后 Portal 不再允许新申请，不影响存量实例。`, () => {
         tpl.status = 'unpublished'
         tpl.updatedAt = '2026-06-30 10:15:00'
-      }
+      })
     },
     handleDelete(tpl) {
-      if (confirm(`确认删除模板 ${tpl.name} 吗？`)) {
+      this.requestConfirm('删除模板确认', `确认删除模板 ${tpl.name} 吗？删除后不可恢复。`, () => {
         this.templates = this.templates.filter(t => t.id !== tpl.id)
-      }
+      })
     }
   }
 }

@@ -34,7 +34,7 @@
           </button>
         </div>
         <!-- Export Button -->
-        <button class="h-10 px-5 bg-primary hover:bg-red-700 text-white rounded-lg text-sm font-bold flex items-center gap-2 transition-colors shadow-sm shadow-red-500/20">
+        <button class="ds-btn-primary h-10 px-5 rounded-lg text-sm font-bold flex items-center gap-2 transition-colors shadow-sm">
           <span class="material-icons-round text-lg">download</span>
           导出榜单
         </button>
@@ -117,7 +117,7 @@
           <button class="size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors" disabled>
             <span class="material-icons-round text-lg">chevron_left</span>
           </button>
-          <button class="size-8 flex items-center justify-center rounded-lg bg-primary text-white font-medium shadow-sm shadow-red-500/30 transition-colors">1</button>
+          <button class="ds-nav-selected size-8 flex items-center justify-center rounded-lg font-medium shadow-sm transition-colors">1</button>
           <button class="size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">2</button>
           <button class="size-8 flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">3</button>
           <span class="px-2 text-slate-400">...</span>

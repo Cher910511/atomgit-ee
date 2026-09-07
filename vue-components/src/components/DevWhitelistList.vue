@@ -25,7 +25,7 @@
           批量导入
         </button>
         <button
-          class="px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-sm font-black uppercase tracking-widest hover:bg-slate-800 dark:hover:bg-slate-100 transition-all shadow-lg active:scale-95 flex items-center gap-2"
+          class="ds-btn-primary px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center gap-2"
           @click="openModal"
         >
           <span class="material-icons-round text-lg">person_add</span>
@@ -131,7 +131,7 @@
                   >禁用</button>
                   <button
                     v-else
-                    class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                    class="text-xs font-bold text-primary hover:underline"
                     @click="handleToggle(acc)"
                   >恢复</button>
                   <button class="text-xs font-bold text-rose-500 hover:underline" @click="handleRemove(acc)">移除</button>
@@ -151,152 +151,109 @@
         </table>
       </div>
 
-      <!-- Pagination -->
-      <div class="px-6 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <!-- 记录数（数据量小、一次性渲染全部，无需分页） -->
+      <div class="px-6 py-4 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800">
         <div class="text-xs text-slate-500 dark:text-slate-400">
           共 <span class="font-bold text-slate-700 dark:text-slate-200">{{ filteredAccounts.length }}</span> 条记录
         </div>
-        <nav class="flex items-center space-x-1">
-          <button class="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 rounded-md transition-all">
-            <span class="material-icons-round text-sm">chevron_left</span> 上一页
-          </button>
-          <button class="bg-primary text-white inline-flex items-center px-3.5 py-1.5 text-xs font-bold rounded-md shadow-sm">1</button>
-          <button class="text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 inline-flex items-center px-3.5 py-1.5 text-xs font-bold rounded-md transition-all">2</button>
-          <button class="inline-flex items-center px-3 py-1.5 text-xs font-bold text-slate-500 dark:text-slate-400 hover:bg-white dark:hover:bg-slate-800 rounded-md transition-all">
-            下一页 <span class="material-icons-round text-sm">chevron_right</span>
-          </button>
-        </nav>
       </div>
     </div>
 
-    <!-- Add Account Modal -->
-    <Teleport to="body">
-      <Transition
-        enter-active-class="transition ease-out duration-200"
-        enter-from-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-        enter-to-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-active-class="transition ease-in duration-150"
-        leave-from-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-to-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-      >
-        <div v-if="showModal" class="fixed z-[9999] inset-0 overflow-y-auto" role="dialog" aria-modal="true">
-          <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 bg-gray-900/60 transition-opacity backdrop-blur-sm" aria-hidden="true" @click="showModal = false"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-white dark:bg-surface-dark rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-200 dark:border-gray-700">
-              <div class="px-6 pt-5 pb-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-                <h3 class="text-lg leading-6 font-bold text-gray-900 dark:text-white">添加验证账号</h3>
-                <button class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 transition-colors" @click="showModal = false">
-                  <span class="material-icons-round">close</span>
-                </button>
-              </div>
-              <div class="px-6 py-5 space-y-5">
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">AtomGit 账号 ID <span class="text-rose-500">*</span></label>
-                  <input
-                    v-model="formData.atomgitId"
-                    type="text"
-                    placeholder="如 at_503067ed456146e9"
-                    class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors"
-                  />
-                  <p class="mt-1.5 text-xs text-gray-400">以 AtomGit 账号 ID 作为白名单主键；账号名称仅作为展示信息。</p>
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">账号名称 <span class="text-rose-500">*</span></label>
-                  <input
-                    v-model="formData.name"
-                    type="text"
-                    placeholder="请输入账号名称（仅展示）"
-                    class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
-                  />
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">适用范围 <span class="text-rose-500">*</span></label>
-                  <select
-                    v-model="formData.scope"
-                    class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
-                  >
-                    <option value="A5">A5 资源</option>
-                    <option value="gray">模板灰度</option>
-                    <option value="pilot">试点模板</option>
-                    <option value="inner">内部模板</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">关联模板</label>
-                  <input
-                    v-model="formData.template"
-                    type="text"
-                    :placeholder="templateName"
-                    class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
-                  />
-                  <p class="mt-1.5 text-xs text-gray-400">默认关联当前模板，留空即关联「{{ templateName }}」。</p>
-                </div>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800/50 px-6 py-3 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
-                <button type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-white hover:bg-blue-600 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="handleSubmit">确定</button>
-                <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="showModal = false">取消</button>
-              </div>
-            </div>
-          </div>
+    <!-- Add Account Modal（公共 BaseModal：Teleport/遮罩/头部/footer 骨架统一收口） -->
+    <BaseModal :show="showModal" title="添加验证账号" @close="closeModal">
+      <div class="space-y-5">
+        <p v-if="formError" class="text-xs font-bold text-rose-600 dark:text-rose-400" role="alert">{{ formError }}</p>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">AtomGit 账号 ID <span class="text-rose-500">*</span></label>
+          <input
+            v-model="formData.atomgitId"
+            type="text"
+            placeholder="如 at_503067ed456146e9"
+            class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors"
+          />
+          <p class="mt-1.5 text-xs text-gray-400">以 AtomGit 账号 ID 作为白名单主键；账号名称仅作为展示信息。</p>
         </div>
-      </Transition>
-    </Teleport>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">账号名称 <span class="text-rose-500">*</span></label>
+          <input
+            v-model="formData.name"
+            type="text"
+            placeholder="请输入账号名称（仅展示）"
+            class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">适用范围 <span class="text-rose-500">*</span></label>
+          <select
+            v-model="formData.scope"
+            class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
+          >
+            <option value="A5">A5 资源</option>
+            <option value="gray">模板灰度</option>
+            <option value="pilot">试点模板</option>
+            <option value="inner">内部模板</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-gray-900 dark:text-white mb-1.5">关联模板</label>
+          <input
+            v-model="formData.template"
+            type="text"
+            :placeholder="templateName"
+            class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 transition-colors"
+          />
+          <p class="mt-1.5 text-xs text-gray-400">默认关联当前模板，留空即关联「{{ templateName }}」。</p>
+        </div>
+      </div>
+      <template #footer>
+        <button type="button" class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="handleSubmit">确定</button>
+        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="closeModal">取消</button>
+      </template>
+    </BaseModal>
 
-    <!-- Batch Import Modal -->
-    <Teleport to="body">
-      <Transition
-        enter-active-class="transition ease-out duration-200"
-        enter-from-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-        enter-to-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-active-class="transition ease-in duration-150"
-        leave-from-class="opacity-100 translate-y-0 sm:scale-100"
-        leave-to-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-      >
-        <div v-if="showBatchModal" class="fixed z-[9999] inset-0 overflow-y-auto" role="dialog" aria-modal="true">
-          <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <div class="fixed inset-0 bg-gray-900/60 transition-opacity backdrop-blur-sm" aria-hidden="true" @click="showBatchModal = false"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-white dark:bg-surface-dark rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full border border-gray-200 dark:border-gray-700">
-              <div class="px-6 pt-5 pb-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-                <h3 class="text-lg leading-6 font-bold text-gray-900 dark:text-white">批量导入验证账号</h3>
-                <button class="text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 transition-colors" @click="showBatchModal = false">
-                  <span class="material-icons-round">close</span>
-                </button>
-              </div>
-              <div class="px-6 py-5 space-y-4">
-                <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 rounded-lg px-4 py-2.5">
-                  <span class="text-xs text-slate-500 dark:text-slate-400">每行一个 AtomGit 账号 ID，支持「ID,账号名称」格式</span>
-                  <button class="text-xs font-bold text-primary hover:underline flex items-center gap-1">
-                    <span class="material-icons-round text-sm">download</span> 模板
-                  </button>
-                </div>
-                <textarea
-                  v-model="batchText"
-                  rows="8"
-                  placeholder="at_503067ed456146e9,zhangsan_test&#10;at_a7de826e8be94906,lisi_gray&#10;at_8058045195e4a13"
-                  class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors resize-none"
-                ></textarea>
-                <div v-if="batchResult" class="rounded-lg p-3 text-xs space-y-1" :class="batchResult.fail === 0 ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300'">
-                  <div>导入完成：成功 <b>{{ batchResult.success }}</b> 条，失败 <b>{{ batchResult.fail }}</b> 条，重复 <b>{{ batchResult.duplicate }}</b> 条，账号不存在 <b>{{ batchResult.notExist }}</b> 条。</div>
-                  <div v-if="batchResult.errors.length" class="mt-1 text-slate-500 dark:text-slate-400">失败明细：{{ batchResult.errors.join('；') }}</div>
-                </div>
-              </div>
-              <div class="bg-gray-50 dark:bg-gray-800/50 px-6 py-3 sm:flex sm:flex-row-reverse border-t border-gray-200 dark:border-gray-700">
-                <button type="button" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-primary text-base font-medium text-white hover:bg-blue-600 focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="handleBatchSubmit">开始导入</button>
-                <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="showBatchModal = false">关闭</button>
-              </div>
-            </div>
-          </div>
+    <!-- Batch Import Modal（公共 BaseModal：Teleport/遮罩/头部/footer 骨架统一收口） -->
+    <BaseModal :show="showBatchModal" title="批量导入验证账号" width="max-w-xl" @close="closeBatchModal">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/50 rounded-lg px-4 py-2.5">
+          <span class="text-xs text-slate-500 dark:text-slate-400">每行一个 AtomGit 账号 ID，支持「ID,账号名称」格式</span>
+          <button class="text-xs font-bold text-primary hover:underline flex items-center gap-1">
+            <span class="material-icons-round text-sm">download</span> 模板
+          </button>
         </div>
-      </Transition>
-    </Teleport>
+        <textarea
+          v-model="batchText"
+          rows="8"
+          placeholder="at_503067ed456146e9,zhangsan_test&#10;at_a7de826e8be94906,lisi_gray&#10;at_8058045195e4a13"
+          class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-2 px-3 font-mono transition-colors resize-none"
+        ></textarea>
+        <div v-if="batchResult" class="rounded-lg p-3 text-xs space-y-1" :class="batchResult.fail === 0 ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-300'">
+          <div>导入完成：成功 <b>{{ batchResult.success }}</b> 条，失败 <b>{{ batchResult.fail }}</b> 条，重复 <b>{{ batchResult.duplicate }}</b> 条，账号不存在 <b>{{ batchResult.notExist }}</b> 条。</div>
+          <div v-if="batchResult.errors.length" class="mt-1 text-slate-500 dark:text-slate-400">失败明细：{{ batchResult.errors.join('；') }}</div>
+        </div>
+      </div>
+      <template #footer>
+        <button type="button" class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="handleBatchSubmit">开始导入</button>
+        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="closeBatchModal">关闭</button>
+      </template>
+    </BaseModal>
+
+    <!-- 禁用 / 移除确认弹窗（组件内确认，替代原生 confirm） -->
+    <BaseModal :show="showConfirm" :title="confirmTitle" width="max-w-md" @close="closeConfirm">
+      <p class="text-sm text-slate-600 dark:text-slate-300">{{ confirmMessage }}</p>
+      <template #footer>
+        <button type="button" class="ds-btn-primary w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 text-base font-medium focus:outline-none sm:ml-3 sm:w-auto sm:text-sm transition-colors active:scale-95" @click="confirmAction">确认</button>
+        <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 dark:border-gray-600 shadow-sm px-4 py-2 bg-white dark:bg-surface-dark text-base font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none sm:mt-0 sm:w-auto sm:text-sm transition-colors" @click="closeConfirm">取消</button>
+      </template>
+    </BaseModal>
   </div>
 </template>
 
 <script>
+import BaseModal from './BaseModal.vue'
+
 export default {
   name: 'DevWhitelistList',
+  components: { BaseModal },
   emits: ['back'],
   props: {
     templateName: {
@@ -314,7 +271,13 @@ export default {
       scopeFilter: 'all',
       statusFilter: 'all',
       showModal: false,
+      formError: '',
       showBatchModal: false,
+      // 组件内确认弹窗状态（替代原生 confirm）
+      showConfirm: false,
+      confirmTitle: '',
+      confirmMessage: '',
+      confirmFn: null,
       batchText: '',
       batchResult: null,
       formData: { atomgitId: '', name: '', scope: 'gray', template: '' },
@@ -348,19 +311,26 @@ export default {
       }
       return map[scope] || map.gray
     },
+    closeModal() {
+      this.showModal = false
+      this.formError = ''
+    },
     openModal() {
       this.formData = { atomgitId: '', name: '', scope: 'gray', template: '' }
+      this.formError = ''
       this.showModal = true
     },
     handleSubmit() {
+      // 校验失败改为表单内联红字提示，不再使用原生 alert
       if (!this.formData.atomgitId || !this.formData.name) {
-        alert('请填写 AtomGit 账号 ID 和账号名称')
+        this.formError = '请填写 AtomGit 账号 ID 和账号名称'
         return
       }
       if (this.accounts.some(a => a.atomgitId === this.formData.atomgitId)) {
-        alert('该 AtomGit 账号 ID 已在名单中，请勿重复添加')
+        this.formError = '该 AtomGit 账号 ID 已在名单中，请勿重复添加'
         return
       }
+      this.formError = ''
       this.accounts.push({
         id: Date.now(),
         name: this.formData.name,
@@ -373,12 +343,30 @@ export default {
         addedBy: 'admin',
         addedAt: '2026-06-30 10:00:00'
       })
-      this.showModal = false
+      this.closeModal()
+    },
+    closeBatchModal() {
+      this.showBatchModal = false
     },
     openBatchModal() {
       this.batchText = ''
       this.batchResult = null
       this.showBatchModal = true
+    },
+    // 通用组件内确认：保存待执行动作后弹窗确认
+    requestConfirm(title, message, fn) {
+      this.confirmTitle = title
+      this.confirmMessage = message
+      this.confirmFn = fn
+      this.showConfirm = true
+    },
+    closeConfirm() {
+      this.showConfirm = false
+      this.confirmFn = null
+    },
+    confirmAction() {
+      if (typeof this.confirmFn === 'function') this.confirmFn()
+      this.closeConfirm()
     },
     handleBatchSubmit() {
       const lines = this.batchText.split('\n').map(l => l.trim()).filter(Boolean)
@@ -408,17 +396,18 @@ export default {
     },
     handleToggle(acc) {
       if (acc.status === 'active') {
-        if (confirm(`确认禁用账号 ${acc.name} 吗？禁用后将立即影响新申请与模板可见性。`)) {
+        // 原生 confirm 改为组件内确认弹窗
+        this.requestConfirm('禁用账号确认', `确认禁用账号 ${acc.name} 吗？禁用后将立即影响新申请与模板可见性。`, () => {
           acc.status = 'disabled'
-        }
+        })
       } else {
         acc.status = 'active'
       }
     },
     handleRemove(acc) {
-      if (confirm(`确认将验证账号 ${acc.name} 从名单中移除吗？移除后立即影响新申请和模板可见性，不影响已创建实例。`)) {
+      this.requestConfirm('移除账号确认', `确认将验证账号 ${acc.name} 从名单中移除吗？移除后立即影响新申请和模板可见性，不影响已创建实例。`, () => {
         this.accounts = this.accounts.filter(a => a.id !== acc.id)
-      }
+      })
     }
   }
 }

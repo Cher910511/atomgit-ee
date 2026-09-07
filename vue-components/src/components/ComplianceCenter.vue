@@ -50,7 +50,7 @@
             <p class="text-slate-500 mt-2 font-medium">我们正在全力构建 {{ categoryName }} 的可视化治理能力。</p>
             <button 
               @click="currentCategory = 'overview'"
-              class="mt-8 px-6 py-3 bg-primary text-white rounded-xl text-xs font-black uppercase tracking-widest shadow-lg shadow-primary/20 transition-all hover:-translate-y-1 active:scale-95"
+              class="ds-btn-primary mt-8 px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest shadow-lg transition-all hover:-translate-y-1 active:scale-95"
             >
               返回安全总览
             </button>
@@ -99,11 +99,9 @@ export default {
   methods: {
     handleCategoryChange(categoryId) {
       this.currentCategory = categoryId
-      console.log('Compliance category changed to:', categoryId)
     },
     handleViewChange(view) {
       this.selectedView = view
-      console.log('Compliance view updated:', view)
     }
   }
 }

@@ -10,7 +10,7 @@
         <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-2">Roles & Permissions · Access Control</p>
       </div>
       <button 
-        class="px-6 py-3 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl text-sm font-black uppercase tracking-widest hover:bg-slate-800 dark:hover:bg-slate-100 transition-all shadow-lg active:scale-95 flex items-center gap-2"
+        class="ds-btn-primary px-6 py-3 rounded-xl text-sm font-black uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center gap-2"
         @click="handleCreateRole"
       >
         <span class="material-icons-round text-lg">verified_user</span>
@@ -115,39 +115,14 @@
           </tbody>
         </table>
 
-        <!-- Pagination -->
-        <div class="px-8 py-6 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-          <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-            显示 <span class="text-slate-900 dark:text-white">{{ paginatedRoles.length }}</span> 条，共 <span class="text-slate-900 dark:text-white">{{ totalItems }}</span> 条记录
-          </p>
-          <div class="flex items-center gap-2">
-            <button 
-              class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              :disabled="currentPage === 1"
-              @click="currentPage--"
-            >
-              ‹
-            </button>
-            
-            <button 
-              v-for="page in totalPages" 
-              :key="page"
-              class="w-8 h-8 rounded-lg text-[10px] font-black transition-all"
-              :class="currentPage === page ? 'bg-primary text-white shadow-lg shadow-primary/20' : 'border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'"
-              @click="currentPage = page"
-            >
-              {{ page }}
-            </button>
-
-            <button 
-              class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-black hover:bg-slate-50 dark:hover:bg-slate-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              :disabled="currentPage === totalPages"
-              @click="currentPage++"
-            >
-              ›
-            </button>
-          </div>
-        </div>
+        <!-- Pagination：公共 TablePagination 组件 -->
+        <TablePagination
+          class="px-8 py-6 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800"
+          :total="totalItems"
+          :page="currentPage"
+          :page-size="pageSize"
+          @update:page="currentPage = $event"
+        />
       </div>
     </div>
 
@@ -164,12 +139,14 @@
 <script>
 import GlobalAlerts from './GlobalAlerts.vue'
 import RoleEditModal from './RoleEditModal.vue'
+import TablePagination from './TablePagination.vue'
 
 export default {
   name: 'RoleManagement',
   components: {
     GlobalAlerts,
-    RoleEditModal
+    RoleEditModal,
+    TablePagination
   },
   data() {
     return {
@@ -244,6 +221,12 @@ export default {
       return Math.ceil(this.totalItems / this.pageSize)
     }
   },
+  watch: {
+    // 筛选/删除导致总页数变化时，钳制当前页码避免越界
+    totalPages(value) {
+      this.currentPage = Math.min(this.currentPage, value)
+    }
+  },
   methods: {
     handleCreateRole() {
       this.currentRole = null
@@ -258,8 +241,8 @@ export default {
         // Edit existing
         const index = this.roles.findIndex(r => r.id === roleData.id)
         if (index !== -1) {
-          // Merge existing data with new data (preserving icon and type)
-          this.roles[index] = { ...this.roles[index], ...roleData }
+          // Merge existing data with new data (preserving icon, type and real permissions)
+          this.roles[index] = { ...this.roles[index], ...roleData, permissions: [...(roleData.permissions || this.roles[index].permissions || [])] }
         }
       } else {
         // Create new

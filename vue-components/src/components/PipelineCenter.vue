@@ -11,7 +11,10 @@
       <div class="max-w-[1920px] mx-auto p-8 min-h-full">
         <!-- Render current category component -->
         <template v-if="currentCategory === 'efficiency'">
-          <EfficiencyAnalysis />
+          <EfficiencyAnalysis 
+            :selected-view="selectedView" 
+            @view-change="handleViewChange" 
+          />
         </template>
         <template v-else-if="currentCategory === 'logs'">
           <ExecutionRecord 
@@ -83,11 +86,9 @@ export default {
   methods: {
     handleCategoryChange(categoryId) {
       this.currentCategory = categoryId
-      console.log('Pipeline category changed to:', categoryId)
     },
     handleViewChange(view) {
       this.selectedView = view
-      console.log('Global view updated:', view)
     }
   }
 }

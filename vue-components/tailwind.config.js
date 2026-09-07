@@ -33,6 +33,7 @@ export default {
                                         900: 'var(--ds-primary-900)',
                                         950: 'var(--ds-primary-950)',
                                         soft: 'var(--ds-primary-soft)',
+                                        fg: 'var(--ds-primary-fg)',
                                 },
                                 background: 'var(--ds-bg)',
                                 surface: {
@@ -95,6 +96,7 @@ export default {
                                         950: '#191d4d',
                                 },
                         },
+                        textColor: { primary: { DEFAULT: 'var(--ds-primary-fg)' } },
                         fontFamily: {
                                 sans: ['Inter', 'Noto Sans SC', '-apple-system', 'PingFang SC', 'Microsoft YaHei', 'sans-serif'],
                                 display: ['Inter', 'Noto Sans SC', 'sans-serif'],

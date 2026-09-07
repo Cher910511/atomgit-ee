@@ -163,7 +163,7 @@ export default {
     return {
       showWarningAlert: true,
       showInfoAlert: true,
-      usageData: [
+      platforms: [
         { name: 'Linux', percent: 88, icon: 'grid_view' },
         { name: 'Windows', percent: 10, icon: 'desktop_windows' },
         { name: 'macOS', percent: 2, icon: 'laptop_mac' }

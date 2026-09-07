@@ -5,14 +5,14 @@
         <div>
           <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3">AI 资源 · AI Assets</h3>
           <nav class="space-y-1.5">
-            <a v-for="item in resourceItems" :key="item.id" href="#" @click.prevent="activeCategory = item.id" :class="[activeCategory === item.id ? 'bg-gradient-to-r from-violet-600 to-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center justify-between px-4 py-3 text-sm font-bold rounded-xl transition-all no-underline']">
-              <span class="flex items-center"><span class="material-icons-round mr-3 text-lg">{{ item.icon }}</span>{{ item.name }}</span><span v-if="item.count" class="text-[10px] px-2 py-0.5 rounded-full" :class="activeCategory === item.id ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-700'">{{ item.count }}</span>
+            <a v-for="item in resourceItems" :key="item.id" href="#" @click.prevent="activeCategory = item.id" :class="[activeCategory === item.id ? 'ds-nav-selected active' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center justify-between px-4 py-3 text-sm font-bold rounded-xl transition-all no-underline']">
+              <span class="flex items-center"><span class="material-icons-round mr-3 text-lg">{{ item.icon }}</span>{{ item.name }}</span><span v-if="item.count" class="text-[10px] px-2 py-0.5 rounded-full" :class="activeCategory === item.id ? 'ds-nav-count' : 'bg-slate-100 dark:bg-slate-700'">{{ item.count }}</span>
             </a>
           </nav>
         </div>
         <div>
           <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3">访问治理 · Governance</h3>
-          <nav class="space-y-1.5"><a v-for="item in governanceItems" :key="item.id" href="#" @click.prevent="activeCategory = item.id" :class="[activeCategory === item.id ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center px-4 py-3 text-sm font-bold rounded-xl no-underline']"><span class="material-icons-round mr-3 text-lg">{{ item.icon }}</span>{{ item.name }}</a></nav>
+          <nav class="space-y-1.5"><a v-for="item in governanceItems" :key="item.id" href="#" @click.prevent="activeCategory = item.id" :class="[activeCategory === item.id ? 'ds-nav-selected active' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center px-4 py-3 text-sm font-bold rounded-xl no-underline']"><span class="material-icons-round mr-3 text-lg">{{ item.icon }}</span>{{ item.name }}</a></nav>
         </div>
       </div>
     </aside>

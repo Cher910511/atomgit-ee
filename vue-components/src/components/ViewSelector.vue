@@ -48,7 +48,7 @@
                 @click="handleOrgSelect(org)"
                 :class="[
                   'px-4 py-3 text-sm font-bold cursor-pointer transition-colors flex items-center justify-between group',
-                  selectedOrgId === org.id ? 'bg-primary/5 text-primary' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'
+                  selectedOrgId === org.id ? 'ds-nav-selected' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50'
                 ]"
               >
                 <div class="flex items-center gap-2">
@@ -76,7 +76,7 @@
                 @click="handleProjectSelect(project)"
                 :class="[
                   'px-4 py-3 text-sm font-bold cursor-pointer flex items-center gap-2 transition-all hover:pl-5',
-                  selectedView.id === project.id ? 'text-primary bg-white dark:bg-slate-700' : 'text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-white dark:hover:bg-slate-700'
+                  selectedView.id === project.id ? 'ds-nav-selected' : 'text-slate-600 dark:text-slate-400 hover:text-primary hover:bg-white dark:hover:bg-slate-700'
                 ]"
               >
                 <span class="material-icons-round text-sm opacity-50">{{ selectedView.id === project.id ? 'check_circle' : 'topic' }}</span>

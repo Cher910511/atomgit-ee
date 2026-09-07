@@ -87,7 +87,7 @@ p.lead { font-size: var(--ds-text-xl); font-weight: 400; color: var(--ds-fg-2); 
 p.small { font-size: var(--ds-text-xs); color: var(--ds-fg-3); }
 
 /* 语义文字色 */
-.text-primary { color: var(--ds-primary); }
+.text-primary { color: var(--ds-primary-fg); }
 .text-secondary { color: var(--ds-fg-2); }
 .text-success { color: var(--ds-success); }
 .text-warning { color: var(--ds-warning); }
@@ -195,14 +195,12 @@ p.small { font-size: var(--ds-text-xs); color: var(--ds-fg-3); }
 
 /* 链接 */
 a {
-  color: var(--ds-primary);
+  color: var(--ds-primary-fg);
   text-decoration: none;
   transition: color .15s ease;
 }
 
-a:hover { color: var(--ds-primary-700); text-decoration: none; }
-
-a.active:hover { color: #fff !important; opacity: .9; }
+a:hover { color: var(--ds-primary-fg); text-decoration: none; }
 
 /* 列表 */
 ul, ol {

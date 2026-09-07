@@ -134,7 +134,7 @@
                 取消
               </button>
               <button
-                class="inline-flex justify-center px-4 py-2 text-sm font-bold text-white bg-green-500 hover:bg-green-600 border border-transparent rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all active:scale-95"
+                class="ds-btn-primary inline-flex justify-center px-4 py-2 text-sm font-bold border border-transparent rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all active:scale-95"
                 @click="handleSubmit"
               >
                 {{ isApproveMode ? '确认签发' : '创建 Token' }}

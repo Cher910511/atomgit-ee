@@ -18,13 +18,13 @@
           <input 
             v-model="searchQuery"
             type="text" 
-            class="pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-gray-500 w-64 transition-all"
+            class="pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary w-64 transition-all"
             placeholder="按名称或 IP 搜索..."
           />
         </div>
         <!-- Add Button -->
         <button 
-          class="flex items-center gap-1 bg-white hover:bg-gray-50 dark:bg-surface-dark dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 px-4 py-2 rounded shadow-sm text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+          class="flex items-center gap-1 bg-white hover:bg-gray-50 dark:bg-surface-dark dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 px-4 py-2 rounded shadow-sm text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
           @click="showNewIpModal = true"
         >
           <span class="material-icons-outlined text-sm">add</span> 添加 IP 段
@@ -65,7 +65,7 @@
               </span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-              <button class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300" @click="deleteIp(ip.id)">删除</button>
+              <button class="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300" @click="deleteIp(ip)">删除</button>
             </td>
           </tr>
           <tr v-if="filteredIpList.length === 0">
@@ -77,6 +77,23 @@
         </tbody>
       </table>
     </div>
+
+    <!-- 删除白名单规则二次确认（原生 dialog，组件内确认） -->
+    <dialog ref="deleteDialog" class="fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md bg-white dark:bg-surface-dark border border-gray-200 dark:border-gray-700 rounded-lg shadow-2xl p-0" aria-labelledby="delete-ip-title" @click.self="$refs.deleteDialog.close()">
+      <div class="p-6">
+        <div class="flex items-start gap-3">
+          <span class="material-icons-outlined text-red-500 text-2xl mt-0.5">warning_amber</span>
+          <div class="flex-1">
+            <h2 id="delete-ip-title" class="text-base font-bold text-gray-900 dark:text-white">删除 IP 规则</h2>
+            <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">确认删除 IP 规则「{{ deletingIp && deletingIp.name }}」（{{ deletingIp && deletingIp.cidr }}）吗？删除后该 IP 段将恢复默认访问策略。</p>
+          </div>
+        </div>
+        <div class="mt-6 flex justify-end gap-3">
+          <button autofocus class="px-4 py-2 rounded-md border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" @click="$refs.deleteDialog.close()">取消</button>
+          <button class="px-4 py-2 rounded-md bg-red-600 text-white text-sm font-medium hover:bg-red-700 transition-colors" @click="confirmDeleteIp">确认删除</button>
+        </div>
+      </div>
+    </dialog>
 
     <!-- Modals -->
     <new-ip-modal 
@@ -101,6 +118,7 @@ export default {
     return {
       searchQuery: '',
       showNewIpModal: false,
+      deletingIp: null,
       ipList: [
         { id: 1, name: '北京办公室 VPN', cidr: '203.0.113.0/24', type: 'allow' },
         { id: 2, name: '上海研发中心', cidr: '203.0.114.0/24', type: 'allow' },
@@ -127,9 +145,22 @@ export default {
         type: data.type
       })
     },
-    deleteIp(id) {
-      this.ipList = this.ipList.filter(ip => ip.id !== id)
+    // 删除前二次确认（组件内 dialog，替代原生 confirm）
+    deleteIp(ip) {
+      this.deletingIp = ip
+      this.$refs.deleteDialog.showModal()
+    },
+    confirmDeleteIp() {
+      if (!this.deletingIp) return
+      this.ipList = this.ipList.filter(item => item.id !== this.deletingIp.id)
+      this.$refs.deleteDialog.close()
+      this.deletingIp = null
     }
   }
 }
 </script>
+
+<style scoped>
+dialog { margin: auto; }
+dialog::backdrop { background: rgb(17 24 39 / 0.6); backdrop-filter: blur(4px); }
+</style>

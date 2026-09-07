@@ -52,6 +52,7 @@
   --ds-fg-2:          var(--ds-gray-600);   /* 次级文字 */
   --ds-fg-3:          var(--ds-gray-400);   /* 辅助/占位文字 */
   --ds-primary-soft:  var(--ds-primary-50); /* 品牌色浅底 */
+  --ds-primary-fg:    var(--ds-primary);    /* 品牌文字，暗色主题提高对比度 */
   --ds-ring:          rgba(67, 83, 232, .35);
 
   /* ---- 字阶（12/13/14/16/18/20/24/30/36/48） ---- */
@@ -109,6 +110,7 @@ html.dark {
   --ds-fg-2:          #9aa4b5;
   --ds-fg-3:          #5d6678;
   --ds-primary-soft:  rgba(90, 116, 241, .12);
+  --ds-primary-fg:    var(--ds-primary-300);
   --ds-success-bg: rgba(22, 163, 74, .12);
   --ds-warning-bg: rgba(217, 119, 6, .12);
   --ds-danger-bg:  rgba(220, 38, 38, .12);

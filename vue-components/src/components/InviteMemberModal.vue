@@ -1,40 +1,16 @@
 <template>
-  <Transition
-    enter-active-class="transition-all duration-200 ease-out"
-    enter-from-class="opacity-0"
-    enter-to-class="opacity-100"
-    leave-active-class="transition-all duration-150 ease-in"
-    leave-from-class="opacity-100"
-    leave-to-class="opacity-0"
-  >
-    <div
-      v-if="show"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm"
-      style="min-height: 100vh; min-height: 100dvh; margin: 0 !important;"
-      @click.self="$emit('close')"
-    >
-      <Transition
-        enter-active-class="transition-all duration-200 ease-out"
-        enter-from-class="opacity-0 scale-95 translate-y-4"
-        enter-to-class="opacity-100 scale-100 translate-y-0"
-        leave-active-class="transition-all duration-150 ease-in"
-        leave-from-class="opacity-100 scale-100 translate-y-0"
-        leave-to-class="opacity-0 scale-95 translate-y-4"
-      >
-        <div
-          v-if="show"
-          class="bg-white dark:bg-surface-dark w-full max-w-lg rounded-xl shadow-2xl flex flex-col overflow-hidden"
-          @click.stop
-        >
+  <dialog ref="dialog" class="ds-card text-fg p-0 w-[calc(100%_-_2rem)] max-w-lg max-h-[calc(100dvh_-_2rem)] overflow-y-auto" aria-labelledby="invite-member-title" @cancel.prevent="$emit('close')">
+        <form @submit.prevent="handleSubmit">
           <!-- Header -->
           <div class="px-6 py-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-white dark:bg-surface-dark">
             <div>
-              <h3 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+              <h3 id="invite-member-title" class="ds-section-title">
                 {{ type === 'member' ? '添加企业成员' : '邀请外部协作者' }}
               </h3>
               <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-1">Invitation & Access Control</p>
             </div>
             <button
+              type="button" aria-label="关闭邀请弹窗"
               class="text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl p-2 transition-all"
               @click="$emit('close')"
             >
@@ -46,11 +22,12 @@
           <div class="p-6 space-y-6">
             <!-- Identifier Input -->
             <div class="space-y-2">
-              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">用户名或邮箱</label>
+              <label for="invite-identifier" class="block text-xs font-black text-slate-500 uppercase tracking-widest">用户名或邮箱</label>
               <div class="relative group">
                 <span class="absolute left-4 top-3.5 material-icons-round text-slate-400 group-focus-within:text-primary transition-colors text-lg">person_search</span>
                 <input
                   v-model="form.identifier"
+                  id="invite-identifier" autofocus
                   type="text"
                   placeholder="输入 AtomGit 用户名或邮箱地址"
                   class="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
@@ -60,10 +37,11 @@
 
             <!-- Role Selection -->
             <div class="space-y-2">
-              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">设置角色</label>
+              <label for="invite-role" class="block text-xs font-black text-slate-500 uppercase tracking-widest">设置角色</label>
               <div class="relative">
                 <select
                   v-model="form.role"
+                  id="invite-role"
                   class="w-full appearance-none pl-4 pr-10 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer"
                 >
                   <option 
@@ -86,10 +64,11 @@
 
             <!-- Expiry Selection -->
             <div class="space-y-2">
-              <label class="block text-xs font-black text-slate-500 uppercase tracking-widest">有效期</label>
+              <label for="invite-expiry" class="block text-xs font-black text-slate-500 uppercase tracking-widest">有效期</label>
               <div class="relative">
                 <select
                   v-model="form.expiry"
+                  id="invite-expiry"
                   class="w-full appearance-none pl-4 pr-10 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all cursor-pointer"
                 >
                   <option value="forever">永久有效</option>
@@ -108,32 +87,31 @@
           </div>
 
           <!-- Footer -->
+          <p v-if="error" role="alert" class="px-6 pb-4 text-sm text-danger">{{ error }}</p>
           <div class="bg-slate-50 dark:bg-slate-800/50 px-6 py-4 flex items-center justify-end gap-3 border-t border-slate-200 dark:border-slate-800">
             <button
-              class="rounded-xl px-6 py-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-black uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-700 transition-all shadow-sm"
+              type="button" class="ds-btn ds-btn-ghost"
               @click="$emit('close')"
             >
               取消
             </button>
             <button
-              class="rounded-xl px-6 py-3 bg-primary text-white text-sm font-black uppercase tracking-widest shadow-xl shadow-primary/20 hover:bg-primary-dark transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              type="submit" class="ds-btn ds-btn-primary"
               :disabled="!isValid"
-              @click="handleSubmit"
             >
               <span class="material-icons-round text-lg">send</span>
               发出邀请
             </button>
           </div>
-        </div>
-      </Transition>
-    </div>
-  </Transition>
+        </form>
+  </dialog>
 </template>
 
 <script>
 export default {
   name: 'InviteMemberModal',
   props: {
+    error: { type: String, default: '' },
     show: {
       type: Boolean,
       default: false
@@ -162,7 +140,9 @@ export default {
   },
   computed: {
     isValid() {
-      return this.form.identifier.trim().length > 0 && (this.form.expiry !== 'custom' || (/^\d{4}-\d{2}-\d{2}$/.test(this.customDate) && this.customDate >= this.today))
+      const identifier = this.form.identifier.trim()
+      const validIdentifier = identifier.includes('@') ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier) : /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(identifier)
+      return validIdentifier && (this.form.expiry !== 'custom' || (/^\d{4}-\d{2}-\d{2}$/.test(this.customDate) && this.customDate >= this.today))
     }
   },
   watch: {
@@ -175,7 +155,8 @@ export default {
           role: this.type === 'member' ? 'developer' : 'guest',
           expiry: 'forever'
         }
-      }
+        this.$nextTick(() => this.$refs.dialog.showModal())
+      } else this.$refs.dialog.close()
     }
   },
   methods: {
@@ -189,8 +170,12 @@ export default {
         expiry = date.toLocaleDateString('sv-SE')
       }
       this.$emit('submit', { ...this.form, identifier: this.form.identifier.trim(), expiry, type: this.type })
-      this.$emit('close')
     }
   }
 }
 </script>
+
+<style scoped>
+dialog { margin: auto !important; }
+dialog::backdrop { background: rgb(0 0 0 / 40%); }
+</style>
