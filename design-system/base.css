@@ -68,13 +68,9 @@ html.dark ::-webkit-scrollbar-thumb:hover { background: #45536b; }
 .ds-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ds-ring); }
 .ds-btn .material-icons-round { font-size: 18px; }
 
-.ds-btn-primary { background: var(--ds-primary); color: #fff; box-shadow: var(--ds-shadow-xs); }
-.ds-btn-primary:hover { background: var(--ds-primary-700); }
-
-.ds-btn-dark { background: var(--ds-gray-900); color: #fff; box-shadow: var(--ds-shadow-xs); }
-.ds-btn-dark:hover { background: var(--ds-gray-800); }
-html.dark .ds-btn-dark { background: var(--ds-primary); }
-html.dark .ds-btn-dark:hover { background: var(--ds-primary-700); }
+/* ds-btn-dark 仅保留为历史页面别名，主操作不再按主题反色。 */
+.ds-btn-primary, .ds-btn-dark { background: var(--ds-primary); color: #fff; box-shadow: var(--ds-shadow-xs); }
+.ds-btn-primary:hover, .ds-btn-dark:hover { background: var(--ds-primary-700); color: #fff; }
 
 .ds-btn-ghost {
   background: transparent; color: var(--ds-fg-2);
@@ -99,7 +95,7 @@ html.dark .ds-btn-dark:hover { background: var(--ds-primary-700); }
   border: 1px solid var(--ds-border);
   color: var(--ds-fg-2); background: var(--ds-surface-2);
 }
-.ds-badge-primary { color: var(--ds-primary); background: var(--ds-primary-soft); border-color: transparent; }
+.ds-badge-primary { color: var(--ds-primary-fg); background: var(--ds-primary-soft); border-color: transparent; }
 .ds-badge-success { color: var(--ds-success); background: var(--ds-success-bg); border-color: transparent; }
 .ds-badge-warning { color: var(--ds-warning); background: var(--ds-warning-bg); border-color: transparent; }
 .ds-badge-danger  { color: var(--ds-danger);  background: var(--ds-danger-bg);  border-color: transparent; }
@@ -137,8 +133,14 @@ html.dark .ds-btn-dark:hover { background: var(--ds-primary-700); }
   white-space: nowrap;
 }
 .ds-nav-tab:hover { color: var(--ds-fg); }
-.ds-nav-tab.active { color: var(--ds-primary); border-bottom-color: var(--ds-primary); font-weight: 600; }
+.ds-nav-tab.active, .ds-nav-tab.active:hover { color: var(--ds-primary-fg); border-bottom-color: var(--ds-primary-fg); font-weight: 600; }
 .ds-nav-tab .material-icons-round { font-size: 20px; }
+
+/* 侧栏与选中控件使用浅底强调，不与主操作争夺视觉层级。 */
+.ds-nav-selected, a.ds-nav-selected:hover, button.ds-nav-selected:hover {
+  background: var(--ds-primary-soft); color: var(--ds-primary-fg);
+}
+.ds-nav-count { background: var(--ds-primary-soft); color: var(--ds-primary-fg); }
 
 /* ---------- 表单 ---------- */
 .ds-input {
@@ -154,6 +156,7 @@ html.dark .ds-btn-dark:hover { background: var(--ds-primary-700); }
 }
 .ds-input::placeholder { color: var(--ds-fg-3); }
 .ds-input:focus { outline: none; border-color: var(--ds-primary); box-shadow: 0 0 0 3px var(--ds-ring); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--ds-primary); }
 
 /* ---------- 区块标题 ---------- */
 .ds-section { display: flex; align-items: center; gap: 12px; }
@@ -199,7 +202,7 @@ html.dark .ds-progress { background: #232b38; }
   transition: background .15s ease, color .15s ease, box-shadow .15s ease;
 }
 .ds-segment-item:hover { color: var(--ds-fg); }
-.ds-segment-item.active { background: var(--ds-surface); color: var(--ds-fg); box-shadow: var(--ds-shadow-xs); }
+.ds-segment-item.active { background: var(--ds-primary-soft); color: var(--ds-primary-fg); box-shadow: var(--ds-shadow-xs); }
 .ds-segment-count {
   height: 18px; line-height: 18px; padding: 0 6px;
   font-size: var(--ds-text-xs); font-weight: 600;
@@ -207,7 +210,7 @@ html.dark .ds-progress { background: #232b38; }
   background: var(--ds-gray-100); color: var(--ds-fg-3);
 }
 html.dark .ds-segment-count { background: #232b38; }
-.ds-segment-item.active .ds-segment-count { background: var(--ds-primary-soft); color: var(--ds-primary); }
+.ds-segment-item.active .ds-segment-count { background: var(--ds-primary-soft); color: var(--ds-primary-fg); }
 
 /* ---------- 筛选 Chip ---------- */
 .ds-chip {
@@ -225,7 +228,7 @@ html.dark .ds-segment-count { background: #232b38; }
 .ds-chip .material-icons-round { font-size: 16px; opacity: .6; }
 
 /* ---------- 工具类 ---------- */
-.ds-link { color: var(--ds-primary); font-weight: 500; cursor: pointer; }
+.ds-link { color: var(--ds-primary-fg); font-weight: 500; cursor: pointer; }
 .ds-link:hover { text-decoration: underline; }
 .ds-avatar {
   display: flex; align-items: center; justify-content: center;
