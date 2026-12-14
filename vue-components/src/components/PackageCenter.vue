@@ -3,7 +3,7 @@
     <aside class="w-64 flex-shrink-0 bg-surface-light dark:bg-surface-dark border-r border-border-light dark:border-border-dark hidden lg:block overflow-y-auto">
       <div class="py-8 px-4 space-y-8">
         <div>
-          <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3">制品中心 · Packages</h3>
+          <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3">制品中心</h3>
           <nav class="space-y-1.5">
             <a v-for="item in packageTypes" :key="item.id" href="#" @click.prevent="activeType = item.id" :class="[activeType === item.id ? 'ds-nav-selected active' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center justify-between px-4 py-3 text-sm font-bold rounded-xl transition-all no-underline']">
               <span class="flex items-center"><span class="material-icons-round mr-3 text-lg">{{ item.icon }}</span>{{ item.name }}</span>
@@ -12,7 +12,7 @@
           </nav>
         </div>
         <div>
-          <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3">治理策略 · Governance</h3>
+          <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4 px-3">治理策略</h3>
           <nav class="space-y-1.5">
             <a v-for="item in governanceItems" :key="item.id" href="#" @click.prevent="activeType = item.id" :class="[activeType === item.id ? 'ds-nav-selected active' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800', 'flex items-center px-4 py-3 text-sm font-bold rounded-xl transition-all no-underline']">
               <span class="material-icons-round mr-3 text-lg">{{ item.icon }}</span>{{ item.name }}
@@ -58,13 +58,29 @@
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 dark:bg-slate-900/40 text-[10px] uppercase tracking-widest text-slate-400"><tr><th class="px-6 py-4">制品</th><th class="px-6 py-4">类型</th><th class="px-6 py-4">最新版本</th><th class="px-6 py-4">责任团队</th><th class="px-6 py-4">依赖仓库</th><th class="px-6 py-4">风险</th><th class="px-6 py-4">更新时间</th></tr></thead>
+              <thead class="bg-slate-50 dark:bg-slate-900/40 text-[10px] uppercase tracking-widest text-slate-400"><tr><th class="px-6 py-4">制品</th><th class="px-6 py-4">类型</th><th class="px-6 py-4">最新版本</th><th class="px-6 py-4">责任团队</th><th class="px-6 py-4">依赖仓库</th><th class="px-6 py-4">安全状态</th><th class="px-6 py-4">更新时间</th></tr></thead>
               <tbody class="divide-y divide-slate-100 dark:divide-slate-700">
                 <tr v-for="pkg in filteredPackages" :key="pkg.name" class="hover:bg-slate-50 dark:hover:bg-slate-700/40">
-                  <td class="px-6 py-5"><button class="font-semibold text-primary text-left" @click="openDetail(pkg)">{{ pkg.name }}</button><div class="text-xs text-slate-400 mt-1">{{ pkg.scope }}</div></td>
+                  <td class="px-6 py-5">
+                    <button class="font-semibold text-primary text-left" @click="openDetail(pkg)">{{ pkg.name }}</button>
+                    <div class="text-xs text-slate-400 mt-1">{{ pkg.scope }}</div>
+                  </td>
                   <td class="px-6 py-5"><span class="px-2.5 py-1 rounded-lg text-[10px] font-black" :class="typeClass(pkg.type)">{{ pkg.type }}</span></td>
-                  <td class="px-6 py-5 font-mono font-bold">{{ pkg.version }}</td><td class="px-6 py-5">{{ pkg.owner }}</td><td class="px-6 py-5 font-black">{{ pkg.repos }}</td>
-                  <td class="px-6 py-5"><span :class="pkg.risk === '安全' ? 'text-emerald-600' : 'text-amber-600'" class="font-bold">{{ pkg.risk }}</span></td><td class="px-6 py-5 text-slate-500">{{ pkg.updated }}</td>
+                  <td class="px-6 py-5 font-mono font-bold">{{ pkg.version }}</td>
+                  <td class="px-6 py-5">{{ pkg.owner }}</td>
+                  <td class="px-6 py-5 font-black">{{ pkg.repos }}</td>
+                  <td class="px-6 py-5">
+                    <div class="flex flex-col gap-1.5 items-start">
+                      <span class="ds-badge" :class="pkg.securityBadgeClass">
+                        <span class="material-icons-round" style="font-size:13px;">{{ pkg.securityIcon }}</span>
+                        {{ pkg.securityStatus }}
+                      </span>
+                      <span v-if="pkg.securityNote" class="text-[11px] font-medium" :class="pkg.securityNoteClass">
+                        {{ pkg.securityNote }}
+                      </span>
+                    </div>
+                  </td>
+                  <td class="px-6 py-5 text-slate-500">{{ pkg.updated }}</td>
                 </tr>
                 <tr v-if="!filteredPackages.length"><td colspan="7" class="p-12 text-center text-fg-2">没有符合条件的制品，请调整搜索或筛选条件。</td></tr>
               </tbody>
@@ -85,7 +101,60 @@
         <div class="flex items-start justify-between gap-4"><h2 id="package-detail-title" class="ds-section-title break-all">{{ selectedPackage.name }}</h2><button autofocus class="ds-btn ds-btn-ghost" aria-label="关闭制品详情" @click="$refs.detailDialog.close()">关闭</button></div>
         <p class="text-fg-2 mt-2">当前版本与发布信息</p>
         <dl class="grid grid-cols-2 gap-6 my-6 text-sm"><div v-for="field in detailFields" :key="field.label"><dt class="text-fg-3 mb-1">{{ field.label }}</dt><dd class="text-fg break-words">{{ field.value }}</dd></div></dl>
-        <div class="ds-alert-warning" v-if="selectedPackage.risk !== '安全'">该制品存在待处理风险，请联系责任团队完成审查后再使用。</div>
+
+        <!-- 安全结论 -->
+        <section class="mb-6">
+          <h3 class="ds-stat-label mb-3">安全结论</h3>
+          <div class="ds-card p-4">
+            <div class="flex items-center gap-3 mb-4">
+              <span class="ds-badge" :class="selectedPackage.securityBadgeClass">
+                <span class="material-icons-round" style="font-size:13px;">{{ selectedPackage.securityIcon }}</span>
+                {{ selectedPackage.securityStatus }}
+              </span>
+              <span v-if="selectedPackage.securityNote" class="text-xs font-medium" :class="selectedPackage.securityNoteClass">
+                {{ selectedPackage.securityNote }}
+              </span>
+            </div>
+            <dl class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+              <div>
+                <dt class="text-fg-3 text-xs mb-0.5">组件数</dt>
+                <dd class="text-fg font-semibold ds-num">{{ selectedPackage.security.components }}</dd>
+              </div>
+              <div>
+                <dt class="text-fg-3 text-xs mb-0.5">已知漏洞</dt>
+                <dd class="text-fg font-semibold ds-num">{{ selectedPackage.security.vulns }}</dd>
+              </div>
+              <div>
+                <dt class="text-fg-3 text-xs mb-0.5">恶意代码</dt>
+                <dd class="font-semibold ds-num" :class="selectedPackage.security.malicious ? 'text-danger' : 'text-fg'">
+                  {{ selectedPackage.security.malicious }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-fg-3 text-xs mb-0.5">许可证风险</dt>
+                <dd class="text-fg font-semibold ds-num">{{ selectedPackage.security.licenseRisk }}</dd>
+              </div>
+            </dl>
+            <p class="text-xs text-fg-3 mt-4 pt-3 border-t border-border ds-num">
+              最近扫描 {{ selectedPackage.security.lastScan }}
+            </p>
+          </div>
+        </section>
+
+        <div class="ds-alert-danger" v-if="selectedPackage.securityStatus === '检出恶意代码'">
+          <span class="material-icons-round mt-0.5" style="font-size:20px;">gpp_bad</span>
+          <div class="flex-1">
+            <span class="ds-alert-title">该制品已被阻断</span>
+            <span class="ds-alert-body">检出恶意代码特征，已标记为不可发布、不可被依赖。请联系责任团队复核构建链路。</span>
+          </div>
+        </div>
+        <div class="ds-alert-warning" v-else-if="selectedPackage.securityStatus !== '已扫描 · 安全'">
+          <span class="material-icons-round mt-0.5" style="font-size:20px;">warning</span>
+          <div class="flex-1">
+            <span class="ds-alert-title">该制品存在待处理风险</span>
+            <span class="ds-alert-body">请联系责任团队完成审查后再使用。</span>
+          </div>
+        </div>
         <p class="text-sm text-fg-3 mt-4">当前为示例制品数据，版本历史、SBOM 明细与依赖仓库清单尚未接入。</p>
       </template>
     </dialog>
@@ -101,7 +170,50 @@ export default {
       packageTypes: [{ id: 'all', name: '全部制品', icon: 'inventory_2', count: 426 }, { id: 'npm', name: 'npm Packages', icon: 'javascript', count: 186 }, { id: 'maven', name: 'Maven Packages', icon: 'coffee', count: 142 }, { id: 'docker', name: 'Docker Images', icon: 'layers', count: 98 }],
       governanceItems: [{ id: 'sources', name: '来源与白名单', icon: 'check_circle' }, { id: 'retention', name: '保留与清理策略', icon: 'auto_delete' }],
       stats: [{ label: '制品总数', value: '426', note: '本月新增 38', icon: 'inventory_2', tone: 'text-emerald-600' }, { label: '占用存储', value: '1.86 TB', note: '预算使用 72%', icon: 'storage', tone: 'text-amber-600' }, { label: '高危漏洞', value: '7', note: '4 个制品待升级', icon: 'security', tone: 'text-red-500' }, { label: '受信发布者', value: '24', note: '覆盖 91% 下载', icon: 'verified_user', tone: 'text-emerald-600' }],
-      packages: [{ name: '@atomgit/design-system', scope: 'frontend-platform', type: 'npm', version: '4.8.2', owner: '前端平台组', repos: 46, risk: '安全', updated: '2 小时前' }, { name: 'com.atomgit:auth-sdk', scope: 'identity-services', type: 'Maven', version: '2.12.0', owner: '账号平台组', repos: 31, risk: '待处理', updated: '昨天' }, { name: 'registry.atomgit.com/base/java', scope: 'platform-images', type: 'Docker', version: '21.0.4', owner: 'DevOps 平台组', repos: 78, risk: '安全', updated: '3 天前' }, { name: '@atomgit/ai-client', scope: 'ai-foundation', type: 'npm', version: '1.6.1', owner: 'AI 平台组', repos: 19, risk: '安全', updated: '5 天前' }],
+      packages: [
+        {
+          name: '@atomgit/design-system', scope: 'frontend-platform', type: 'npm', version: '4.8.2',
+          owner: '前端平台组', repos: 46, risk: '安全', updated: '2 小时前',
+          securityStatus: '已扫描 · 安全', securityIcon: 'verified_user', securityBadgeClass: 'ds-badge-success',
+          securityNote: '', securityNoteClass: '',
+          security: { components: 42, vulns: 0, malicious: 0, licenseRisk: 0, lastScan: '2026-09-20 09:52' }
+        },
+        {
+          name: 'com.atomgit:auth-sdk', scope: 'identity-services', type: 'Maven', version: '2.12.0',
+          owner: '账号平台组', repos: 31, risk: '待处理', updated: '昨天',
+          securityStatus: '存在高危漏洞', securityIcon: 'bug_report', securityBadgeClass: 'ds-badge-warning',
+          securityNote: '3 项待升级', securityNoteClass: 'text-warning',
+          security: { components: 58, vulns: 3, malicious: 0, licenseRisk: 1, lastScan: '2026-09-19 22:10' }
+        },
+        {
+          name: 'registry.atomgit.com/base/java', scope: 'platform-images', type: 'Docker', version: '21.0.4',
+          owner: 'DevOps 平台组', repos: 78, risk: '安全', updated: '3 天前',
+          securityStatus: '已扫描 · 安全', securityIcon: 'verified_user', securityBadgeClass: 'ds-badge-success',
+          securityNote: '', securityNoteClass: '',
+          security: { components: 124, vulns: 0, malicious: 0, licenseRisk: 0, lastScan: '2026-09-17 14:30' }
+        },
+        {
+          name: '@atomgit/ai-client', scope: 'ai-foundation', type: 'npm', version: '1.6.1',
+          owner: 'AI 平台组', repos: 19, risk: '安全', updated: '5 天前',
+          securityStatus: '检出恶意代码', securityIcon: 'gpp_bad', securityBadgeClass: 'ds-badge-danger',
+          securityNote: '已阻断，不可被依赖', securityNoteClass: 'text-danger',
+          security: { components: 36, vulns: 1, malicious: 1, licenseRisk: 0, lastScan: '2026-09-15 11:02' }
+        },
+        {
+          name: 'internal-fork-utils', scope: 'core-platform', type: 'npm', version: '1.0.4',
+          owner: '核心平台组', repos: 8, risk: '待处理', updated: '1 周前',
+          securityStatus: '许可证风险', securityIcon: 'gavel', securityBadgeClass: 'ds-badge-warning',
+          securityNote: '许可证归属未知', securityNoteClass: 'text-warning',
+          security: { components: 12, vulns: 0, malicious: 0, licenseRisk: 1, lastScan: '2026-09-13 16:45' }
+        },
+        {
+          name: 'com.atomgit:legacy-parser', scope: 'legacy-systems', type: 'Maven', version: '0.9.1',
+          owner: '遗留系统组', repos: 4, risk: '待处理', updated: '2 周前',
+          securityStatus: '未扫描', securityIcon: 'help_outline', securityBadgeClass: '',
+          securityNote: '待纳入扫描范围', securityNoteClass: 'text-fg-3',
+          security: { components: 0, vulns: 0, malicious: 0, licenseRisk: 0, lastScan: '—' }
+        }
+      ],
       policies: [{ title: '可信发布者策略', icon: 'check_circle', description: '仅允许已验证的企业成员与 CI 机器身份发布制品。', coverage: '覆盖全部 24 个组织' }, { title: '引入来源白名单', icon: 'fact_check', description: '外部制品必须来自受信源，高风险组件进入人工审批。', coverage: '近 30 天阻断 12 次非受信引入' }, { title: '版本保留策略', icon: 'auto_delete', description: '按制品类型保留稳定版本，已引用和处于调查期的版本不自动清理。', coverage: '预计每月释放 184 GB' }, { title: '漏洞与许可证门禁', icon: 'policy', description: '发布后生成 SBOM，对高危漏洞和不兼容许可证执行阻断。', coverage: '7 个高危问题已分派责任人' }]
     }
   },

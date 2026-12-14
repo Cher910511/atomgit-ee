@@ -32,6 +32,8 @@
           <QualityReport 
             :selected-view="selectedView" 
             @view-change="handleViewChange" 
+            @navigate="$emit('navigate-security', $event)"
+            @rerun-pipeline="$emit('rerun-pipeline')"
           />
         </template>
       </div>
@@ -61,6 +63,7 @@ export default {
       default: 'logs'
     }
   },
+  emits: ['navigate-security', 'rerun-pipeline'],
   data() {
     return {
       currentCategory: this.initialCategory,

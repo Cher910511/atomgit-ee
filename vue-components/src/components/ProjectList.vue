@@ -58,10 +58,11 @@
         v-for="project in filteredProjects"
         :key="project.id"
         class="bg-surface-light dark:bg-surface-dark border border-border-light dark:border-border-dark rounded-xl p-5 hover:shadow-soft hover:border-primary dark:hover:border-slate-600 transition-all group relative cursor-pointer"
+        @click="$emit('select-project', project)"
       >
         <div class="flex items-start justify-between">
           <div class="flex-1 min-w-0 pr-4">
-            <div class="flex items-center mb-1.5">
+            <div class="flex items-center mb-1.5 flex-wrap gap-y-1">
               <h3 class="text-base font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors truncate max-w-2xl">
                 {{ project.owner }} / {{ project.name }}
               </h3>
@@ -71,12 +72,21 @@
               <span class="ml-2 material-icons-round text-slate-400 text-sm" :title="project.visibilityText">
                 {{ project.visibility === 'private' ? 'lock' : 'lock_open' }}
               </span>
+              <!-- 安全风险指示 -->
+              <span
+                class="ml-2 ds-badge"
+                :class="securityBadgeClass(project.security)"
+                :title="securityTitle(project.security)"
+              >
+                <span class="material-icons-round" style="font-size:13px;">{{ securityIcon(project.security) }}</span>
+                {{ securityText(project.security) }}
+              </span>
             </div>
-            
+
             <p class="text-sm text-slate-500 dark:text-slate-400 mb-3 line-clamp-1 italic">
               {{ project.description }}
             </p>
-            
+
             <div class="flex items-center text-xs text-slate-400 dark:text-slate-500 space-x-5">
               <div class="flex items-center">
                 <span :class="['w-2.5 h-2.5 rounded-full mr-2 shadow-sm', project.langColor]"></span>
@@ -100,13 +110,13 @@
               </div>
             </div>
           </div>
-          
+
           <!-- Hover Actions -->
           <div class="hidden group-hover:flex items-center space-x-2 absolute right-5 top-5 opacity-0 group-hover:opacity-100 transition-all duration-300">
-            <button class="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded transition-all" title="Edit">
+            <button class="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded transition-all" title="Edit" @click.stop>
               <span class="material-icons-round text-lg">edit</span>
             </button>
-            <button class="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded transition-all" title="Settings">
+            <button class="p-1.5 text-slate-400 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded transition-all" title="Settings" @click.stop>
               <span class="material-icons-round text-lg">settings</span>
             </button>
           </div>
@@ -161,7 +171,8 @@ export default {
           forks: '1.2k',
           commits: '22k',
           updatedAt: '1 小时前',
-          status: 'active'
+          status: 'active',
+          security: { total: 15, critical: 3, high: 4, malicious: 0 }
         },
         {
           id: 2,
@@ -176,7 +187,8 @@ export default {
           forks: '1.2k',
           commits: '22k',
           updatedAt: '1 小时前',
-          status: 'active'
+          status: 'active',
+          security: { total: 4, critical: 0, high: 1, malicious: 0 }
         },
         {
           id: 3,
@@ -191,7 +203,8 @@ export default {
           forks: '24k',
           commits: '22k',
           updatedAt: '1 小时前',
-          status: 'active'
+          status: 'active',
+          security: { total: 0, critical: 0, high: 0, malicious: 0 }
         },
         {
           id: 4,
@@ -206,7 +219,8 @@ export default {
           forks: 12,
           commits: 156,
           updatedAt: '昨天',
-          status: 'archived'
+          status: 'archived',
+          security: { total: 7, critical: 2, high: 3, malicious: 1 }
         },
         {
           id: 5,
@@ -221,15 +235,44 @@ export default {
           forks: 0,
           commits: 85,
           updatedAt: '3 天前',
-          status: 'active'
+          status: 'active',
+          security: { total: 0, critical: 0, high: 0, malicious: 0 }
         }
       ]
     }
   },
+  emits: ['select-project'],
   computed: {
     filteredProjects() {
       if (this.activeTab === 'all') return this.projects
       return this.projects.filter(p => p.status === this.activeTab)
+    }
+  },
+  methods: {
+    securityBadgeClass(security) {
+      if (!security || !security.total) return 'ds-badge-success'
+      if (security.malicious || security.critical) return 'ds-badge-danger'
+      return 'ds-badge-warning'
+    },
+    securityIcon(security) {
+      if (!security || !security.total) return 'verified_user'
+      if (security.malicious) return 'gpp_bad'
+      if (security.critical) return 'error'
+      return 'warning'
+    },
+    securityText(security) {
+      if (!security || !security.total) return '安全'
+      if (security.malicious) return `恶意代码 ${security.malicious}`
+      if (security.critical) return `超危 ${security.critical}`
+      return `风险 ${security.total}`
+    },
+    securityTitle(security) {
+      if (!security || !security.total) return '未检出风险'
+      const parts = [`共 ${security.total} 项风险`]
+      if (security.critical) parts.push(`超危 ${security.critical}`)
+      if (security.high) parts.push(`高危 ${security.high}`)
+      if (security.malicious) parts.push(`恶意代码 ${security.malicious}`)
+      return parts.join(' · ')
     }
   }
 }

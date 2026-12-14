@@ -67,7 +67,21 @@
             </button>
           </div>
         </template>
-        <KeepAlive><OrgManagement v-if="currentCategory === 'orgs'" @count-change="orgCount = $event" /></KeepAlive>
+        <KeepAlive><OrgDetail
+          v-if="currentCategory === 'orgs' && selectedOrg"
+          :key="selectedOrg.id"
+          :org="selectedOrg"
+          @back="selectedOrg = null"
+          @manage-members="handleOrgManageMembers"
+          @manage-settings="handleOrgManageSettings"
+        /></KeepAlive>
+        <KeepAlive><OrgManagement
+          ref="orgManagement"
+          v-if="currentCategory === 'orgs'"
+          v-show="!selectedOrg"
+          @count-change="orgCount = $event"
+          @select-org="handleSelectOrg"
+        /></KeepAlive>
       </div>
     </main>
   </div>
@@ -79,6 +93,7 @@ import BasicSettings from './BasicSettings.vue'
 import MemberManagement from './MemberManagement.vue'
 import RoleManagement from './RoleManagement.vue'
 import OrgManagement from './OrgManagement.vue'
+import OrgDetail from './OrgDetail.vue'
 import RunnerManagement from './RunnerManagement.vue'
 import WebhookManagement from './WebhookManagement.vue'
 import TokenManagement from './TokenManagement.vue'
@@ -98,6 +113,7 @@ export default {
     MemberManagement,
     RoleManagement,
     OrgManagement,
+    OrgDetail,
     RunnerManagement,
     WebhookManagement,
     TokenManagement,
@@ -118,12 +134,17 @@ export default {
   data() {
     return {
       currentCategory: this.initialCategory,
-      orgCount: null
+      orgCount: null,
+      selectedOrg: null
     }
   },
   watch: {
     initialCategory(newVal) {
       this.currentCategory = newVal
+    },
+    currentCategory() {
+      // 切换栏目时回到组织列表，避免停留在已关闭的详情页
+      this.selectedOrg = null
     }
   },
   computed: {
@@ -150,6 +171,24 @@ export default {
   methods: {
     handleCategoryChange(categoryId) {
       this.currentCategory = categoryId
+    },
+    handleSelectOrg(org) {
+      this.selectedOrg = org
+    },
+    // 组织详情页的成员/设置入口：回到列表并打开对应行内弹窗
+    handleOrgManageMembers(org) {
+      this.selectedOrg = null
+      this.$nextTick(() => {
+        const list = this.$refs.orgManagement
+        if (list && typeof list.handleManageMembers === 'function') list.handleManageMembers(org)
+      })
+    },
+    handleOrgManageSettings(org) {
+      this.selectedOrg = null
+      this.$nextTick(() => {
+        const list = this.$refs.orgManagement
+        if (list && typeof list.handleManageSettings === 'function') list.handleManageSettings(org)
+      })
     }
   }
 }

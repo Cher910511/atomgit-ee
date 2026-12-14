@@ -35,7 +35,7 @@
             <span class="material-icons-round text-blue-400 text-3xl">hub</span>
           </div>
           <div>
-            <h2 class="text-2xl font-black text-white tracking-tight">全球开源治理知识库 · Global Knowledge Base</h2>
+            <h2 class="text-2xl font-black text-white tracking-tight">全球开源治理知识库</h2>
             <p class="text-[10px] font-black text-blue-400 uppercase tracking-[0.2em] mt-1">Intelligence-Driven Security Engine</p>
           </div>
         </div>
@@ -168,7 +168,7 @@
             <div class="overflow-y-auto custom-scrollbar p-8 space-y-10">
               <!-- Provider Selection -->
               <section>
-                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">选择模型提供商 · Model Provider</label>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">选择模型提供商</label>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div 
                     v-for="provider in modelProviders" 
@@ -252,7 +252,7 @@
 
               <!-- Permissions -->
               <section class="border-t border-slate-100 dark:border-slate-800 pt-8">
-                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">自动化权限设置 · AI Permissions</label>
+                <label class="block text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-6">自动化权限设置</label>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div 
                     v-for="perm in permissions" 

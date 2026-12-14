@@ -75,6 +75,7 @@
       v-if="activeNav === 'resources'"
       :key="`resource-${resourceCategory}`"
       :initial-category="resourceCategory"
+      @navigate-security="handleNavigateToSecurity"
     />
 
     <!-- Delivery Center View -->
@@ -82,13 +83,19 @@
       v-if="activeNav === 'delivery'"
       :key="`delivery-${pipelineCategory}`"
       :initial-category="pipelineCategory"
+      @navigate-security="handleNavigateToSecurity"
+      @rerun-pipeline="handleRerunPipeline"
     />
 
     <!-- Operation Center View -->
     <OperationCenter v-if="activeNav === 'community'" />
 
     <!-- Compliance Center View -->
-    <ComplianceCenter v-if="activeNav === 'security'" />
+    <ComplianceCenter
+      v-if="activeNav === 'security'"
+      :key="`security-${securityCategory}`"
+      :initial-category="securityCategory"
+    />
 
     <PackageCenter v-if="activeNav === 'packages'" />
 
@@ -123,14 +130,50 @@ import ResourcesSection from './components/ResourcesSection.vue'
 import DeveloperWorkspace from './components/DeveloperWorkspace.vue'
 
 // ---------- 中心视图异步导入（按需加载，减小主 chunk 体积） ----------
-const ResourceCenter = defineAsyncComponent(() => import('./components/ResourceCenter.vue'))
-const OperationCenter = defineAsyncComponent(() => import('./components/OperationCenter.vue'))
-const PipelineCenter = defineAsyncComponent(() => import('./components/PipelineCenter.vue'))
-const ComplianceCenter = defineAsyncComponent(() => import('./components/ComplianceCenter.vue'))
-const BillingCenter = defineAsyncComponent(() => import('./components/BillingCenter.vue'))
-const SettingsCenter = defineAsyncComponent(() => import('./components/SettingsCenter.vue'))
-const PackageCenter = defineAsyncComponent(() => import('./components/PackageCenter.vue'))
-const AiResourceCenter = defineAsyncComponent(() => import('./components/AiResourceCenter.vue'))
+import AsyncViewError from './components/AsyncViewError.vue'
+
+// 应用重新构建后，旧标签页持有的 chunk 文件名会失效（hash 变化）。
+// 此时动态导入会 404，表现为「内容区白屏、顶部导航仍在」。
+// 这里统一兜底：先自动刷新一次取最新资源，仍失败则展示可重试的提示页。
+const CHUNK_RELOAD_KEY = 'atomgit-chunk-reload-at'
+const CHUNK_RELOAD_GUARD_MS = 10000
+
+function isChunkLoadError(err) {
+  const msg = String((err && err.message) || err || '')
+  return /Failed to fetch dynamically imported module|error loading dynamically imported module|Importing a module script failed|dynamically imported module/i.test(msg)
+}
+
+function lazyView(loader) {
+  return defineAsyncComponent({
+    loader: async () => {
+      try {
+        return await loader()
+      } catch (err) {
+        if (isChunkLoadError(err)) {
+          // 限流：短时间内只自动刷新一次，避免资源持续异常时反复刷新
+          const last = Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) || 0)
+          if (Date.now() - last > CHUNK_RELOAD_GUARD_MS) {
+            sessionStorage.setItem(CHUNK_RELOAD_KEY, String(Date.now()))
+            window.location.reload()
+          }
+        }
+        throw err
+      }
+    },
+    errorComponent: AsyncViewError,
+    delay: 200,
+    timeout: 20000
+  })
+}
+
+const ResourceCenter = lazyView(() => import('./components/ResourceCenter.vue'))
+const OperationCenter = lazyView(() => import('./components/OperationCenter.vue'))
+const PipelineCenter = lazyView(() => import('./components/PipelineCenter.vue'))
+const ComplianceCenter = lazyView(() => import('./components/ComplianceCenter.vue'))
+const BillingCenter = lazyView(() => import('./components/BillingCenter.vue'))
+const SettingsCenter = lazyView(() => import('./components/SettingsCenter.vue'))
+const PackageCenter = lazyView(() => import('./components/PackageCenter.vue'))
+const AiResourceCenter = lazyView(() => import('./components/AiResourceCenter.vue'))
 
 export default {
   name: 'App',
@@ -159,6 +202,7 @@ export default {
       activeNav: 'dashboard',
       settingsCategory: 'members',
       resourceCategory: 'issues',
+      securityCategory: 'overview',
       pipelineCategory: 'logs',
       actionMessage: '',
 
@@ -292,6 +336,10 @@ export default {
       this.settingsCategory = 'members'
       this.activeNav = 'admin'
     },
+    // 流水线安全门禁：处置后重跑（原型仅提示，不触发真实流水线）
+    handleRerunPipeline() {
+      this.actionMessage = '已提交重跑请求，流水线将按当前策略包重新评估安全门禁。'
+    },
     handleNavigateToEfficiencyDetail() {
       this.pipelineCategory = 'efficiency'
       this.activeNav = 'delivery'
@@ -299,6 +347,11 @@ export default {
     handleNavigateToResourceCenter(category) {
       this.resourceCategory = category
       this.activeNav = 'resources'
+    },
+    // 项目级安全页的跨模块跳转：从仓库详情跳到安全合规的工作台
+    handleNavigateToSecurity({ category }) {
+      this.securityCategory = category || 'overview'
+      this.activeNav = 'security'
     },
     handleNavigateToUsageReport() {
       this.pipelineCategory = 'usage'

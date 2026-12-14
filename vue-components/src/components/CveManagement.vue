@@ -17,7 +17,7 @@
           <input 
             type="text" 
             v-model="searchQuery"
-            placeholder="搜索 CVE ID 或相关组件..."
+            placeholder="搜索漏洞编号或 CWE..."
             class="pl-10 pr-4 py-2.5 bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-primary focus:border-primary transition-all w-64 shadow-sm"
           />
         </div>
@@ -35,84 +35,110 @@
         <span class="material-icons-round text-red-500 text-lg mt-0.5 mr-3">report_problem</span>
         <div class="flex-1 text-sm text-red-800 dark:text-red-200 relative z-10">
           <span class="font-black mr-1 uppercase tracking-tighter">关键警报:</span> 
-          检测到 <span class="font-black underline underline-offset-4 decoration-red-500/30">CVE-2023-44487</span> 影响了企业 12% 的核心项目，请优先处理。
+          检测到 <span class="font-black underline underline-offset-4 decoration-red-500/30">{{ topRiskCve.id }}</span>（{{ topRiskCve.cvssVersion }} 评分 {{ topRiskCve.score }}）影响了 {{ topRiskCve.projectCount }} 个项目，请优先处理。
         </div>
         <button class="text-red-400 hover:text-red-600 transition-colors relative z-10"><span class="material-icons-round">close</span></button>
+      </div>
+    </div>
+
+    <!-- 漏洞级别分布（按现有 CVE 数据统计） -->
+    <div class="bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div>
+          <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">漏洞级别分布</h3>
+          <p class="text-xs text-slate-400 mt-1">按 CVSS 评分归入四个级别，共 {{ cveData.length }} 条</p>
+        </div>
+        <span class="text-[10px] font-black text-slate-300 uppercase tracking-widest">Total: {{ cveData.length }}</span>
+      </div>
+
+      <!-- 堆叠占比条 -->
+      <div class="flex h-3 rounded-full overflow-hidden mb-5 bg-slate-100 dark:bg-slate-800">
+        <div
+          v-for="s in severityDistribution"
+          :key="s.code"
+          :class="s.barColor"
+          :style="{ width: s.percent + '%' }"
+          :title="s.label + '：' + s.count + ' 条 · ' + s.percent + '%'"
+        ></div>
+      </div>
+
+      <!-- 四个级别 -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div
+          v-for="s in severityDistribution"
+          :key="s.code"
+          class="p-4 rounded-xl border border-slate-100 dark:border-slate-800"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <span class="flex items-center gap-2 text-xs font-black text-slate-500 dark:text-slate-400">
+              <span class="w-2.5 h-2.5 rounded-full" :class="s.barColor"></span>
+              {{ s.label }}
+            </span>
+            <span class="text-base font-black ds-num" :class="s.textColor">{{ s.count }}</span>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="text-[10px] font-bold text-slate-400 ds-num">{{ s.percent }}%</span>
+            <span class="text-[10px] text-slate-300">占全部漏洞</span>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- CVE List Table -->
     <div class="bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden group">
       <div class="px-8 py-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/30 dark:bg-slate-900/50">
-        <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">漏洞列表 · Scanning Result</h3>
+        <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">漏洞列表</h3>
         <div class="flex items-center gap-2">
           <span class="text-[10px] bg-emerald-500/10 text-emerald-500 px-2 py-0.5 rounded-lg font-black tracking-widest uppercase">Live Scan</span>
-          <span class="text-[10px] text-slate-300 font-bold ml-2">Total: 124 Results</span>
+          <span class="text-[10px] text-slate-300 font-bold ml-2">Total: {{ cveData.length }} Results</span>
         </div>
       </div>
       <div class="overflow-x-auto custom-scrollbar">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-50 dark:border-slate-800">
-              <th class="px-8 py-5">CVE ID · 漏洞编号</th>
-              <th class="px-8 py-5">CWE · 漏洞类型</th>
-              <th class="px-8 py-5">受影响组件 · Component</th>
-              <th class="px-8 py-5">严重程度 · Severity</th>
-              <th class="px-8 py-5">受影响项目 · Projects</th>
-              <th class="px-8 py-5">检测状态 · Status</th>
-              <th class="px-8 py-5 text-right">操作 · Action</th>
+              <th class="px-8 py-5">漏洞编号</th>
+              <th class="px-8 py-5">风险评分</th>
+              <th class="px-8 py-5">漏洞级别</th>
+              <th class="px-8 py-5">发布日期</th>
+              <th class="px-8 py-5">受影响项目</th>
+              <th class="px-8 py-5 text-right">操作</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-50 dark:divide-slate-800">
-            <tr v-for="cve in cveData" :key="cve.id" class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors group/row cursor-pointer" @click="openDetail(cve)">
+            <tr v-for="cve in filteredCves" :key="cve.id" class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition-colors group/row cursor-pointer" @click="openDetail(cve)">
               <td class="px-8 py-6">
-                <div class="flex flex-col">
-                  <span class="text-sm font-black text-slate-900 dark:text-white group-hover/row:text-primary transition-colors tracking-tight">{{ cve.id }}</span>
-                  <span class="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">Scanned {{ cve.lastSeen }}</span>
-                </div>
+                <span class="text-sm font-black text-slate-900 dark:text-white group-hover/row:text-primary transition-colors font-mono tracking-tight">{{ cve.id }}</span>
               </td>
               <td class="px-8 py-6">
-                <span class="text-xs font-bold text-slate-600 dark:text-slate-400">{{ cve.type }}</span>
+                <span class="text-sm font-black text-slate-900 dark:text-white ds-num">{{ cve.score }}</span>
+                <span class="text-[10px] font-bold text-slate-400 ml-1.5">{{ cve.cvssVersion }}</span>
               </td>
               <td class="px-8 py-6">
-                <div class="flex items-center gap-2 font-mono text-xs font-bold text-slate-500">
-                  <span class="material-icons-round text-sm">inventory_2</span>
-                  {{ cve.component }}
-                </div>
+                <span :class="['inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black border', sevMeta(cve.severity).badge]">
+                  {{ sevMeta(cve.severity).label }}
+                </span>
               </td>
               <td class="px-8 py-6">
-                <div :class="['inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-[10px] font-black border', cve.severityClass]">
-                  <span class="material-icons-round text-xs">{{ cve.severityIcon }}</span>
-                  {{ cve.severityLabel }} ({{ cve.score }})
-                </div>
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono">{{ cve.publishedAt }}</span>
               </td>
               <td class="px-8 py-6">
-                <div class="flex items-center gap-2 group/link cursor-pointer" @click.stop="openProjectsModal(cve)">
-                  <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 group-hover/row:bg-primary/10 group-hover/row:text-primary transition-colors">
-                    <span class="material-icons-round text-sm">reorder</span>
-                  </div>
-                  <div class="flex flex-col">
-                    <span class="text-xs font-black text-slate-700 dark:text-slate-300">{{ cve.projectCount }} 个项目</span>
-                    <span class="text-[9px] text-primary font-bold uppercase tracking-widest hidden group-hover/row:block">查看清单</span>
-                  </div>
-                </div>
-              </td>
-              <td class="px-8 py-6">
-                <div class="flex items-center gap-2">
-                  <div :class="['w-1.5 h-1.5 rounded-full shadow-[0_0_8px]', cve.statusColor]"></div>
-                  <span class="text-[11px] font-black text-slate-700 dark:text-slate-300 uppercase tracking-widest">{{ cve.status }}</span>
-                </div>
+                <button class="flex items-center gap-2 group/link" @click.stop="openProjectsModal(cve)">
+                  <span class="text-xs font-black text-slate-700 dark:text-slate-300 ds-num">{{ (cve.projects || []).length }}</span>
+                  <span class="text-[10px] font-bold text-slate-400">个项目</span>
+                  <span class="material-icons-round text-xs text-slate-400 group-hover/link:text-primary transition-colors">launch</span>
+                </button>
               </td>
               <td class="px-8 py-6 text-right">
-                <div class="flex items-center justify-end gap-2" @click.stop>
-                  <button v-if="cve.score >= 7" class="ds-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:shadow-lg transition-all shadow-sm">
-                    <span class="material-icons-round text-xs">auto_awesome</span>
-                    AI 修复建议
-                  </button>
-                  <button class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
-                    <span class="material-icons-round text-sm">more_vert</span>
-                  </button>
-                </div>
+                <button class="text-[10px] font-black text-primary hover:text-primary-fg transition-colors uppercase tracking-widest" @click.stop="openDetail(cve)">
+                  详情
+                </button>
+              </td>
+            </tr>
+            <tr v-if="!filteredCves.length">
+              <td colspan="6" class="px-8 py-16 text-center">
+                <span class="material-icons-round text-4xl text-slate-300 dark:text-slate-600">search_off</span>
+                <p class="text-xs font-black text-slate-400 uppercase tracking-widest mt-3">未找到匹配的漏洞</p>
               </td>
             </tr>
           </tbody>
@@ -124,7 +150,6 @@
     <CveDetailDrawer 
       :show="showDetail" 
       :cveData="selectedCve || {}" 
-      :impactProjects="impactProjects"
       @close="showDetail = false"
     />
 
@@ -182,6 +207,7 @@
 <script>
 import ViewSelector from './ViewSelector.vue'
 import CveDetailDrawer from './CveDetailDrawer.vue'
+import { severityMeta } from '../constants/security.js'
 
 export default {
   name: 'CveManagement',
@@ -202,70 +228,127 @@ export default {
       selectedCve: null,
       searchQuery: '',
       internalSelectedView: this.selectedView || { id: 'enterprise', label: '全企业视图 (Enterprise)', orgId: 'enterprise' },
+      // 字段命名与 tosslib 漏洞输出对齐：漏洞编号 / 风险评分 / 漏洞级别 / 发布日期。
+      // 详情字段（漏洞名称、关联漏洞编号、简介、额外信息、补丁链接、安全问题、影响的组件）
+      // 均来自引擎，缺失时留空并在界面上显示「—」，不做编造。
       cveData: [
         {
-          id: 'CVE-2023-44487',
-          type: 'CWE-400',
-          component: 'http-server@14.1.1',
-          score: 9.8,
-          severityLabel: 'CRITICAL',
-          severityIcon: 'error',
-          severityClass: 'bg-red-500/10 text-red-500 border-red-500/20',
-          projectCount: 4,
-          status: 'Exploitable',
-          statusColor: 'bg-red-500 shadow-red-500/40',
-          lastSeen: '2 hours ago',
-          name: 'HTTP/2 "Rapid Reset" Attack',
-          fullDescription: '该漏洞利用了 HTTP/2 协议中的流复用机制。攻击者可以通过发送大量的 RST_STREAM 帧来快速重置流，从而在不建立完整连接的情况下消耗服务器端的大量 CPU 和内存资源。',
-          associatedCves: ['CVE-2023-44487', 'GHSA-m425-mqhc-4p43'],
-          externalLinks: [
-            { label: 'Google Security Blog', url: 'https://security.googleblog.com' },
-            { label: 'Cloudflare Technical Analysis', url: 'https://blog.cloudflare.com' },
-            { label: 'NVD Details', url: 'https://nvd.nist.gov' }
+          id: 'CVE-2026-33579',
+          score: 9.9,
+          cvssVersion: 'CVSS 3.1',
+          severity: 'critical',
+          publishedAt: '2026-03-31',
+          cwe: 'CWE-863',
+          vulnName: 'OpenClaw < 2026.3.28 - Privilege Escalation via Missing Caller Scope Validation in Device Pair Approval',
+          relatedCveIds: [],
+          description: 'OpenClaw before 2026.3.28 contains a privilege escalation vulnerability in the /pair approve command path that fails to forward caller scopes into the core approval check. A caller with pairing privileges but without admin privileges can approve pending device requests asking for broader scopes including admin access by exploiting the missing scope validation in extensions/device-pair/index.ts and src/infra/device-pairing.ts.',
+          extraLinks: [
+            'https://github.com/openclaw/openclaw/security/advisories/GHSA-hc5h-pmr3-3497',
+            'https://github.com/openclaw/openclaw/commit/e403decb6e20091b5402780a7ccd2085f98aa3cd',
+            'https://www.vulncheck.com/advisories/openclaw-privilege-escalation-via-missing-caller-scope-validation-in-device-pair-approval'
           ],
-          vectorMetrics: [
-            { label: 'Attack Vector', value: 'Network', color: 'text-red-500' },
-            { label: 'Complexity', value: 'Low', color: 'text-emerald-500' },
-            { label: 'Privileges', value: 'None', color: 'text-emerald-500' },
-            { label: 'Interaction', value: 'None', color: 'text-emerald-500' }
+          patchLink: '',
+          securityAttrs: [
+            { label: '攻击向量', value: '网络远程' },
+            { label: '攻击复杂度', value: '低' },
+            { label: '用户交互', value: '无需用户交互' },
+            { label: '需要特殊权限', value: '低权限' }
+          ],
+          affectedComponents: [
+            { name: 'OpenClaw/OpenClaw', depth: '' }
+          ],
+          projects: [
+            { org: 'Core Platform Group', name: 'openclaw-gateway' },
+            { org: 'Cloud Services Team', name: 'device-pair-service' },
+            { org: 'Infrastructure & SRE', name: 'edge-agent' }
           ]
         },
         {
-          id: 'CVE-2023-30533',
-          type: 'CWE-79',
-          component: 'lodash@4.17.21',
-          score: 7.5,
-          severityLabel: 'HIGH',
-          severityIcon: 'warning',
-          severityClass: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
-          projectCount: 12,
-          status: 'Under Review',
-          statusColor: 'bg-amber-500 shadow-amber-500/40',
-          lastSeen: '1 day ago',
-          vectorMetrics: [
-            { label: 'Attack Vector', value: 'Network', color: 'text-red-500' },
-            { label: 'Complexity', value: 'High', color: 'text-amber-500' },
-            { label: 'Privileges', value: 'None', color: 'text-emerald-500' },
-            { label: 'Interaction', value: 'Required', color: 'text-amber-500' }
+          id: 'CVE-2026-34425',
+          score: 4.3,
+          cvssVersion: 'CVSS 3.1',
+          severity: 'medium',
+          publishedAt: '2026-04-03',
+          projects: [{ org: 'Frontend Platform', name: 'atomgit-ui' }]
+        },
+        {
+          id: 'CVE-2026-34426',
+          score: 7.3,
+          cvssVersion: 'CVSS 3.1',
+          severity: 'high',
+          publishedAt: '2026-04-03',
+          projects: [
+            { org: 'Cloud Services Team', name: 'cloud-compute-engine' },
+            { org: 'Core Platform Group', name: 'atomgit-core' }
           ]
         },
         {
-          id: 'CVE-2024-22872',
-          type: 'CWE-20',
-          component: 'golang.org/x/net',
+          id: 'CVE-2026-34511',
+          score: 5.9,
+          cvssVersion: 'CVSS 3.1',
+          severity: 'medium',
+          publishedAt: '2026-04-04',
+          projects: [{ org: 'Infrastructure & SRE', name: 'k8s-operator-utils' }]
+        },
+        {
+          id: 'CVE-2026-34512',
+          score: 8.1,
+          cvssVersion: 'CVSS 3.1',
+          severity: 'high',
+          publishedAt: '2026-04-10',
+          projects: [
+            { org: 'Cloud Services Team', name: 'cloud-compute-engine' },
+            { org: 'Infrastructure & SRE', name: 'terraform-modules' },
+            { org: 'Core Platform Group', name: 'atomgit-core' }
+          ]
+        },
+        {
+          id: 'CVE-2026-35617',
+          score: 5.4,
+          cvssVersion: 'CVSS 3.1',
+          severity: 'medium',
+          publishedAt: '2026-04-10',
+          projects: [{ org: 'AI & Data Intelligence', name: 'training-scripts-llm' }]
+        },
+        {
+          id: 'CVE-2026-35623',
           score: 6.5,
-          severityLabel: 'MEDIUM',
-          severityIcon: 'info',
-          severityClass: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-          projectCount: 1,
-          status: 'Resolved',
-          statusColor: 'bg-emerald-500 shadow-emerald-500/40',
-          lastSeen: 'Feb 4, 2026',
-          vectorMetrics: [
-            { label: 'Attack Vector', value: 'Network', color: 'text-red-500' },
-            { label: 'Complexity', value: 'High', color: 'text-amber-500' },
-            { label: 'Privileges', value: 'None', color: 'text-emerald-500' },
-            { label: 'Interaction', value: 'None', color: 'text-emerald-500' }
+          cvssVersion: 'CVSS 3.1',
+          severity: 'medium',
+          publishedAt: '2026-04-10',
+          projects: [
+            { org: 'Legacy Systems', name: 'legacy-parser' },
+            { org: 'Frontend Platform', name: 'atomgit-ui' }
+          ]
+        },
+        {
+          id: 'CVE-2026-35625',
+          score: 7.8,
+          cvssVersion: 'CVSS 3.1',
+          severity: 'high',
+          publishedAt: '2026-04-10',
+          projects: [
+            { org: 'Core Platform Group', name: 'atomgit-core' },
+            { org: 'Cloud Services Team', name: 'device-pair-service' }
+          ]
+        },
+        {
+          id: 'CVE-2026-35628',
+          score: 6.5,
+          cvssVersion: 'CVSS 3.1',
+          severity: 'medium',
+          publishedAt: '2026-04-10',
+          projects: [{ org: 'Legacy Systems', name: 'old-worker-node' }]
+        },
+        {
+          id: 'CVE-2026-35629',
+          score: 7.4,
+          cvssVersion: 'CVSS 3.1',
+          severity: 'high',
+          publishedAt: '2026-04-10',
+          projects: [
+            { org: 'Infrastructure & SRE', name: 'edge-agent' },
+            { org: 'Core Platform Group', name: 'openclaw-gateway' }
           ]
         }
       ],
@@ -277,7 +360,51 @@ export default {
       ]
     }
   },
+  computed: {
+    // 头部关键警报取风险评分最高的一条（评分口径来自引擎）
+    topRiskCve() {
+      if (!this.cveData.length) return { id: '—', score: '—', cvssVersion: '', projectCount: 0 }
+      const top = this.cveData.reduce((a, b) => (b.score > a.score ? b : a))
+      return {
+        id: top.id,
+        score: top.score,
+        cvssVersion: top.cvssVersion || '',
+        projectCount: (top.projects || []).length
+      }
+    },
+    filteredCves() {
+      const q = this.searchQuery.trim().toLowerCase()
+      if (!q) return this.cveData
+      return this.cveData.filter(c =>
+        c.id.toLowerCase().includes(q) ||
+        (c.vulnName || '').toLowerCase().includes(q) ||
+        (c.cwe || '').toLowerCase().includes(q)
+      )
+    },
+    // 漏洞级别分布：按 severity 统计超危 / 高危 / 中危 / 低危（口径来自引擎的 CVSS 分级）
+    severityDistribution() {
+      const total = this.cveData.length || 1
+      const defs = [
+        { code: 'critical', label: '超危', barColor: 'bg-danger', textColor: 'text-danger' },
+        { code: 'high', label: '高危', barColor: 'bg-warning', textColor: 'text-warning' },
+        { code: 'medium', label: '中危', barColor: 'bg-primary', textColor: 'text-primary-fg' },
+        { code: 'low', label: '低危', barColor: 'bg-info', textColor: 'text-info' }
+      ]
+      return defs.map(d => {
+        const count = this.cveData.filter(c => c.severity === d.code).length
+        return {
+          ...d,
+          count,
+          percent: Math.round(count / total * 100)
+        }
+      })
+    }
+  },
   methods: {
+    // 漏洞级别元数据（超危/高危/中危/低危，复用全局严重度色板）
+    sevMeta(code) {
+      return severityMeta(code)
+    },
     handleViewChange(view) {
       this.internalSelectedView = view
       this.$emit('view-change', view)

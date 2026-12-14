@@ -42,14 +42,14 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-          <tr v-for="org in orgs" :key="org.id" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
+          <tr v-for="org in orgs" :key="org.id" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group cursor-pointer" @click="$emit('select-org', org)">
             <td class="px-8 py-6">
               <div class="flex items-center gap-4">
                 <div class="w-10 h-10 rounded-lg bg-slate-900 dark:bg-slate-700 flex items-center justify-center text-white font-black text-sm shadow-md">
                    {{ org.initials }}
                 </div>
                 <div>
-                   <h3 class="text-sm font-bold text-slate-900 dark:text-white">{{ org.name }}</h3>
+                   <h3 class="text-sm font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">{{ org.name }}</h3>
                    <p class="text-[10px] text-slate-500 font-mono mt-0.5">atomgit.com/{{ org.slug }}</p>
                 </div>
               </div>
@@ -76,21 +76,21 @@
                  <button 
                   class="p-2 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-all" 
                   title="成员管理" 
-                  @click="handleManageMembers(org)"
+                  @click.stop="handleManageMembers(org)"
                  >
                     <span class="material-icons-round text-lg">group</span>
                  </button>
                  <button 
                   class="p-2 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-all" 
                   title="组织设置" 
-                  @click="handleManageSettings(org)"
+                  @click.stop="handleManageSettings(org)"
                  >
                     <span class="material-icons-round text-lg">settings</span>
                  </button>
                  <button 
                   class="p-2 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all" 
                   title="删除组织" 
-                  @click="handleDelete(org)"
+                  @click.stop="handleDelete(org)"
                  >
                     <span class="material-icons-round text-lg">delete</span>
                  </button>
@@ -181,7 +181,7 @@ import InviteOrgModal from './InviteOrgModal.vue'
 
 export default {
   name: 'OrgManagement',
-  emits: ['count-change'],
+  emits: ['count-change', 'select-org'],
   components: {
     GlobalAlerts,
     NewOrgModal,

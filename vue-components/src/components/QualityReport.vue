@@ -99,6 +99,102 @@
       </div>
     </div>
 
+    <!-- 安全合规阶段 -->
+    <div class="ds-card p-8">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-8">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" :class="securityGate.failed ? 'bg-danger-soft' : 'bg-success-soft'">
+            <span class="material-icons-round" :class="securityGate.failed ? 'text-danger' : 'text-success'">
+              {{ securityGate.failed ? 'gpp_bad' : 'verified_user' }}
+            </span>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-fg tracking-tight">安全合规阶段</h3>
+            <p class="text-xs text-fg-3 mt-0.5">流水线内置门禁，策略不通过则阶段失败、发布中止</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="ds-badge" :class="securityGate.failed ? 'ds-badge-danger' : 'ds-badge-success'">
+            <span class="material-icons-round" style="font-size:13px;">{{ securityGate.failed ? 'block' : 'check_circle' }}</span>
+            {{ securityGate.failed ? '已阻断' : '通过' }}
+          </span>
+          <span class="ds-badge ds-num">policy_pack {{ securityGate.policyPack }}</span>
+        </div>
+      </div>
+
+      <!-- 检测结论指标 -->
+      <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
+        <div v-for="m in securityGate.metrics" :key="m.label" class="rounded-xl border border-border bg-surface-2 p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="ds-stat-label">{{ m.label }}</span>
+            <span class="material-icons-round text-base" :class="m.iconColor">{{ m.icon }}</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span class="ds-stat-value text-2xl">{{ m.value }}</span>
+            <span class="text-xs text-fg-3 font-medium">{{ m.unit }}</span>
+          </div>
+          <p class="text-xs mt-1.5 font-medium" :class="m.noteColor">{{ m.note }}</p>
+        </div>
+      </div>
+
+      <!-- 阻断卡片 -->
+      <div v-if="securityGate.failed" class="rounded-xl border border-danger/30 bg-danger-soft p-6">
+        <div class="flex items-start gap-4">
+          <span class="material-icons-round text-danger shrink-0 mt-0.5" style="font-size:22px;">report_problem</span>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-fg mb-4">
+              命中策略「{{ securityGate.hitPolicy }}」，本次构建的发布门禁未通过
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3 text-sm mb-5">
+              <div class="flex gap-3">
+                <span class="text-fg-3 w-20 shrink-0 text-xs">风险条目</span>
+                <span class="text-fg font-mono font-semibold text-xs">{{ securityGate.blocker.title }}</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="text-fg-3 w-20 shrink-0 text-xs">影响组件</span>
+                <span class="text-fg font-mono text-xs">{{ securityGate.blocker.component }}</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="text-fg-3 w-20 shrink-0 text-xs">CVSS</span>
+                <span class="text-danger font-bold text-xs ds-num">{{ securityGate.blocker.cvss }}</span>
+              </div>
+              <div class="flex gap-3">
+                <span class="text-fg-3 w-20 shrink-0 text-xs">修复版本</span>
+                <span class="text-primary-fg font-mono font-semibold text-xs">{{ securityGate.blocker.fixedVersion }}</span>
+              </div>
+            </div>
+
+            <div class="rounded-lg bg-surface border border-border p-4 mb-5">
+              <p class="text-xs text-fg-3 mb-1">建议动作</p>
+              <p class="text-sm text-fg-2 leading-relaxed">{{ securityGate.blocker.advice }}</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button class="ds-btn ds-btn-primary" @click="$emit('navigate', 'cve')">
+                <span class="material-icons-round">bug_report</span>
+                查看受影响的漏洞
+              </button>
+              <button class="ds-btn ds-btn-ghost" @click="$emit('rerun-pipeline')">
+                <span class="material-icons-round">refresh</span>
+                处置后重跑流水线
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 通过态说明 -->
+      <div v-else class="rounded-xl border border-border bg-surface-2 p-5 flex items-center gap-3">
+        <span class="material-icons-round text-success" style="font-size:20px;">check_circle</span>
+        <p class="text-sm text-fg-2">
+          本次构建未命中任何阻断策略，发布门禁通过。判定依据的策略包版本为
+          <span class="font-mono font-semibold text-fg">{{ securityGate.policyPack }}</span>，已记入审计。
+        </p>
+      </div>
+    </div>
+
     <!-- Bottom Grid: Efficiency & Error Breakdown -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Efficiency Indicators -->
@@ -192,10 +288,45 @@ export default {
       required: true
     }
   },
+  emits: ['view-change', 'navigate', 'rerun-pipeline'],
   data() {
     return {
       showWarningAlert: true,
       showInfoAlert: true,
+      securityGate: {
+        failed: true,
+        policyPack: 'enterprise-2026.05',
+        hitPolicy: '超危漏洞阻断',
+        blocker: {
+          title: 'CVE-2018-1275',
+          component: 'spring-messaging @ 4.3.7.RELEASE',
+          cvss: '9.8',
+          fixedVersion: '7.0.1+',
+          advice: '升级 spring-messaging 至 7.0.1+；升级后执行回归测试并复扫。修复兼容性：兼容（建议执行回归测试）。'
+        },
+        metrics: [
+          {
+            label: '组件总数', value: '17', unit: 'Components',
+            note: '本次构建解析到的组件', icon: 'widgets', iconColor: 'text-info', noteColor: 'text-fg-3'
+          },
+          {
+            label: '风险组件', value: '4', unit: 'Risky',
+            note: '含已知漏洞', icon: 'warning', iconColor: 'text-warning', noteColor: 'text-warning'
+          },
+          {
+            label: '已知漏洞', value: '15', unit: 'CVEs',
+            note: '超危 3 / 高危 4 / 中危 6 / 低危 2', icon: 'bug_report', iconColor: 'text-danger', noteColor: 'text-danger'
+          },
+          {
+            label: '恶意代码', value: '0', unit: 'Findings',
+            note: '本次未检出', icon: 'gpp_bad', iconColor: 'text-success', noteColor: 'text-success'
+          },
+          {
+            label: '许可证风险', value: '1', unit: 'Risks',
+            note: '未批准许可证', icon: 'gavel', iconColor: 'text-warning', noteColor: 'text-warning'
+          }
+        ]
+      },
       trendBars: [
         { height: 65, color: 'bg-primary/20' },
         { height: 75, color: 'bg-primary/30' },

@@ -14,12 +14,31 @@
           <SecurityOverview 
             :selected-view="selectedView" 
             @view-change="handleViewChange" 
+            @navigate="handleCategoryChange"
           />
         </template>
-        <template v-else-if="currentCategory === 'trust'">
-          <TrustedGovernance 
-            :selected-view="selectedView" 
-            @view-change="handleViewChange" 
+        <template v-else-if="currentCategory === 'policy'">
+          <PolicyConfig
+            :selected-view="selectedView"
+            @view-change="handleViewChange"
+          />
+        </template>
+        <template v-else-if="currentCategory === 'coverage'">
+          <CoverageView
+            :selected-view="selectedView"
+            @view-change="handleViewChange"
+          />
+        </template>
+        <template v-else-if="currentCategory === 'malicious'">
+          <MaliciousCodeDetection
+            :selected-view="selectedView"
+            @view-change="handleViewChange"
+          />
+        </template>
+        <template v-else-if="currentCategory === 'license'">
+          <LicenseCompliance
+            :selected-view="selectedView"
+            @view-change="handleViewChange"
           />
         </template>
         <template v-else-if="currentCategory === 'sbom'">
@@ -30,12 +49,6 @@
         </template>
         <template v-else-if="currentCategory === 'cve'">
           <CveManagement 
-            :selected-view="selectedView" 
-            @view-change="handleViewChange" 
-          />
-        </template>
-        <template v-else-if="currentCategory === 'cla'">
-          <ClaCompliance 
             :selected-view="selectedView" 
             @view-change="handleViewChange" 
           />
@@ -64,34 +77,57 @@
 <script>
 import ComplianceSidebar from './ComplianceSidebar.vue'
 import SecurityOverview from './SecurityOverview.vue'
-import TrustedGovernance from './TrustedGovernance.vue'
+import PolicyConfig from './PolicyConfig.vue'
+import CoverageView from './CoverageView.vue'
 import SbomAnalysis from './SbomAnalysis.vue'
 import CveManagement from './CveManagement.vue'
-import ClaCompliance from './ClaCompliance.vue'
+import MaliciousCodeDetection from './MaliciousCodeDetection.vue'
+import LicenseCompliance from './LicenseCompliance.vue'
 
 export default {
   name: 'ComplianceCenter',
   components: {
     ComplianceSidebar,
     SecurityOverview,
-    TrustedGovernance,
+    PolicyConfig,
+    CoverageView,
     SbomAnalysis,
     CveManagement,
-    ClaCompliance
+    MaliciousCodeDetection,
+    LicenseCompliance
   },
+  props: {
+    initialCategory: {
+      type: String,
+      default: 'overview'
+    }
+  },
+  emits: ['navigate-projects'],
   data() {
     return {
-      currentCategory: 'overview',
+      currentCategory: this.initialCategory || 'overview',
       selectedView: { id: 'enterprise', label: '全企业视图 (Enterprise)', orgId: 'enterprise' }
+    }
+  },
+  watch: {
+    initialCategory: {
+      handler(newVal) {
+        if (newVal) this.currentCategory = newVal
+      },
+      immediate: true
     }
   },
   computed: {
     categoryName() {
       const names = {
         'overview': '安全总览',
-        'trust': '开源可信治理',
+        'policy': '安全策略包',
+        'coverage': '覆盖率',
+
+        'sbom': '成分分析 (SBOM)',
         'cve': '漏洞管理 (CVE)',
-        'cla': '合规 (CLA/DCO)'
+        'malicious': '恶意代码',
+        'license': '许可证合规'
       }
       return names[this.currentCategory] || '合规管理'
     }

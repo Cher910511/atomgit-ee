@@ -61,15 +61,111 @@
         <div class="relative flex-1 group w-full">
           <span class="material-icons-round absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary transition-colors">search</span>
           <input 
+            v-model="searchQuery"
             type="text" 
             class="w-full pl-12 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800/50 border-none rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-primary/20 transition-all placeholder-slate-400"
-            placeholder="搜索组件名称 (如 fastjson), 许可证, 或版本号..."
+            placeholder="搜索组件名称、供应商、许可证或版本号..."
           />
         </div>
-        <button class="px-5 py-2.5 border border-slate-200 dark:border-slate-700 rounded-xl text-[10px] font-black text-slate-500 uppercase tracking-widest hover:bg-slate-50 dark:hover:bg-slate-800 transition-all flex items-center gap-2">
-          <span class="material-icons-round text-base">filter_alt</span>
-          详细筛选
-        </button>
+        <!-- 漏洞状态筛选：SBOM 默认列全部组件，可按「有无漏洞」收敛 -->
+        <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl shrink-0">
+          <button
+            v-for="f in vulnFilters"
+            :key="f.id"
+            class="px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap"
+            :class="vulnFilter === f.id ? 'ds-nav-selected shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'"
+            @click="vulnFilter = f.id"
+          >
+            {{ f.label }}
+            <span class="ml-1 normal-case opacity-70">{{ f.count }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 物料统计（按当前扫描结果统计，全部来自组件清单本身） -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div
+          v-for="s in sbomStats"
+          :key="s.label"
+          class="bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-5"
+        >
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{{ s.label }}</span>
+            <span class="material-icons-round text-base" :class="s.iconColor">{{ s.icon }}</span>
+          </div>
+          <div class="flex items-baseline gap-1.5">
+            <span class="text-3xl font-black ds-num" :class="s.valueColor || 'text-slate-900 dark:text-white'">{{ s.value }}</span>
+            <span v-if="s.unit" class="text-[10px] font-bold text-slate-400">{{ s.unit }}</span>
+          </div>
+          <p class="text-[10px] font-bold text-slate-400 mt-2 truncate" :title="s.description">{{ s.description }}</p>
+        </div>
+      </div>
+
+      <!-- 漏洞级别分布 + 许可证分布 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- 漏洞级别分布 -->
+        <div class="bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">漏洞级别分布</h3>
+              <p class="text-xs text-slate-400 mt-1">全部组件命中的漏洞按级别汇总</p>
+            </div>
+            <span class="text-[10px] font-black text-slate-300 uppercase tracking-widest">Total: {{ vulnTotal }}</span>
+          </div>
+
+          <div class="flex h-3 rounded-full overflow-hidden mb-5 bg-slate-100 dark:bg-slate-800">
+            <div
+              v-for="s in vulnSeverityDistribution"
+              :key="s.key"
+              :class="s.barColor"
+              :style="{ width: s.percent + '%' }"
+              :title="s.label + '：' + s.count + ' 个 · ' + s.percent + '%'"
+            ></div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div v-for="s in vulnSeverityDistribution" :key="s.key" class="p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+              <div class="flex items-center gap-2 mb-1.5">
+                <span class="w-2 h-2 rounded-full" :class="s.barColor"></span>
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest">{{ s.label }}</span>
+              </div>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-xl font-black ds-num" :class="s.textColor">{{ s.count }}</span>
+                <span class="text-[10px] font-bold text-slate-400 ds-num">{{ s.percent }}%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 许可证分布 -->
+        <div class="bg-white dark:bg-surface-dark border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+            <div>
+              <h3 class="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">许可证分布</h3>
+              <p class="text-xs text-slate-400 mt-1">按组件声明的许可证归类</p>
+            </div>
+            <span class="text-[10px] font-black text-slate-300 uppercase tracking-widest">{{ licenseDistribution.length }} 类</span>
+          </div>
+
+          <div class="flex h-3 rounded-full overflow-hidden mb-5 bg-slate-100 dark:bg-slate-800">
+            <div
+              v-for="l in licenseDistribution"
+              :key="l.name"
+              :class="l.barColor"
+              :style="{ width: l.percent + '%' }"
+              :title="l.name + '：' + l.count + ' 个组件 · ' + l.percent + '%'"
+            ></div>
+          </div>
+
+          <div class="space-y-3">
+            <div v-for="l in licenseDistribution" :key="l.name" class="flex items-center gap-3">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" :class="l.barColor"></span>
+              <span class="text-xs font-bold text-slate-900 dark:text-white font-mono flex-1 truncate">{{ l.name }}</span>
+              <span class="text-xs font-black text-slate-400 ds-num">{{ l.count }}</span>
+              <span class="text-[10px] font-bold text-slate-400 ds-num w-10 text-right">{{ l.percent }}%</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Component Table -->
@@ -77,55 +173,90 @@
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="bg-slate-50/50 dark:bg-slate-900/50 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-100 dark:border-slate-800">
-              <th class="px-8 py-5">组件名称 · Name</th>
-              <th class="px-8 py-5">当前版本 · Version</th>
-              <th class="px-8 py-5">公开许可证 · License</th>
-              <th class="px-8 py-5">关联项目 · Projects</th>
-              <th class="px-8 py-5">风险等级 · Risk</th>
-              <th class="px-8 py-5 text-right">管理 · Action</th>
+              <th class="px-4 py-5 w-12">#</th>
+              <th class="px-6 py-5">组件</th>
+              <th class="px-6 py-5">供应商</th>
+              <th class="px-6 py-5">生态</th>
+              <th class="px-6 py-5">语言</th>
+              <th class="px-6 py-5">当前版本</th>
+              <th class="px-6 py-5">推荐版本</th>
+              <th class="px-6 py-5">漏洞分布</th>
+              <th class="px-6 py-5">关联项目</th>
+              <th class="px-6 py-5 text-right">许可证</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-            <tr v-for="comp in components" :key="comp.name" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
-              <td class="px-8 py-6">
+            <tr v-for="(comp, i) in filteredComponents" :key="comp.name" class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors group">
+              <td class="px-4 py-6">
+                <span class="text-sm font-bold text-slate-400 ds-num">{{ i + 1 }}</span>
+              </td>
+              <td class="px-6 py-6">
                 <div class="flex flex-col">
                   <span class="text-sm font-black text-slate-900 dark:text-white font-mono tracking-tight group-hover:text-primary transition-colors">{{ comp.name }}</span>
-                  <span class="text-[9px] text-slate-400 font-black uppercase tracking-widest mt-1">{{ comp.packageName }}</span>
+                  <span class="text-[9px] text-slate-400 font-black uppercase tracking-widest mt-1">{{ comp.groupId }}</span>
                 </div>
               </td>
-              <td class="px-8 py-6">
-                <div class="flex items-center gap-3">
-                  <span class="text-sm font-bold text-slate-600 dark:text-slate-300 font-mono">{{ comp.version }}</span>
-                  <span v-if="comp.isOutdated" class="text-[9px] font-black text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-lg uppercase tracking-widest border border-amber-500/20">Outdated</span>
-                </div>
+              <td class="px-6 py-6">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono">{{ comp.vendor }}</span>
               </td>
-              <td class="px-8 py-6">
-                <span class="inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 uppercase tracking-widest font-mono">
-                  {{ comp.license }}
+              <td class="px-6 py-6">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50 uppercase tracking-widest">
+                  {{ comp.ecosystem }}
                 </span>
               </td>
-              <td class="px-8 py-6">
-                <button 
+              <td class="px-6 py-6">
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">{{ comp.language }}</span>
+              </td>
+              <td class="px-6 py-6">
+                <span class="text-sm font-bold text-slate-600 dark:text-slate-300 font-mono">{{ comp.version }}</span>
+              </td>
+              <td class="px-6 py-6">
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-black font-mono" :class="comp.version === comp.recommendedVersion ? 'text-slate-400' : 'text-primary'">{{ comp.recommendedVersion }}</span>
+                  <span v-if="comp.version !== comp.recommendedVersion" class="material-icons-round text-sm text-amber-500" title="存在推荐版本">arrow_upward</span>
+                </div>
+              </td>
+              <td class="px-6 py-6">
+                <div class="flex items-center gap-1">
+                  <span
+                    v-for="c in vulnCells(comp)"
+                    :key="c.key"
+                    class="w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-black"
+                    :class="c.cls"
+                    :title="c.label + '：' + c.value"
+                  >{{ c.value }}</span>
+                </div>
+              </td>
+              <td class="px-6 py-6">
+                <button
+                  class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 hover:border-primary/30 hover:bg-white dark:hover:bg-slate-800 transition-all group/proj"
+                  :title="'查看引用该组件的项目清单'"
                   @click.stop="openProjectsModal(comp)"
-                  class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 hover:border-primary/30 hover:bg-white dark:hover:bg-slate-800 transition-all group/proj"
                 >
-                  <span class="text-sm font-black text-slate-700 dark:text-slate-300">{{ comp.projectCount || 0 }}</span>
+                  <span class="text-sm font-black text-slate-700 dark:text-slate-300 ds-num">{{ (comp.projects || []).length }}</span>
+                  <span class="text-[10px] font-bold text-slate-400">个项目</span>
                   <span class="material-icons-round text-xs text-slate-400 group-hover/proj:text-primary transition-colors">launch</span>
                 </button>
               </td>
-              <td class="px-8 py-6">
-                <span :class="['inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest shadow-sm', comp.riskClass]">
-                  {{ comp.risk }}
-                </span>
+              <td class="px-6 py-6 text-right">
+                <div class="flex items-center justify-end gap-3">
+                  <span :class="['inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest font-mono', licenseClass(comp.license)]">
+                    {{ comp.license }}
+                  </span>
+                  <button 
+                    @click="openDetail(comp)"
+                    class="text-[10px] font-black text-primary hover:text-primary-fg transition-colors uppercase tracking-widest flex items-center gap-1 group/btn"
+                  >
+                    详情
+                    <span class="material-icons-round text-sm group-hover/btn:translate-x-1 transition-transform">chevron_right</span>
+                  </button>
+                </div>
               </td>
-              <td class="px-8 py-6 text-right">
-                <button 
-                  @click="openDetail(comp)"
-                  class="text-[10px] font-black text-primary hover:text-primary-fg transition-colors uppercase tracking-widest flex items-center justify-end gap-1 ml-auto group/btn"
-                >
-                  查看详情
-                  <span class="material-icons-round text-sm group-hover/btn:translate-x-1 transition-transform">chevron_right</span>
-                </button>
+            </tr>
+            <tr v-if="!filteredComponents.length">
+              <td colspan="10" class="px-6 py-16 text-center">
+                <span class="material-icons-round text-4xl text-slate-300 dark:text-slate-600">search_off</span>
+                <p class="text-xs font-black text-slate-400 uppercase tracking-widest mt-3">未找到匹配的组件</p>
               </td>
             </tr>
           </tbody>
@@ -134,7 +265,9 @@
         <!-- Pagination Placeholder -->
         <div class="px-8 py-5 bg-slate-50/50 dark:bg-slate-800/30 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-            Showing <span class="text-slate-900 dark:text-white">{{ components.length }}</span> of <span class="text-slate-900 dark:text-white">56</span> Components Found
+            共 <span class="text-slate-900 dark:text-white">{{ filteredComponents.length }}</span> 个组件
+            <span v-if="filteredComponents.length !== components.length" class="ml-2 normal-case">（已筛选，全部 {{ components.length }} 个）</span>
+            <span class="ml-3 normal-case">其中 <span class="text-rose-500 font-black">{{ vulnComponentCount }}</span> 个存在已知漏洞</span>
           </p>
           <div class="flex items-center gap-2">
             <button class="ds-nav-selected w-8 h-8 rounded-lg text-[10px] font-black shadow-lg">1</button>
@@ -286,10 +419,10 @@
       :show="showDetailDrawer" 
       :component="selectedComponent || {}" 
       @close="showDetailDrawer = false"
-      @open-projects="openProjectsModal(selectedComponent)"
+      @open-projects="openProjectsFromDrawer"
     />
 
-    <!-- Associated Projects Modal -->
+    <!-- 关联项目清单弹窗：该组件被哪些项目引用 -->
     <transition
       enter-active-class="transition duration-300 ease-out"
       enter-from-class="opacity-0 pb-10"
@@ -300,21 +433,25 @@
     >
       <div v-if="showProjectsModal" class="fixed inset-0 z-[200] flex items-center justify-center p-4">
         <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-md" @click="showProjectsModal = false"></div>
-        <div class="relative w-full max-w-md bg-white dark:bg-surface-dark rounded-xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] border border-slate-200 dark:border-slate-800 overflow-hidden transform-gpu flex flex-col max-h-[70vh]">
+        <div class="relative w-full max-w-md bg-white dark:bg-surface-dark rounded-3xl shadow-[0_32px_64px_-16px_rgba(0,0,0,0.3)] border border-slate-200 dark:border-slate-800 overflow-hidden transform-gpu flex flex-col max-h-[70vh]">
           <!-- Modal Header -->
-          <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-            <div>
-              <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">关联项目列表</h3>
-              <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Projects using this component</p>
+          <div class="p-6 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between shrink-0 bg-slate-50/30 dark:bg-slate-900/30">
+            <div class="min-w-0">
+              <h3 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">引用该组件的项目</h3>
+              <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5 truncate">{{ modalComponent.name }} · {{ (modalComponent.projects || []).length }} 个项目</p>
             </div>
-            <button @click="showProjectsModal = false" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 transition-colors">
+            <button @click="showProjectsModal = false" class="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 text-slate-400 hover:text-primary transition-all shadow-sm">
               <span class="material-icons-round text-lg">close</span>
             </button>
           </div>
-          
+
           <!-- Modal Body -->
           <div class="p-4 overflow-y-auto custom-scrollbar space-y-2">
-            <div v-for="p in selectedComponent.projects" :key="p.name" class="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl border border-transparent hover:border-slate-100 dark:hover:border-slate-700 flex items-center gap-4 group transition-all cursor-pointer">
+            <div
+              v-for="p in (modalComponent.projects || [])"
+              :key="p.org + '/' + p.name"
+              class="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl border border-transparent hover:border-slate-100 dark:hover:border-slate-700 flex items-center gap-4 group transition-all cursor-pointer"
+            >
               <div class="size-10 rounded-lg bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700 flex items-center justify-center text-slate-400 group-hover:text-primary group-hover:border-primary/20 transition-all">
                 <span class="material-symbols-outlined text-xl">folder</span>
               </div>
@@ -324,13 +461,18 @@
               </div>
               <span class="material-icons-round text-slate-300 text-sm opacity-0 group-hover:opacity-100 transition-opacity">open_in_new</span>
             </div>
+
+            <div v-if="!(modalComponent.projects || []).length" class="py-12 text-center">
+              <span class="material-icons-round text-4xl text-slate-300 dark:text-slate-600">folder_off</span>
+              <p class="text-xs font-black text-slate-400 uppercase tracking-widest mt-3">暂无项目引用该组件</p>
+            </div>
           </div>
-          
+
           <!-- Modal Footer -->
           <div class="p-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 shrink-0 flex gap-3">
             <button class="flex-1 py-3 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-slate-100 dark:hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
               <span class="material-icons-round text-sm">download</span>
-              导出列表
+              导出清单
             </button>
             <button @click="showProjectsModal = false" class="ds-btn-ghost flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] shadow-lg active:scale-95 transition-all">关闭窗口</button>
           </div>
@@ -358,6 +500,7 @@ export default {
       required: true
     }
   },
+  emits: ['view-change'],
   data() {
     return {
       showAssetAlert: true,
@@ -365,6 +508,7 @@ export default {
       selectedComponent: null,
       showDetailDrawer: false,
       showProjectsModal: false,
+      modalComponent: {},
       // Canvas States
       canvasX: 200,
       canvasY: 150,
@@ -382,75 +526,307 @@ export default {
       dragThreshold: 5,
       hasMovedSignificant: false,
       isAnimating: false,
+      searchQuery: '',
+      // all = 列全部组件（SBOM 本义）；vuln = 只看有漏洞的组件
+      vulnFilter: 'all',
       components: [
-        { 
-          name: 'fastjson', 
-          packageName: 'com.alibaba:fastjson', 
-          version: '1.2.68', 
-          latestVersion: '1.2.83',
-          license: 'Apache-2.0', 
-          risk: 'Critical', 
-          riskClass: 'bg-rose-500 text-white font-black',
-          depth: 1,
-          projectCount: 12,
+        {
+          name: 'cxf-rt-transports-http',
+          groupId: 'org.apache.cxf',
+          vendor: 'org.apache.cxf',
+          ecosystem: 'maven',
+          language: 'Java',
+          packageManager: 'Maven',
+          version: '3.1.2',
+          recommendedVersion: '3.6.9',
+          latestVersion: '3.6.9',
+          releaseDate: '2016-08-23',
+          license: 'Apache-2.0',
+          vuln: { critical: 1, high: 1, medium: 1, low: 0 },
           projects: [
-            { org: 'Platform-Security', name: 'Identity-Service' },
-            { org: 'Platform-Security', name: 'Access-Manager' },
-            { org: 'AI-Ops-Center', name: 'Log-Insite' },
-            { org: 'Core-Dev', name: 'Payment-Gateway' },
-            { org: 'Mobile-SDK', name: 'iOS-Bridge-Native' },
-            { org: 'Cloud-Infrastructure', name: 'Node-Provisoner' }
+            { org: 'Cloud Services Team', name: 'cloud-compute-engine' },
+            { org: 'Infrastructure & SRE', name: 'k8s-operator-utils' },
+            { org: 'Core Platform Group', name: 'atomgit-core' }
           ],
-          icon: 'warning',
-          avatarColor: 'bg-rose-500 shadow-rose-500/30',
-          isOutdated: true,
           vulnerabilities: [
-            { id: 'CVE-2022-25845', severity: 'High', score: 9.8, title: 'Deserialization of Untrusted Data via AutoType bypass' },
-            { id: 'CVE-2020-11111', severity: 'High', score: 8.1, title: 'Deserialization of Untrusted Data' }
+            {
+              cve: 'CVE-2018-8039',
+              cwe: 'CWE-295',
+              cweText: '证书验证不当',
+              cvssText: 'CVSS 3.0 基础分 8.1（高危）',
+              cvssVector: 'CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H',
+              severity: '高危',
+              severityClass: 'bg-amber-500 text-white',
+              publishedAt: '2018-08-02',
+              lastSync: '2026-05-01',
+              vector: [
+                { label: '攻击向量', value: '网络' },
+                { label: '攻击复杂度', value: '高' },
+                { label: '用户交互', value: '无' },
+                { label: '需要特殊权限', value: '无' }
+              ],
+              description: 'Apache CXF 在 TLS 主机名校验与 HTTP 客户端委托场景下未正确传播校验结果，客户端在特定配置下可能遭受中间人攻击。',
+              extraInfo: [
+                'CWE：CWE-295（证书验证不当）',
+                'CVSS 向量（示例）：CVSS:3.0/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H',
+                '披露 / 更新时间：2018-08-02（示例）'
+              ],
+              reference: 'https://nvd.nist.gov/vuln/detail/CVE-2018-8039',
+              fixVersion: '3.6.9+',
+              fixCompat: '需评估 TLS/HTTP 客户端配置；建议先在预发验证',
+              fixAdvice: '升级 cxf-rt-transports-http 至 3.6.9+；若暂时无法升级，按厂商公告评估临时缓解（如强制 TLS 校验策略）。关联建议 ID：FIX-002。'
+            }
           ]
         },
-        { 
-          name: 'old-parser', 
-          packageName: 'org.legacy:parser', 
-          version: '0.9.1', 
-          latestVersion: '1.2.0',
-          license: 'GPL-3.0', 
-          risk: 'High', 
-          riskClass: 'bg-amber-500 text-white font-black',
-          depth: 2,
-          projectCount: 4,
+        {
+          name: 'okhttp',
+          groupId: 'com.squareup.okhttp3',
+          vendor: 'com.squareup.okhttp3',
+          ecosystem: 'maven',
+          language: 'Java',
+          packageManager: 'Maven',
+          version: '3.6.0',
+          recommendedVersion: '5.2.3',
+          latestVersion: '5.2.3',
+          releaseDate: '2017-01-11',
+          license: 'Apache-2.0',
+          vuln: { critical: 0, high: 0, medium: 1, low: 0 },
           projects: [
-            { org: 'Legacy-Systems', name: 'Old-Worker-Node' },
-            { org: 'Legacy-Systems', name: 'Backup-Server' },
-            { org: 'Platform-Archive', name: 'History-Loader' },
-            { org: 'Tools', name: 'CSV-Converter' }
+            { org: 'Frontend Platform', name: 'atomgit-ui' },
+            { org: 'Core Platform Group', name: 'atomgit-core' }
           ],
-          icon: 'history',
-          avatarColor: 'bg-amber-500 shadow-amber-500/30',
-          isOutdated: true,
           vulnerabilities: [
-            { id: 'CVE-2021-99999', severity: 'Medium', title: 'Buffer overflow in legacy parsing engine' }
+            {
+              cve: 'CVE-2023-3635',
+              cwe: 'CWE-400',
+              cweText: '资源耗尽',
+              cvssText: 'CVSS 3.1 基础分 5.3（中危）',
+              cvssVector: '',
+              severity: '中危',
+              severityClass: 'bg-primary text-white',
+              publishedAt: '2023-07-11',
+              lastSync: '2026-05-01',
+              vector: [
+                { label: '攻击向量', value: '网络' },
+                { label: '攻击复杂度', value: '低' },
+                { label: '用户交互', value: '无' },
+                { label: '需要特殊权限', value: '无' }
+              ],
+              description: 'Gzip 解压路径在处理特制压缩流时可能抛出异常，导致请求处理中断（以漏洞库为准）。',
+              extraInfo: [
+                'CWE：CWE-400（资源耗尽）',
+                '披露 / 更新时间：2023-07-11（示例）'
+              ],
+              reference: 'https://nvd.nist.gov/vuln/detail/CVE-2023-3635',
+              fixVersion: '5.2.3+',
+              fixCompat: '兼容（建议执行回归测试）',
+              fixAdvice: '升级 okhttp 至 5.2.3+；升级后执行回归测试并复扫。关联建议 ID：FIX-004。'
+            }
           ]
         },
-        { 
-          name: 'lodash', 
-          packageName: 'npm:lodash', 
-          version: '4.17.21', 
-          latestVersion: '4.17.21',
-          license: 'MIT', 
-          risk: 'Safe', 
-          riskClass: 'bg-emerald-500 text-white font-black',
-          depth: 1,
-          projectCount: 42,
+        {
+          name: 'spring-messaging',
+          groupId: 'org.springframework',
+          vendor: 'org.springframework',
+          ecosystem: 'maven',
+          language: 'Java',
+          packageManager: 'Maven',
+          version: '4.3.7.RELEASE',
+          recommendedVersion: '7.0.1',
+          latestVersion: '7.0.1',
+          releaseDate: '2016-06-30',
+          license: 'eCos-2.0',
+          vuln: { critical: 1, high: 0, medium: 1, low: 0 },
           projects: [
-            { org: 'Main-App', name: 'Dashboard-UI' },
-            { org: 'Main-App', name: 'Admin-Panel' },
-            { org: 'Mobile', name: 'Android-App' },
-            { org: 'Marketing', name: 'Campaign-Site' }
+            { org: 'Legacy Systems', name: 'legacy-parser' },
+            { org: 'Cloud Services Team', name: 'cloud-compute-engine' }
           ],
-          icon: 'bolt',
-          avatarColor: 'bg-emerald-500 shadow-emerald-500/30',
-          isOutdated: false,
+          vulnerabilities: [
+            {
+              cve: 'CVE-2018-1275',
+              cwe: 'CWE-502',
+              cweText: '不可信数据的反序列化',
+              cvssText: 'CVSS 3.1 基础分 9.8（严重）',
+              cvssVector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',
+              severity: '超危',
+              severityClass: 'bg-rose-500 text-white',
+              publishedAt: '2018-04-12',
+              lastSync: '2026-05-01',
+              vector: [
+                { label: '攻击向量', value: '网络' },
+                { label: '攻击复杂度', value: '低' },
+                { label: '用户交互', value: '无' },
+                { label: '需要特殊权限', value: '无' }
+              ],
+              description: 'Spring Framework 在特定配置下通过 STOMP over WebSocket 处理消息时存在安全缺陷，攻击者可能构造恶意 payload 导致远程执行未授权操作。',
+              extraInfo: [
+                'CWE：CWE-502（不可信数据的反序列化）等（以漏洞库为准）',
+                'CVSS 向量（示例）：CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',
+                '披露 / 更新时间：2018-04-12 · 条目最后同步 2026-05-01（示例）'
+              ],
+              reference: 'https://nvd.nist.gov/vuln/detail/CVE-2018-1275',
+              fixVersion: '7.0.1+',
+              fixCompat: '兼容（建议执行回归测试）',
+              fixAdvice: '升级 spring-messaging 至 7.0.1+；升级后执行回归测试并复扫。关联建议 ID：FIX-001。'
+            },
+            {
+              cve: 'CVE-2024-38828',
+              cwe: 'CWE-287',
+              cweText: '认证绕过',
+              cvssText: 'CVSS 3.x 基础分 5.3（中危）',
+              cvssVector: '',
+              severity: '中危',
+              severityClass: 'bg-primary text-white',
+              publishedAt: '2024-09-10',
+              lastSync: '2026-05-01',
+              vector: [
+                { label: '攻击向量', value: '网络' },
+                { label: '攻击复杂度', value: '低' },
+                { label: '用户交互', value: '无' },
+                { label: '需要特殊权限', value: '低（示例）' }
+              ],
+              description: 'Spring WebMVC 在处理特定请求时可能绕过认证限制，导致信息泄漏或权限提升。（示例描述，实际内容以漏洞库为准）',
+              extraInfo: [
+                'CWE：CWE-287（认证绕过）',
+                '披露 / 更新时间：2024-09-10（示例）'
+              ],
+              reference: 'https://nvd.nist.gov/vuln/detail/CVE-2024-38828',
+              fixVersion: '7.0.1+',
+              fixCompat: '兼容（建议执行回归测试）',
+              fixAdvice: '升级 spring-webmvc 至 7.0.1+；升级后执行回归测试并复扫。关联建议 ID：FIX-003。'
+            }
+          ]
+        },
+        {
+          name: 'spring-webmvc',
+          groupId: 'org.springframework',
+          vendor: 'org.springframework',
+          ecosystem: 'maven',
+          language: 'Java',
+          packageManager: 'Maven',
+          version: '4.3.7.RELEASE',
+          recommendedVersion: '7.0.1',
+          latestVersion: '7.0.1',
+          releaseDate: '2016-06-30',
+          license: 'eCos-2.0',
+          vuln: { critical: 1, high: 1, medium: 1, low: 1 },
+          projects: [
+            { org: 'Legacy Systems', name: 'legacy-parser' },
+            { org: 'Legacy Systems', name: 'old-worker-node' },
+            { org: 'Core Platform Group', name: 'atomgit-core' },
+            { org: 'AI & Data Intelligence', name: 'training-scripts-llm' }
+          ],
+          vulnerabilities: [
+            {
+              cve: 'CVE-2018-1275',
+              cwe: 'CWE-502',
+              cweText: '不可信数据的反序列化',
+              cvssText: 'CVSS 3.1 基础分 9.8（严重）',
+              cvssVector: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',
+              severity: '超危',
+              severityClass: 'bg-rose-500 text-white',
+              publishedAt: '2018-04-12',
+              lastSync: '2026-05-01',
+              vector: [
+                { label: '攻击向量', value: '网络' },
+                { label: '攻击复杂度', value: '低' },
+                { label: '用户交互', value: '无' },
+                { label: '需要特殊权限', value: '无' }
+              ],
+              description: 'Spring Framework 在特定配置下通过 STOMP over WebSocket 处理消息时存在安全缺陷，攻击者可能构造恶意 payload 导致远程执行未授权操作。',
+              extraInfo: [
+                'CWE：CWE-502（不可信数据的反序列化）等（以漏洞库为准）',
+                'CVSS 向量（示例）：CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',
+                '披露 / 更新时间：2018-04-12 · 条目最后同步 2026-05-01（示例）'
+              ],
+              reference: 'https://nvd.nist.gov/vuln/detail/CVE-2018-1275',
+              fixVersion: '7.0.1+',
+              fixCompat: '兼容（建议执行回归测试）',
+              fixAdvice: '升级 spring-webmvc 至 7.0.1+；升级后执行回归测试并复扫。关联建议 ID：FIX-001。'
+            },
+            {
+              cve: 'CVE-2024-38828',
+              cwe: 'CWE-287',
+              cweText: '认证绕过',
+              cvssText: 'CVSS 3.x 基础分 5.3（中危）',
+              cvssVector: '',
+              severity: '中危',
+              severityClass: 'bg-primary text-white',
+              publishedAt: '2024-09-10',
+              lastSync: '2026-05-01',
+              vector: [
+                { label: '攻击向量', value: '网络' },
+                { label: '攻击复杂度', value: '低' },
+                { label: '用户交互', value: '无' },
+                { label: '需要特殊权限', value: '低（示例）' }
+              ],
+              description: 'Spring WebMVC 在处理特定请求时可能绕过认证限制，导致信息泄漏或权限提升。（示例描述，实际内容以漏洞库为准）',
+              extraInfo: [
+                'CWE：CWE-287（认证绕过）',
+                '披露 / 更新时间：2024-09-10（示例）'
+              ],
+              reference: 'https://nvd.nist.gov/vuln/detail/CVE-2024-38828',
+              fixVersion: '7.0.1+',
+              fixCompat: '兼容（建议执行回归测试）',
+              fixAdvice: '升级 spring-webmvc 至 7.0.1+；升级后执行回归测试并复扫。关联建议 ID：FIX-003。'
+            }
+          ]
+        },
+        {
+          name: 'jackson-databind',
+          groupId: 'com.fasterxml.jackson.core',
+          vendor: 'com.fasterxml.jackson.core',
+          ecosystem: 'maven',
+          language: 'Java',
+          packageManager: 'Maven',
+          version: '2.15.2',
+          recommendedVersion: '2.15.2',
+          latestVersion: '2.15.2',
+          releaseDate: '2023-07-05',
+          license: 'Apache-2.0',
+          vuln: { critical: 0, high: 0, medium: 0, low: 0 },
+          projects: [
+            { org: 'Core Platform Group', name: 'atomgit-core' },
+            { org: 'Cloud Services Team', name: 'cloud-compute-engine' }
+          ],
+          vulnerabilities: []
+        },
+        {
+          name: 'commons-lang3',
+          groupId: 'org.apache.commons',
+          vendor: 'org.apache.commons',
+          ecosystem: 'maven',
+          language: 'Java',
+          packageManager: 'Maven',
+          version: '3.14.0',
+          recommendedVersion: '3.14.0',
+          latestVersion: '3.14.0',
+          releaseDate: '2023-09-18',
+          license: 'Apache-2.0',
+          vuln: { critical: 0, high: 0, medium: 0, low: 0 },
+          projects: [
+            { org: 'Infrastructure & SRE', name: 'terraform-modules' }
+          ],
+          vulnerabilities: []
+        },
+        {
+          name: 'slf4j-api',
+          groupId: 'org.slf4j',
+          vendor: 'org.slf4j',
+          ecosystem: 'maven',
+          language: 'Java',
+          packageManager: 'Maven',
+          version: '2.0.9',
+          recommendedVersion: '2.0.9',
+          latestVersion: '2.0.9',
+          releaseDate: '2023-09-15',
+          license: 'MIT',
+          vuln: { critical: 0, high: 0, medium: 0, low: 0 },
+          projects: [
+            { org: 'Core Platform Group', name: 'atomgit-core' },
+            { org: 'Frontend Platform', name: 'atomgit-ui' },
+            { org: 'Infrastructure & SRE', name: 'k8s-operator-utils' }
+          ],
           vulnerabilities: []
         }
       ],
@@ -598,6 +974,126 @@ export default {
     }
   },
   computed: {
+    // 物料统计（全部来自组件清单本身，不引入外部数据）
+    sbomStats() {
+      const list = this.components
+      const ecosystems = new Set(list.map(c => c.ecosystem)).size
+      const languages = new Set(list.map(c => c.language)).size
+      const needUpgrade = list.filter(c => c.recommendedVersion && c.recommendedVersion !== c.version).length
+      return [
+        {
+          label: '组件总数',
+          value: String(list.length),
+          unit: 'Components',
+          description: '本次扫描解析到的组件',
+          icon: 'inventory_2',
+          iconColor: 'text-info'
+        },
+        {
+          label: '风险组件',
+          value: String(this.vulnComponentCount),
+          unit: 'At Risk',
+          description: '命中已知漏洞的组件',
+          icon: 'warning',
+          iconColor: this.vulnComponentCount ? 'text-danger' : 'text-slate-300',
+          valueColor: this.vulnComponentCount ? 'text-danger' : 'text-slate-900 dark:text-white'
+        },
+        {
+          label: '建议升级',
+          value: String(needUpgrade),
+          unit: 'Upgradable',
+          description: '推荐版本高于当前版本',
+          icon: 'upgrade',
+          iconColor: 'text-warning'
+        },
+        {
+          label: '生态 / 语言',
+          value: ecosystems + ' / ' + languages,
+          unit: '',
+          description: '覆盖的包生态与编程语言数',
+          icon: 'category',
+          iconColor: 'text-primary-fg'
+        }
+      ]
+    },
+    // 漏洞总数（四个级别之和）
+    vulnTotal() {
+      return this.components.reduce((sum, c) => {
+        const v = c.vuln || {}
+        return sum + (v.critical || 0) + (v.high || 0) + (v.medium || 0) + (v.low || 0)
+      }, 0)
+    },
+    // 漏洞级别分布：超危 / 高危 / 中危 / 低危
+    vulnSeverityDistribution() {
+      const tot = { critical: 0, high: 0, medium: 0, low: 0 }
+      this.components.forEach(c => {
+        const v = c.vuln || {}
+        tot.critical += v.critical || 0
+        tot.high += v.high || 0
+        tot.medium += v.medium || 0
+        tot.low += v.low || 0
+      })
+      const total = this.vulnTotal || 1
+      return [
+        { key: 'critical', label: '超危', barColor: 'bg-danger', textColor: 'text-danger' },
+        { key: 'high', label: '高危', barColor: 'bg-warning', textColor: 'text-warning' },
+        { key: 'medium', label: '中危', barColor: 'bg-primary', textColor: 'text-primary-fg' },
+        { key: 'low', label: '低危', barColor: 'bg-info', textColor: 'text-info' }
+      ].map(d => ({
+        ...d,
+        count: tot[d.key],
+        percent: Math.round(tot[d.key] / total * 100)
+      }))
+    },
+    // 许可证分布：按组件声明的许可证归类，数量多的在前
+    licenseDistribution() {
+      const map = new Map()
+      this.components.forEach(c => {
+        const key = c.license || '未知'
+        map.set(key, (map.get(key) || 0) + 1)
+      })
+      const total = this.components.length || 1
+      const palette = ['bg-info', 'bg-warning', 'bg-primary', 'bg-success', 'bg-danger']
+      return [...map.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([name, count], i) => ({
+          name,
+          count,
+          barColor: palette[i % palette.length],
+          percent: Math.round(count / total * 100)
+        }))
+    },
+    // 有漏洞的组件数（漏洞分布四项之和 > 0 即视为有漏洞）
+    vulnComponentCount() {
+      return this.components.filter(c => {
+        const v = c.vuln || {}
+        return (v.critical || 0) + (v.high || 0) + (v.medium || 0) + (v.low || 0) > 0
+      }).length
+    },
+    vulnFilters() {
+      return [
+        { id: 'all', label: '全部组件', count: this.components.length },
+        { id: 'vuln', label: '仅看有漏洞', count: this.vulnComponentCount }
+      ]
+    },
+    filteredComponents() {
+      const q = this.searchQuery.trim().toLowerCase()
+      let list = this.components
+      if (this.vulnFilter === 'vuln') {
+        list = list.filter(c => {
+          const v = c.vuln || {}
+          return (v.critical || 0) + (v.high || 0) + (v.medium || 0) + (v.low || 0) > 0
+        })
+      }
+      if (!q) return list
+      return list.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.vendor.toLowerCase().includes(q) ||
+        c.license.toLowerCase().includes(q) ||
+        c.version.toLowerCase().includes(q) ||
+        (c.recommendedVersion || '').toLowerCase().includes(q)
+      )
+    },
     visibleNodes() {
       const result = []
       
@@ -660,14 +1156,38 @@ export default {
     }
   },
   methods: {
+    // 漏洞分布四宫格：超危 / 高危 / 中危 / 低危
+    vulnCells(comp) {
+      const v = comp.vuln || { critical: 0, high: 0, medium: 0, low: 0 }
+      return [
+        { key: 'c', label: '超危', value: v.critical, cls: v.critical ? 'bg-rose-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400' },
+        { key: 'h', label: '高危', value: v.high, cls: v.high ? 'bg-amber-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400' },
+        { key: 'm', label: '中危', value: v.medium, cls: v.medium ? 'bg-blue-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400' },
+        { key: 'l', label: '低危', value: v.low, cls: v.low ? 'bg-sky-400 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400' }
+      ]
+    },
+    // 许可证着色：强保护红 / 宽松绿 / 弱保护蓝 / 其他黄
+    licenseClass(license) {
+      if (!license) return 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/50'
+      if (/GPL|AGPL|eCos/i.test(license)) return 'border-rose-200 dark:border-rose-900/40 text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-900/20'
+      if (/MIT|Apache|BSD|ISC/i.test(license)) return 'border-emerald-200 dark:border-emerald-900/40 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20'
+      if (/MPL|EPL/i.test(license)) return 'border-blue-200 dark:border-blue-900/40 text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20'
+      return 'border-amber-200 dark:border-amber-900/40 text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20'
+    },
     openDetail(comp) {
       this.selectedComponent = comp
       this.showDetailDrawer = true
     },
+    // 打开「引用该组件的项目」清单
     openProjectsModal(comp) {
-      this.selectedComponent = comp
-      this.showDetailDrawer = false
+      this.modalComponent = comp
       this.showProjectsModal = true
+    },
+    // 从详情抽屉跳到项目清单：先关抽屉再开弹窗，避免两层遮罩叠加
+    openProjectsFromDrawer() {
+      const comp = this.selectedComponent
+      this.showDetailDrawer = false
+      this.openProjectsModal(comp)
     },
     toggleNode(node) {
       if (node.children && node.children.length > 0) {
